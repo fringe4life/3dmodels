@@ -12,13 +12,13 @@ This document lists places where Tailwind **state variants** (`hover:`, `focus:`
 
 These are the clearest gaps: interactive styles change **instantly** because there is no transition utility on that node.
 
-| Location | Pseudo-classes | Notes |
-| -------- | -------------- | ----- |
-| [`src/components/search-input.tsx`](../src/components/search-input.tsx) (line 49) | `focus:border-search-input`, `focus:outline-none`, `focus:ring-0` | Search field focus ring/border. |
-| [`src/app/(auth)/signin/page.tsx`](../src/app/(auth)/signin/page.tsx) (lines 43, 61) | `focus:border-orange-accent`, `focus:outline-none`, `focus:ring-orange-accent` | Email/password inputs. |
-| [`src/app/(auth)/signin/page.tsx`](../src/app/(auth)/signin/page.tsx) (line 102) | `hover:text-orange-accent/80` | “Sign up” link at bottom of form. |
-| [`src/app/(auth)/signup/page.tsx`](../src/app/(auth)/signup/page.tsx) (lines 43, 62, 81) | Same focus pattern as sign-in | Name, email, password inputs. |
-| [`src/app/(auth)/signup/page.tsx`](../src/app/(auth)/signup/page.tsx) (line 103) | `hover:text-orange-accent/80` | “Sign in” link at bottom of form. |
+| Location                                                                                 | Pseudo-classes                                                                 | Notes                             |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------- |
+| [`src/components/search-input.tsx`](../src/components/search-input.tsx) (line 49)        | `focus:border-search-input`, `focus:outline-none`, `focus:ring-0`              | Search field focus ring/border.   |
+| [`src/app/(auth)/signin/page.tsx`](../src/app/(auth)/signin/page.tsx) (lines 43, 61)     | `focus:border-orange-accent`, `focus:outline-none`, `focus:ring-orange-accent` | Email/password inputs.            |
+| [`src/app/(auth)/signin/page.tsx`](../src/app/(auth)/signin/page.tsx) (line 102)         | `hover:text-orange-accent/80`                                                  | “Sign up” link at bottom of form. |
+| [`src/app/(auth)/signup/page.tsx`](../src/app/(auth)/signup/page.tsx) (lines 43, 62, 81) | Same focus pattern as sign-in                                                  | Name, email, password inputs.     |
+| [`src/app/(auth)/signup/page.tsx`](../src/app/(auth)/signup/page.tsx) (line 103)         | `hover:text-orange-accent/80`                                                  | “Sign in” link at bottom of form. |
 
 **Suggested fix:** Add something like `transition-colors duration-200` (and optionally `ease-out`) on those inputs/links, matching [`nav-link` in `globals.css`](../src/app/globals.css) (`transition-colors duration-200`).
 

@@ -9,13 +9,16 @@ const nextConfig: NextConfig = {
   experimental: {
     // Explicit: no AGENTS.md feedback block, no telemetry draft loop.
     agentFeedback: false,
-    // Learning/canary site: nag + `next upgrade --agent` follow newest line.
+    // Learning site: nag + `next upgrade --agent` follow newest stable line.
+    // Canary dogfood is #256 (16.6); keep "latest" until that bump starts.
     agentUpgrade: "latest",
     cachedNavigations: true,
     // Instant() e2e against `next start` needs this (auto-on in `next dev`).
     // Build with EXPOSE_TESTING_API=1 for prod e2e; do not enable on public deploys.
     exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1",
     externalBrowserRuntime: true,
+    // imgOptSafeMode left off: catalog is first-party AVIF; logos unoptimized;
+    // only remote is tiny GitHub avatars. Keep bunfig age excludes (next still deps the package).
     mcpServer: true,
     // Env types: Varlock `.env.schema` + `src/env.d.ts` (not Next typedEnv)
     optimizePackageImports: ["valibot"],
@@ -27,13 +30,15 @@ const nextConfig: NextConfig = {
     },
     turbopackFileSystemCacheForBuild: true,
     turbopackFileSystemCacheForDev: true,
-    // Dev/cache only. Does not change production output.
+    // Default on in 16.5; keep explicit so we notice if upstream flips it.
     turbopackGc: true,
     // Dev only: compile client import() when the browser requests the chunk.
     turbopackLazyDynamicImports: true,
     // 16.4 defaults mangling on for production only, and only when this flag is
     // unset. Explicit `true` also enables namespace-facade mangling.
     turbopackMangleExportNames: true,
+    // Default on in 16.5 (stable); minify per-module before chunk merge.
+    turbopackMinifyBeforeChunking: true,
     // Do not set `forceWorkerThreads`. That bypasses Next's crash guard.
     /**
      * Workaround: set `workerThreads` even though Next rewrites it to

@@ -4,12 +4,12 @@ Two variable Google fonts (Albert Sans for body, Montserrat for headings) shippe
 
 We now ship no webfonts. Four role buckets live in `tokens.fonts` (`theme/tokens.ts`) and are applied through `theme/global-styles.ts` and component `css()` calls: `sans` for prose and UI, `display` for headings, `mono` for counts and tabular figures, `serif` for dates. Each token is a full `font-family` list, so a swap is a one-line token edit and no component references a family.
 
-| bucket | Apple | Windows 11 | Windows 10 | Android | Linux |
-| --- | --- | --- | --- | --- | --- |
-| `sans` | SF Pro (`system-ui`) | Segoe UI Variable Text | Segoe UI | Roboto | Ubuntu / Cantarell / Noto Sans |
-| `display` | Avenir Next | Segoe UI Variable Display | Segoe UI | Roboto | system-ui |
-| `mono` | SF Mono (`ui-monospace`) | Cascadia Mono | Consolas | Roboto Mono | DejaVu Sans Mono |
-| `serif` | New York (`ui-serif`) | Sitka Text | Cambria | Noto Serif | Liberation Serif |
+| bucket    | Apple                    | Windows 11                | Windows 10 | Android     | Linux                          |
+| --------- | ------------------------ | ------------------------- | ---------- | ----------- | ------------------------------ |
+| `sans`    | SF Pro (`system-ui`)     | Segoe UI Variable Text    | Segoe UI   | Roboto      | Ubuntu / Cantarell / Noto Sans |
+| `display` | Avenir Next              | Segoe UI Variable Display | Segoe UI   | Roboto      | system-ui                      |
+| `mono`    | SF Mono (`ui-monospace`) | Cascadia Mono             | Consolas   | Roboto Mono | DejaVu Sans Mono               |
+| `serif`   | New York (`ui-serif`)    | Sitka Text                | Cambria    | Noto Serif  | Liberation Serif               |
 
 Montserrat was pulled in at `-0.06em`; system display faces carry their own optical tightening (and Segoe UI Variable / SF Pro apply an `opsz` axis), so the display tracking was halved to `-0.03 / -0.032em` and the smaller headings to `-0.014em`–`-0.02em`. System display faces are also narrower than Montserrat, so display sizes stay as they were and line breaks were verified on the hero and About hero.
 

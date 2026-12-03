@@ -10,7 +10,8 @@
  * @see node_modules/next/dist/docs/.../generate-metadata.md — `alternates.canonical`
  */
 import type { Route } from "next";
-import { createLoader, type SearchParams } from "nuqs/server";
+import type { SearchParams } from "nuqs/server";
+import { createLoader } from "nuqs/server";
 import { listingHref } from "@/features/models/listing/listing-serialize";
 import { searchParamsParsers } from "@/features/models/listing-search-params";
 

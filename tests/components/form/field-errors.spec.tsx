@@ -1,10 +1,8 @@
 import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it } from "bun:test";
 import { cleanup, render, screen } from "@testing-library/react";
-import {
-  type ActionFieldErrors,
-  FieldError,
-} from "../../../src/components/form/field-errors";
+import type { ActionFieldErrors } from "../../../src/components/form/field-errors";
+import { FieldError } from "../../../src/components/form/field-errors";
 
 const EMAIL_ERROR = "Email is required";
 

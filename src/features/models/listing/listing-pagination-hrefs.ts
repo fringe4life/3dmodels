@@ -1,9 +1,7 @@
 import type { Route } from "next";
 import type { LimitOption } from "@/components/pagination/pagination-limit-control";
-import {
-  type ListingSearchValues,
-  listingHref,
-} from "@/features/models/listing/listing-serialize";
+import type { ListingSearchValues } from "@/features/models/listing/listing-serialize";
+import { listingHref } from "@/features/models/listing/listing-serialize";
 import { LIMITS } from "@/lib/pagination/constants";
 import type { Id } from "@/lib/pagination/types";
 

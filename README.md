@@ -25,9 +25,9 @@ A modern web application for browsing and discovering 3D models, built with Next
 - **Search Params**: nuqs 2.10.2 on the **server** for listing parsers (`createLoader` / `createSerializer`); listing chrome (search, sort, limit, pager) does **not** call `useQueryStates` so it can sit in the cacheComponents static shell — search is write-only (`SeedFromSearchParam` + `router.replace`), sort/limit/pager use `<Link href={listingHref…}>`; shared serializers in `features/models/listing/listing-serialize.ts` / `listing-canonical.ts` with `clearOnDefault` (omits default pager/sort/limit and empty `query`; drops `direction` when `cursor` is absent); model detail `from` return paths are allowlisted via `features/models/listing/listing-path.ts`
 - **Linting & Formatting**: Biome 2.6.6 with Ultracite 8.1.1 presets (`ultracite/biome/core`, `react`, `next`); [Fallow](https://docs.fallow.tools) with `boundaries.preset: "bulletproof"` (`.fallowrc.json`; `ensureStatic` on `src/app/**/{page,layout}` counted as a used export); health `maxCyclomatic` / `maxCognitive` 12, `maxCrap` 30 (`src/db/**` override 80); `unused-dependencies`, `prop-drilling`, `thin-wrapper`, `duplicate-prop-shape` at `error`; [React Doctor](https://github.com/millionco/react-doctor) 0.9.17 on PRs and pushes to `main` (`.github/workflows/react-doctor.yml`, sticky PR comment only, `doctor.config.ts`) and on staged TS/TSX via Husky + lint-staged (`type`, `react-doctor:staged`); Bun lockfile hygiene via `deps:check` (lint-staged on `package.json`/`bun.lock` + `.github/workflows/bun-deps.yml`); Cursor agent hooks in `.cursor/hooks.json` (`afterFileEdit`: Ultracite fix skipping unused-import removal + `test:affected`; `stop`: full fix, `fallow audit`, full `test`); Panda MCP in `.cursor/mcp.json` / `AGENTS.md`
 - **Type Checking**: TypeScript 7 via `tsc` (`bun run type` / `typegen`); Next build uses project-local `tsc` (`experimental.useTypeScriptCli` in `next.config.ts`) because TS 7 has no JS compiler API
-- **Package Manager**: Bun (install, tests, Drizzle scripts, `prepare`); `bunfig.toml` sets `minimumReleaseAge` (3 days) with excludes for `next`, `@next/playwright`, and `@next/swc` only
+- **Package Manager**: Bun (install, tests, Drizzle scripts, `prepare`); `bunfig.toml` sets `minimumReleaseAge` (3 days) with excludes for `next`, `@next/playwright`, `@next/swc*`, and `@next/safe-image-optimization*` (16.5 image stack; drop once age-gate clears)
 - **Next.js runtime**: **Bun** (`bun --bun`) for `dev` and `build` (`bun --bun next dev` / `bun --bun next build`; Varlock autoloads under Bun — no `varlock run` wrapper). `dev:inspect`, `build:debug`, and `next:upgrade` likewise. `start` and `next:analyze` still run Next on Node (`bun run next start`, `bun varlock run -- next analyze`) until flipped separately ([#232](https://github.com/fringe4life/3dmodels/issues/232)). Earlier Cache Components + `partialPrefetching` `CLIENT_HOOK_DYNAMIC` noise on Bun quieted after listing chrome stopped using nuqs on the client; keep an eye on remaining ALS / hanging-promise leaks (`AbortError` / `Date.now()` on `unhandledRejection` when Bun drops AsyncLocalStorage). Track [oven-sh/bun#39847](https://github.com/oven-sh/bun/issues/39847), [oven-sh/bun#40223](https://github.com/oven-sh/bun/issues/40223), [vercel/next.js#97663](https://github.com/vercel/next.js/issues/97663). The older `setTimeout` / `_idleStart` warning ([vercel/next.js#87630](https://github.com/vercel/next.js/issues/87630), [oven-sh/bun#26508](https://github.com/oven-sh/bun/issues/26508)) is fixed in Bun 1.4.0.
-- **Build Tool**: Turbopack for dev and build; `partialPrefetching`, MCP server, cached navigations, `agentUpgrade: "latest"`, `agentFeedback: false`, Turbopack filesystem caches (`turbopackFileSystemCacheForDev` / `ForBuild`), `turbopackGc`, `turbopackLazyDynamicImports`, `turbopackPluginRuntimeStrategy: "workerThreads"`, `turbopackRustReactCompiler`, `turbopackMangleExportNames`, and `turbopackSharedRuntime` (`next.config.ts`); env types from Varlock (`.env.schema`, `src/env.d.ts`), not Next `typedEnv`
+- **Build Tool**: Turbopack for dev and build; `partialPrefetching`, MCP server, cached navigations, `agentUpgrade: "latest"`, `agentFeedback: false`, Turbopack filesystem caches (`turbopackFileSystemCacheForDev` / `ForBuild`), `turbopackGc` (default on in 16.5), `turbopackMinifyBeforeChunking` (default on in 16.5), `turbopackLazyDynamicImports`, `turbopackPluginRuntimeStrategy: "workerThreads"`, `turbopackRustReactCompiler`, `turbopackMangleExportNames`, and `turbopackSharedRuntime` (`next.config.ts`); high-intent marketing CTAs use `prefetch="navigation"` so deferred `navigation()` session/likes work rides along; env types from Varlock (`.env.schema`, `src/env.d.ts`), not Next `typedEnv`
 - **Environment**: [Varlock](https://varlock.dev/) 1.21.1 with `.env.schema` (`@currentEnv=$VARLOCK_ENV`, `@encryptInjectedEnv=forEnv(production, preview)`), committed `.env.test` fixtures for Bun tests (no Bitwarden fetch), `@varlock/nextjs-integration` plugin in `next.config.ts`, optional Bitwarden Secrets Manager via `@varlock/bitwarden-plugin` (see `docs/VARLOCK.md`)
 - **Validation**: Varlock for environment; Valibot 1.5.0 for next-safe-action input schemas; model slugs validated via slugify idempotency (`lib/slugify.ts` + `isModelSlug` in `db/is-model-slug.ts`, `server-only`)
 
@@ -52,7 +52,6 @@ A modern web application for browsing and discovering 3D models, built with Next
 - **Feature-Based Architecture**: Well-organized codebase with clear separation of concerns
 
 **Note**: Like/dislike functionality with optimistic updates and real-time like count synchronization is fully implemented.
-
 
 ## 📁 Project Structure
 
@@ -335,6 +334,7 @@ src/
 ## 🏗️ Architecture Overview
 
 ### Feature-Based Organization
+
 The project follows a feature-based architecture where related functionality is co-located:
 
 - **`features/models/`**: Model listing, detail, and search components, queries, and DAL
@@ -353,6 +353,7 @@ The project follows a feature-based architecture where related functionality is 
 - **`components/`**: Shared components used across features (including navigation)
 
 ### Directory Conventions
+
 - **`_` prefix**: Private folders that are not part of Next.js routing
 - **`features/`**: Feature-based modules with their own components and queries
 - **`components/`**: Shared/generic components used across features
@@ -362,6 +363,7 @@ The project follows a feature-based architecture where related functionality is 
 - **`db/seed-data/`**: Model seed data only (`models.ts`; `id` assigned at insert)
 
 ### Performance Optimizations
+
 - **Listing static shell**: Search/sort/limit/pager chrome avoids client `useSearchParams` reads so cacheComponents can prerender them; results stay behind Suspense
 - **Font Loading**: No webfonts. Four system stacks (`fonts.sans` / `display` / `mono` / `serif`) in `theme/tokens.ts`; the previous Albert Sans + Montserrat pair preloaded 66 KB of latin woff2 and a swap window. See [ADR 0002](docs/adr/0002-system-font-stacks.md)
 - **Error Handling**: Centralized `tryCatch` utility for consistent error handling across database queries
@@ -386,12 +388,14 @@ The project follows a feature-based architecture where related functionality is 
 ### Installation
 
 1. **Clone the repository**
+
    ```bash
    git clone <repository-url>
    cd 3dmodels
    ```
 
 2. **Install dependencies**
+
    ```bash
    bun install
    ```
@@ -437,6 +441,7 @@ The project follows a feature-based architecture where related functionality is 
    For one-off Drizzle CLI use without the `db:*` scripts, use the same pattern as `package.json` (for example `varlock run -- bun x drizzle-kit push`).
 
 5. **Start the development server**
+
    ```bash
    bun run dev
    ```
@@ -446,11 +451,13 @@ The project follows a feature-based architecture where related functionality is 
 ## 📊 Database Schema
 
 ### Categories Table
+
 - `id`: Primary key (auto-increment)
 - `displayName`: Human-readable category name
 - `slug`: Category slug text enum (unique); values defined in `src/db/categories.ts`
 
 ### Models Table
+
 - `id`: Primary key (uuidv7 `ModelId`, listing cursor; `src/db/create-id.ts`)
 - `slug`: Unique public key (text, auto-generated from name); detail path `/3d-models/{slug}`
 - `name`: Model name (unique)
@@ -464,6 +471,7 @@ The project follows a feature-based architecture where related functionality is 
 - Migration `20260916193419_models_uuidv7_pk` rebuilds `models` with uuidv7 `id`, copies existing rows, keeps `likes` (slug FK)
 
 ### Likes Table
+
 - `id`: Primary key (auto-increment)
 - `userId`: Foreign key to users.id (cascade delete)
 - `modelSlug`: Foreign key to models.slug (cascade delete)
@@ -471,6 +479,7 @@ The project follows a feature-based architecture where related functionality is 
 - Unique constraint on `(userId, modelSlug)` pair
 
 ### Authentication Tables (Better Auth)
+
 - `user`: User accounts with email/password and OAuth support
 - `account`: OAuth / credential accounts (`issuer` column dropped in Better Auth 1.7.3)
 - `session`: User sessions with cookie caching
@@ -489,13 +498,17 @@ The project follows a feature-based architecture where related functionality is 
 - `bun run db:drop` — Drop all tables (development reset)
 
 ### Database Relations
+
 The application uses Drizzle ORM 1.0.0-rc.4 with `defineRelations` for type-safe relations:
+
 - Relations defined using the v1/rc syntax with `r.one()` and `r.many()` helpers
 - Relation names avoid conflicts with column names (e.g., `modelLikes` instead of `likes` to avoid conflict with `models.likes` column)
 - All relations exported from `schema/relations.ts` and included in the database schema
 
 ### Query Builder (RQBv2)
+
 The application uses Drizzle ORM's Relational Query Builder v2 (RQBv2) for type-safe relational queries:
+
 - **Read queries**: All read queries use RQBv2 syntax (`db.query.tableName.findMany()`, `db.query.tableName.findFirst()`) with object-based `where` clauses
 - **Listing / filter queries**: Listing search uses SQL builder (`and()`, `or()`, `like()` + `COLLATE NOCASE`) since SQLite has no `ilike`; exclusive keyset on `(sortCol, ModelId)` via `create-keyset-cursor.ts`
 - **Mutations**: Insert, update, and delete operations use the SQL builder syntax (mutations not yet available in RQBv2)
@@ -504,7 +517,9 @@ The application uses Drizzle ORM's Relational Query Builder v2 (RQBv2) for type-
 - **Better Auth adapter**: Uses `@better-auth/drizzle-adapter/relations-v2` with `advanced.database.joins` (`lib/auth/index.ts` runtime, `lib/auth.cli.config.ts` for generate); `provider: "sqlite"`; mounted on ElysiaJS at `/api/[[...slugs]]/route.ts` with `basePath` `/api/auth`; OpenAPI via `better-auth-openapi.ts`
 
 ### Cache Components
+
 The application uses Next.js Cache Components for optimal performance:
+
 - Static content is pre-rendered at build time
 - Dynamic content (like authentication state) is rendered at request time
 - Server components use `connection()` to opt into dynamic rendering when needed (e.g. `getUser()`)
@@ -515,6 +530,7 @@ The application uses Next.js Cache Components for optimal performance:
 ### Caching Strategy
 
 The application uses Next.js Cache Components with granular cache tags for efficient invalidation:
+
 - **Models**: Cached with `models`, `model-{slug}`, and `models-category-{slug}` tags
 - **Most liked (home)**: Shared ranking under `models` + `models-popular` with `cacheLife("weeks")`; per-visitor hearts stay request-local via `withLikeStatuses`. Likes call `updateTag("models")`, so the ranked entry expires on every toggle (weeks is an upper bound; `models-popular` remains a narrow-only handle)
 - **Categories**: Cached at component level with `categories` tag and `cacheLife("max")` for pre-rendered HTML output; home Browse by category counts use `categories` + `models` and therefore also expire on like toggles
@@ -528,6 +544,7 @@ The application uses Next.js Cache Components with granular cache tags for effic
 ## 🎨 Styling & Components
 
 ### Design System
+
 - **Tokens & utilities**: Panda CSS 2 `theme/` `define*` modules assembled by `panda.config.ts` (`@pandacss/preset-base`, `@pandacss/preset-panda`, `@pandacss/preset-typography`); orange accent and shared patterns (`between`, `hoverShadow`, `siteContainer`) live in `theme/`; `siteContainer` is the app chrome shell (`8xl` + gutters) for navbar/main/footer — content columns use documented roles (prose `4xl`, article `6xl`, form `md`); `treeshakeDesignSystem` enabled; local `keyframes()` from `@styled-system/css` for scroll/view-timeline animations not meant for the global theme
 - **Typography**: Four role buckets as Panda `fonts` tokens — `sans` for prose, `display` for headings, `mono` for counts and tabular figures, `serif` for dates; applied in `globalCss` (`html`, `h1–h6`, `code/pre`) and per component. No `next/font`, no `@font-face`: resolution is per OS. Display tracking is calibrated for system faces (`-0.03em`–`-0.032em`, not Montserrat's `-0.06em`)
 - **Layout & spacing**: Panda `css()` / layout patterns (e.g., `grid` for model grids in `src/features/models/components/models-grid.styles.ts`)
@@ -537,6 +554,7 @@ The application uses Next.js Cache Components with granular cache tags for effic
 ### Key Components
 
 #### Feature Components
+
 - `features/models/components/model-card` - Individual model display card (container-query split + subgrid via `model-card.styles`; local view-timeline `keyframes()` on touch)
 - `features/models/components/model-card-skeleton` - Loading skeleton for model cards
 - `features/models/components/model-detail` - Detailed model view (`model-detail.styles` container queries)
@@ -585,6 +603,7 @@ The application uses Next.js Cache Components with granular cache tags for effic
 - `app/3d-models/[slug]/error.tsx` - Error boundary for model detail pages with retry and error guidance
 
 #### Navigation Components
+
 - `app/@navbar/default` - Parallel route delegating to shared `Navbar`
 - `app/@navbar/error.tsx` - Error boundary for navbar with retry functionality
 - `app/@footer/default` - Footer parallel route with copyright
@@ -603,6 +622,7 @@ The application uses Next.js Cache Components with granular cache tags for effic
 - `components/navbar/avatar` - Avatar image with fallback
 
 #### Shared Components
+
 - `components/arrow-recipe` - Panda CVA for directional arrow icons (left/right, compact/default distance, size; group hover/focus/active)
 - `components/button` - Shared button styled with Panda variants (`primary`, `outline`, `brandOutline`, `ghost`) and densities
 - `components/button-recipe` - Button CVA recipe (`brandOutline` for idle sort; neutral `outline` for GitHub sign-in)
@@ -623,6 +643,7 @@ The application uses Next.js Cache Components with granular cache tags for effic
 - `components/generic-component` - Generic wrapper for collections
 
 #### Authentication & Data Access
+
 - `lib/auth.cli.config` - CLI-only Better Auth config for schema generate (no secrets)
 - `lib/auth` - Runtime Better Auth (`server-only`; secrets, OAuth, cookies, OpenAPI)
 - `lib/auth/get-user` - User query with `React.cache()` (returns `UserAuthState` from session)
@@ -691,6 +712,7 @@ The application uses Next.js Cache Components with granular cache tags for effic
 ### Code Style
 
 The project follows a consistent coding style with:
+
 - ES modules (import/export syntax)
 - TypeScript for type safety
 - Panda CSS for styling (`css` recipes, semantic tokens)
@@ -748,6 +770,7 @@ This project is licensed under the MIT License.
 ## 🆘 Support
 
 For support and questions:
+
 - Check the documentation
 - Review existing issues
 - Create a new issue with detailed information

@@ -139,18 +139,18 @@ Varlock’s doc shows wrapping the default export with **`varlockNextConfigPlugi
 
 ## Quick reference links
 
-| Topic | URL |
-| --- | --- |
-| Varlock home | [varlock.dev](https://varlock.dev/) |
-| Next.js integration | [integrations/nextjs](https://varlock.dev/integrations/nextjs/) |
-| Bun integration | [integrations/bun](https://varlock.dev/integrations/bun/) |
-| Bitwarden plugin | [plugins/bitwarden](https://varlock.dev/plugins/bitwarden/) |
-| Varlock plugins (install) | [guides/plugins](https://varlock.dev/guides/plugins/) |
-| Introduction | [getting-started/introduction](https://varlock.dev/getting-started/introduction/) |
-| Root decorators (e.g. `@generateTypes`, `@currentEnv`) | [reference/root-decorators](https://varlock.dev/reference/root-decorators/) |
-| Next.js env variables (baseline behavior) | [Environment variables](https://nextjs.org/docs/app/guides/environment-variables) |
-| Bitwarden Secrets Manager | [bitwarden.com/products/secrets-manager](https://bitwarden.com/products/secrets-manager/) |
-| Machine accounts (Bitwarden help) | [Machine accounts](https://bitwarden.com/help/machine-accounts/) |
+| Topic                                                  | URL                                                                                       |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Varlock home                                           | [varlock.dev](https://varlock.dev/)                                                       |
+| Next.js integration                                    | [integrations/nextjs](https://varlock.dev/integrations/nextjs/)                           |
+| Bun integration                                        | [integrations/bun](https://varlock.dev/integrations/bun/)                                 |
+| Bitwarden plugin                                       | [plugins/bitwarden](https://varlock.dev/plugins/bitwarden/)                               |
+| Varlock plugins (install)                              | [guides/plugins](https://varlock.dev/guides/plugins/)                                     |
+| Introduction                                           | [getting-started/introduction](https://varlock.dev/getting-started/introduction/)         |
+| Root decorators (e.g. `@generateTypes`, `@currentEnv`) | [reference/root-decorators](https://varlock.dev/reference/root-decorators/)               |
+| Next.js env variables (baseline behavior)              | [Environment variables](https://nextjs.org/docs/app/guides/environment-variables)         |
+| Bitwarden Secrets Manager                              | [bitwarden.com/products/secrets-manager](https://bitwarden.com/products/secrets-manager/) |
+| Machine accounts (Bitwarden help)                      | [Machine accounts](https://bitwarden.com/help/machine-accounts/)                          |
 
 ## Summary
 

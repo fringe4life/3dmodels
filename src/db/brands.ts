@@ -1,13 +1,7 @@
-import {
-  brand,
-  type InferOutput,
-  picklist,
-  pipe,
-  regex,
-  safeParse,
-  string,
-} from "valibot";
-import { CATEGORIES, type Category } from "./categories";
+import type { InferOutput } from "valibot";
+import { brand, picklist, pipe, regex, safeParse, string } from "valibot";
+import type { Category } from "./categories";
+import { CATEGORIES } from "./categories";
 
 /** RFC 9562 UUID v7: version nibble `7`, RFC 4122 variant `8|9|a|b`. */
 const UUID_V7_REGEX =

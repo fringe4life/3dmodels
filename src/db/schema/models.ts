@@ -1,6 +1,7 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import type { ModelId } from "../brands";
-import { CATEGORIES, type Category } from "../categories";
+import type { Category } from "../categories";
+import { CATEGORIES } from "../categories";
 import { createId, UUID_V7_LENGTH } from "../create-id";
 import { user } from "./auth";
 

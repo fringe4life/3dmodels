@@ -2,119 +2,15 @@
 
 import { css } from "@styled-system/css";
 import { square } from "@styled-system/patterns";
-import { usePathname, useRouter } from "next/navigation";
-import { createSerializer } from "nuqs";
-import {
-  Activity,
-  addTransitionType,
-  type ChangeEventHandler,
-  type KeyboardEventHandler,
-  useEffect,
-  useId,
-  useRef,
-  useTransition,
-} from "react";
+import { Activity } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { SeedFromSearchParam } from "@/components/scripts/seed-from-search-param";
-import { useSyncInputToSearchParam } from "@/hooks/use-sync-search-param";
-import { processListingUrlSearchParams, resetPager } from "@/lib/listing-url";
-import {
-  cursorPaginationParsers,
-  queryParser,
-} from "@/lib/pagination/search-params";
 import { SearchInputTransition } from "./search-input-transition";
-
-const SEARCH_DEBOUNCE_DELAY_MS = 250;
-
-type TransitionType = "search-clear" | "search-debounce" | "search-submit";
-
-/** Client write path: merge onto location.search so sort/limit survive (shared with listingHref cleanup). */
-const serializeSearchWrite = createSerializer(
-  {
-    ...cursorPaginationParsers,
-    ...queryParser,
-  },
-  {
-    processUrlSearchParams: processListingUrlSearchParams,
-  },
-);
+import { useListingSearchInput } from "./use-listing-search-input";
 
 const SearchInput = () => {
-  const router = useRouter();
-  const pathname = usePathname();
-  const inputId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastWrittenHrefRef = useRef<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-
-  useSyncInputToSearchParam(inputRef, "query", {
-    lastWrittenHrefRef,
-    onForeignNavigation: () => {
-      if (debounceTimerRef.current !== null) {
-        clearTimeout(debounceTimerRef.current);
-        debounceTimerRef.current = null;
-      }
-    },
-  });
-
-  useEffect(
-    () => () => {
-      if (debounceTimerRef.current !== null) {
-        clearTimeout(debounceTimerRef.current);
-      }
-    },
-    [],
-  );
-
-  const replaceSearch = (search: string, transitionType: TransitionType) => {
-    const href = serializeSearchWrite(`${pathname}${window.location.search}`, {
-      query: search,
-      ...resetPager,
-    });
-    lastWrittenHrefRef.current = href;
-    startTransition(() => {
-      addTransitionType(transitionType);
-      router.replace(href, { scroll: false });
-    });
-  };
-
-  const scheduleSearch = (
-    search: string,
-    transitionType: TransitionType,
-    debounceMs: number,
-  ) => {
-    if (debounceTimerRef.current !== null) {
-      clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = null;
-    }
-    if (debounceMs <= 0) {
-      replaceSearch(search, transitionType);
-      return;
-    }
-    debounceTimerRef.current = setTimeout(() => {
-      debounceTimerRef.current = null;
-      replaceSearch(search, transitionType);
-    }, debounceMs);
-  };
-
-  const handleSearch: ChangeEventHandler<HTMLInputElement> = (e) => {
-    const rawValue = e.currentTarget.value;
-    const search = rawValue.trim().toLowerCase() || "";
-    if (search === "") {
-      scheduleSearch(search, "search-clear", 0);
-      return;
-    }
-    scheduleSearch(search, "search-debounce", SEARCH_DEBOUNCE_DELAY_MS);
-  };
-
-  const handleKeyDown: KeyboardEventHandler<HTMLInputElement> = (e) => {
-    if (e.key !== "Enter") {
-      return;
-    }
-    const search = e.currentTarget.value.trim().toLowerCase() || "";
-    scheduleSearch(search, "search-submit", 0);
-  };
+  const { inputId, inputRef, isPending, onChange, onKeyDown } =
+    useListingSearchInput();
 
   return (
     <>
@@ -142,8 +38,8 @@ const SearchInput = () => {
         })}
         id={inputId}
         name="search"
-        onChange={handleSearch}
-        onKeyDown={handleKeyDown}
+        onChange={onChange}
+        onKeyDown={onKeyDown}
         placeholder="E.g. dragon"
         ref={inputRef}
         suppressHydrationWarning

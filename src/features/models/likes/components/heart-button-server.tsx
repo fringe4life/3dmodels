@@ -1,3 +1,4 @@
+// biome-ignore lint/correctness/noUndeclaredDependencies: Next compiler alias, not an npm package
 import "server-only";
 import { ViewTransition } from "react";
 import { HasAuthSuspense } from "@/lib/auth/has-auth";

@@ -1,10 +1,6 @@
 import type { Route } from "next";
-import {
-  createLoader,
-  createSerializer,
-  parseAsString,
-  type SearchParams,
-} from "nuqs/server";
+import type { SearchParams } from "nuqs/server";
+import { createLoader, createSerializer, parseAsString } from "nuqs/server";
 import { isModelSlug } from "@/db/is-model-slug";
 import {
   DEFAULT_LISTING_HREF,

@@ -1,5 +1,6 @@
 import { css } from "@styled-system/css";
-import { NavLink, type NavLinkProps } from "./nav-link";
+import type { NavLinkProps } from "./nav-link";
+import { NavLink } from "./nav-link";
 
 type NavLinkListItemProps = NavLinkProps & {
   liClassName?: string;

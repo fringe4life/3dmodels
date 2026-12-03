@@ -52,16 +52,19 @@ DATABASE_URL="your-neon-database-connection-string"
 ## Features Available
 
 ### Authentication
+
 - **Email/Password** - Users can sign up and sign in with email and password
 - **GitHub OAuth** - Users can sign in with their GitHub account
 - **Session Management** - Automatic session handling with cookie caching (5-minute cache)
 - **Route Protection** - Protect routes that require authentication via middleware
 
 ### Like Functionality
+
 - **Authentication Required** - Users must be signed in to like models
 - **User Feedback** - Clear indication of authentication status and like state
 
 ### UI Integration
+
 - **Navbar** - Shows user avatar (GitHub image if available), name/email, and sign-in/out buttons
 - **Model Cards** - Like buttons require authentication
 - **Sign-in/Sign-up Pages** - Clean, professional authentication interface
@@ -69,6 +72,7 @@ DATABASE_URL="your-neon-database-connection-string"
 ## Database Schema
 
 The following Better Auth tables are integrated with your database:
+
 - `user` - User accounts with email/password and OAuth support
 - `account` - OAuth provider accounts (GitHub)
 - `session` - User sessions with cookie caching
@@ -81,6 +85,7 @@ All tables are defined in `src/db/schema/auth.ts` and use Drizzle ORM v1 beta re
 To add more authentication providers (Google, Discord, etc.):
 
 1. Add the provider configuration to `src/lib/auth/index.ts`:
+
    ```typescript
    socialProviders: {
      github: { ... },
@@ -91,6 +96,7 @@ To add more authentication providers (Google, Discord, etc.):
    }
    ```
 2. Add the environment variables to `src/utils/env.ts`:
+
    ```typescript
    GOOGLE_CLIENT_ID: string(),
    GOOGLE_CLIENT_SECRET: string(),

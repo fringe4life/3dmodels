@@ -2,10 +2,8 @@ import { css } from "@styled-system/css";
 import { flex, grid, gridItem } from "@styled-system/patterns";
 import type { ReactNode } from "react";
 import { GenericComponent } from "@/components/generic-component";
-import {
-  UnsuccessfulStateListItem,
-  type UnsuccessfulStateListItemProps,
-} from "@/components/not-found/unsuccessful-state-list-item";
+import type { UnsuccessfulStateListItemProps } from "@/components/not-found/unsuccessful-state-list-item";
+import { UnsuccessfulStateListItem } from "@/components/not-found/unsuccessful-state-list-item";
 
 interface UnsuccessfulStateProps {
   action?: ReactNode;

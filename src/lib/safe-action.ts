@@ -1,3 +1,4 @@
+// biome-ignore lint/correctness/noUndeclaredDependencies: Next compiler alias, not an npm package
 import "server-only";
 
 import { APIError } from "better-auth/api";
@@ -6,7 +7,8 @@ import {
   DEFAULT_SERVER_ERROR_MESSAGE,
   returnServerError,
 } from "next-safe-action";
-import { type GenericSchema, type InferOutput, instance } from "valibot";
+import type { GenericSchema, InferOutput } from "valibot";
+import { instance } from "valibot";
 import { EMPTY_LIST_LENGTH } from "@/constants";
 import { getUser } from "@/lib/auth/get-user";
 
