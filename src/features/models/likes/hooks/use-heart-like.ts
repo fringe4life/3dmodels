@@ -6,10 +6,8 @@ import type { ActionFieldErrorsOf } from "@/components/form/field-errors";
 import type { Prettify } from "@/types";
 import type { HeartButtonClientProps } from "../components/heart-button-client";
 import type { HeartVisualState } from "../types";
-import {
-  type HeartLikeOptimisticState,
-  reduceHeartLikeOptimistic,
-} from "./heart-like-optimistic";
+import type { HeartLikeOptimisticState } from "./heart-like-optimistic";
+import { reduceHeartLikeOptimistic } from "./heart-like-optimistic";
 
 type UseHeartLikeParams = Prettify<
   Pick<HeartButtonClientProps, "hasLiked" | "likes" | "toggleAction">

@@ -6,20 +6,20 @@ Listings already use exclusive keyset on `(sortCol, ModelId)` with URL `cursor` 
 
 ## Question
 
-When the `ORDER BY` column is a counter that changes between page requests (`likes`, scores, view counts, “popular” rank), how do cursor / keyset / seek paginators keep a stable page break — and what do they still leak when *other* rows move?
+When the `ORDER BY` column is a counter that changes between page requests (`likes`, scores, view counts, “popular” rank), how do cursor / keyset / seek paginators keep a stable page break — and what do they still leak when _other_ rows move?
 
 ## Vocabulary
 
 These names are the same family **when the cursor is a sort tuple** (last-seen sort key + unique tie-breaker), not a page number:
 
-| Name | Who uses it | What it is |
-| --- | --- | --- |
-| **Seek method** / **keyset pagination** | [Use The Index, Luke](https://use-the-index-luke.com/sql/partial-results/fetch-next-page) | `WHERE` that continues after the last `(sort, id)` pair; index seek, no `OFFSET` scan. Same article also uses “seek method” as the primary name. |
-| **Keyset pagination** | [Use The Index, Luke — “We need tool support”](https://use-the-index-luke.com/no-offset); [MariaDB pagination optimization](https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/query-optimizations/pagination-optimization) (points at Luke) | Same as seek: remember where you left off; pass the keyset, not a page index. |
-| **Cursor pagination** | [GraphQL](https://graphql.org/learn/pagination/); [Relay connections](https://relay.dev/graphql/connections.htm); [Drizzle](https://orm.drizzle.team/docs/guides/cursor-based-pagination); [Prisma](https://www.prisma.io/docs/orm/v8/fundamentals/reading-data); [Stripe](https://docs.stripe.com/api/pagination); [Slack](https://docs.slack.dev/apis/web-api/pagination) | Client gets an opaque (or ID) token; next request says “after this”. Implementation is often keyset. |
-| **Exclusive start key** | [DynamoDB Query](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_Query.html) (`ExclusiveStartKey` / `LastEvaluatedKey`) | Resume after the last evaluated item’s key; that item is excluded. Same exclusive-boundary idea as this repo’s keyset. |
-| **`search_after`** | [Elasticsearch paginate](https://www.elastic.co/guide/en/elasticsearch/reference/8.19/paginate-search-results.html) | Pass the previous hit’s **sort values** (frozen at page time) as the next boundary. |
-| **Row values** / **tuple comparison** | [SQL:92 via Luke](https://use-the-index-luke.com/sql/partial-results/fetch-next-page); [PostgreSQL row constructors](https://www.postgresql.org/docs/current/functions-comparisons.html); [SQLite row values](https://www.sqlite.org/rowvalue.html) | `(likes, id) < (?, ?)` is lexicographic “sorts before”; the SQL spelling of a composite keyset. |
+| Name                                    | Who uses it                                                                                                                                                                                                                                                                                                                                                                 | What it is                                                                                                                                       |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Seek method** / **keyset pagination** | [Use The Index, Luke](https://use-the-index-luke.com/sql/partial-results/fetch-next-page)                                                                                                                                                                                                                                                                                   | `WHERE` that continues after the last `(sort, id)` pair; index seek, no `OFFSET` scan. Same article also uses “seek method” as the primary name. |
+| **Keyset pagination**                   | [Use The Index, Luke — “We need tool support”](https://use-the-index-luke.com/no-offset); [MariaDB pagination optimization](https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/query-optimizations/pagination-optimization) (points at Luke)                                                                                                        | Same as seek: remember where you left off; pass the keyset, not a page index.                                                                    |
+| **Cursor pagination**                   | [GraphQL](https://graphql.org/learn/pagination/); [Relay connections](https://relay.dev/graphql/connections.htm); [Drizzle](https://orm.drizzle.team/docs/guides/cursor-based-pagination); [Prisma](https://www.prisma.io/docs/orm/v8/fundamentals/reading-data); [Stripe](https://docs.stripe.com/api/pagination); [Slack](https://docs.slack.dev/apis/web-api/pagination) | Client gets an opaque (or ID) token; next request says “after this”. Implementation is often keyset.                                             |
+| **Exclusive start key**                 | [DynamoDB Query](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_Query.html) (`ExclusiveStartKey` / `LastEvaluatedKey`)                                                                                                                                                                                                                                  | Resume after the last evaluated item’s key; that item is excluded. Same exclusive-boundary idea as this repo’s keyset.                           |
+| **`search_after`**                      | [Elasticsearch paginate](https://www.elastic.co/guide/en/elasticsearch/reference/8.19/paginate-search-results.html)                                                                                                                                                                                                                                                         | Pass the previous hit’s **sort values** (frozen at page time) as the next boundary.                                                              |
+| **Row values** / **tuple comparison**   | [SQL:92 via Luke](https://use-the-index-luke.com/sql/partial-results/fetch-next-page); [PostgreSQL row constructors](https://www.postgresql.org/docs/current/functions-comparisons.html); [SQLite row values](https://www.sqlite.org/rowvalue.html)                                                                                                                         | `(likes, id) < (?, ?)` is lexicographic “sorts before”; the SQL spelling of a composite keyset.                                                  |
 
 **Not** the same family: `LIMIT`/`OFFSET`, page numbers, Elasticsearch `from`/`size`. Those skip N rows from a freshly numbered list ([PostgreSQL LIMIT/OFFSET](https://www.postgresql.org/docs/current/queries-limit.html); [MariaDB](https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/query-optimizations/pagination-optimization)).
 
@@ -31,7 +31,7 @@ Relay / GraphQL still call the token a **cursor** even when the server encodes a
 
 This repo already ties with `ModelId` (`orderByForSort` for popular is `likes DESC, id DESC`). Uniqueness of the **tuple** is not the popular bug.
 
-**The popular bug is that the sort *component* is reread live.** Next page does:
+**The popular bug is that the sort _component_ is reread live.** Next page does:
 
 1. Parse URL `cursor` as `ModelId` only (`parsePaginationCursor`).
 2. `SELECT likes FROM models WHERE id = cursor`.
@@ -51,10 +51,10 @@ Vendors warn about **mutable / changing order keys**, even when they do not use 
 
 Popular: `ORDER BY likes DESC, id DESC`. Page size 2.
 
-| id | name | likes (page 1) |
-| --- | --- | --- |
-| `D` | Dragon | 10 |
-| `H` | Helmet | 10 |
+| id  | name   | likes (page 1) |
+| --- | ------ | -------------- |
+| `D` | Dragon | 10             |
+| `H` | Helmet | 10             |
 
 Page 1 last row = Helmet. URL `cursor=H` (id only).
 
@@ -288,12 +288,12 @@ This app treats `query`, `sort`, `cursor`, `direction`, `limit` as listing state
 
 ### 11. First-party DB: tuple comparison / row values
 
-| Engine | Documented behavior |
-| --- | --- |
-| **PostgreSQL** | [Row constructor comparison](https://www.postgresql.org/docs/current/functions-comparisons.html): `<`/`>` left-to-right; NULL in a compared pair yields unknown. B-tree opclass required. Luke: PG uses row-value predicates as **index access** since 8.4. |
-| **SQLite** | [Row values](https://www.sqlite.org/rowvalue.html) since 3.15.0 (2016-10-14). Explicit **scrolling window** recipe vs `OFFSET` (OFFSET is `LIMIT x+y` then discard y). |
-| **MariaDB** | [Pagination optimization](https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/query-optimizations/pagination-optimization): “left off” on unique `id`; `INDEX(topic, id)`; `LIMIT 11` for next-page detection. Composite `(datetime, id)` when datetime duplicates. Points to Luke for seek/keyset. |
-| **SQL standard** | Luke quotes SQL:92 / ISO/IEC 9075-2 row-value `<`: equal prefixes then first difference. `OFFSET` defined as drop N after sort ([SQL:2023 §4.17.3 via Luke](https://use-the-index-luke.com/no-offset)). |
+| Engine           | Documented behavior                                                                                                                                                                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **PostgreSQL**   | [Row constructor comparison](https://www.postgresql.org/docs/current/functions-comparisons.html): `<`/`>` left-to-right; NULL in a compared pair yields unknown. B-tree opclass required. Luke: PG uses row-value predicates as **index access** since 8.4.                                                                |
+| **SQLite**       | [Row values](https://www.sqlite.org/rowvalue.html) since 3.15.0 (2016-10-14). Explicit **scrolling window** recipe vs `OFFSET` (OFFSET is `LIMIT x+y` then discard y).                                                                                                                                                     |
+| **MariaDB**      | [Pagination optimization](https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/query-optimizations/pagination-optimization): “left off” on unique `id`; `INDEX(topic, id)`; `LIMIT 11` for next-page detection. Composite `(datetime, id)` when datetime duplicates. Points to Luke for seek/keyset. |
+| **SQL standard** | Luke quotes SQL:92 / ISO/IEC 9075-2 row-value `<`: equal prefixes then first difference. `OFFSET` defined as drop N after sort ([SQL:2023 §4.17.3 via Luke](https://use-the-index-luke.com/no-offset)).                                                                                                                    |
 
 **Drizzle** documents the expanded `OR`/`AND` form and composite indexes; it claims “no skipped or duplicated rows due to **insert or delete**” ([cursor guide](https://orm.drizzle.team/docs/guides/cursor-based-pagination)). **Gap:** no UPDATE-of-sort-key discussion.
 
@@ -303,19 +303,19 @@ None of these manuals say “store the old likes in the client token.” They sa
 
 ## Comparison
 
-| approach | skip/dup on cursor-row change | skip/dup on other-row change | URL | extra infra | notes |
-| --- | --- | --- | --- | --- | --- |
-| 1. Live reread (id cursor) | Yes | Yes | Short uuidv7; nuqs-native | None | Current popular. Stripe-like token, not Stripe-like stability. |
-| 2. Frozen tuple, unsigned | No | Yes | Longer; readable or base64 | None | ES `search_after` without PIT; Shopify `last_id`/`last_value`; SQLite row values. Forgeable rank. |
-| 3. Frozen tuple, HMAC | No | Yes | Opaque blob | Secret, verify path | **Not** in Relay/Stripe/Slack/DRF/ES pagination specs. Opacity ≠ MAC. |
-| 4. Accept skip/dup | Yes (if live) | Yes | Status quo | None | ES stateless pagination. Product: feed vs ledger. |
-| 5. OFFSET / page N | Yes (whole list re-ranked) | Yes | `page` / `offset` | Optional COUNT job | PG/MariaDB/ES cost + crawler hazard. Conflicts ADR 0001. |
-| 6. Snapshot / PIT / materialized rank | No (within snapshot) | No (within snapshot) | Session id or none | PIT/search or rank table + job | ES PIT cost (segments, heap). MariaDB against page-break tables. |
-| 7. Stable proxy (`dateAdded`, uuidv7, batch rank) | No | No (until rebuild if batch) | Same as 1 | None or rebuild job | DRF “unchanging” field. Drops live popular or delays it. |
-| 8. Frozen bound, live other rows | No | Yes | Same as 2/3 | None | Named subset of 2. Residual popular motion. |
-| 9. `before`/`after` vs `direction` | (orthogonal) | (orthogonal) | Two cursors or cursor+direction | None | Relay exclusive edges; Luke reverse sort. Does not freeze likes. |
-| 10. Opaque Relay vs nuqs | (orthogonal) | (orthogonal) | Opaque vs uuid | Parser choice | GraphQL base64; nuqs canonical rules. |
-| 11. SQL row values | (mechanism) | (mechanism) | n/a | Index on `(likes, id)` | PG/SQLite/MariaDB+Luke. Bind **shown** vs **reread** is the app choice. |
+| approach                                          | skip/dup on cursor-row change | skip/dup on other-row change | URL                             | extra infra                    | notes                                                                                             |
+| ------------------------------------------------- | ----------------------------- | ---------------------------- | ------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 1. Live reread (id cursor)                        | Yes                           | Yes                          | Short uuidv7; nuqs-native       | None                           | Current popular. Stripe-like token, not Stripe-like stability.                                    |
+| 2. Frozen tuple, unsigned                         | No                            | Yes                          | Longer; readable or base64      | None                           | ES `search_after` without PIT; Shopify `last_id`/`last_value`; SQLite row values. Forgeable rank. |
+| 3. Frozen tuple, HMAC                             | No                            | Yes                          | Opaque blob                     | Secret, verify path            | **Not** in Relay/Stripe/Slack/DRF/ES pagination specs. Opacity ≠ MAC.                             |
+| 4. Accept skip/dup                                | Yes (if live)                 | Yes                          | Status quo                      | None                           | ES stateless pagination. Product: feed vs ledger.                                                 |
+| 5. OFFSET / page N                                | Yes (whole list re-ranked)    | Yes                          | `page` / `offset`               | Optional COUNT job             | PG/MariaDB/ES cost + crawler hazard. Conflicts ADR 0001.                                          |
+| 6. Snapshot / PIT / materialized rank             | No (within snapshot)          | No (within snapshot)         | Session id or none              | PIT/search or rank table + job | ES PIT cost (segments, heap). MariaDB against page-break tables.                                  |
+| 7. Stable proxy (`dateAdded`, uuidv7, batch rank) | No                            | No (until rebuild if batch)  | Same as 1                       | None or rebuild job            | DRF “unchanging” field. Drops live popular or delays it.                                          |
+| 8. Frozen bound, live other rows                  | No                            | Yes                          | Same as 2/3                     | None                           | Named subset of 2. Residual popular motion.                                                       |
+| 9. `before`/`after` vs `direction`                | (orthogonal)                  | (orthogonal)                 | Two cursors or cursor+direction | None                           | Relay exclusive edges; Luke reverse sort. Does not freeze likes.                                  |
+| 10. Opaque Relay vs nuqs                          | (orthogonal)                  | (orthogonal)                 | Opaque vs uuid                  | Parser choice                  | GraphQL base64; nuqs canonical rules.                                                             |
+| 11. SQL row values                                | (mechanism)                   | (mechanism)                  | n/a                             | Index on `(likes, id)`         | PG/SQLite/MariaDB+Luke. Bind **shown** vs **reread** is the app choice.                           |
 
 ## Fit to 3dmodels
 

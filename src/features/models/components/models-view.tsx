@@ -10,10 +10,8 @@ import { ModelsGridSkeleton } from "@/features/models/components/models-grid-ske
 import { DEFAULT_TITLE } from "@/features/models/constants";
 import { getModels } from "@/features/models/dal/get-models";
 import { canonicalPathForListing } from "@/features/models/listing/listing-canonical";
-import {
-  type ListingPaginationHrefs,
-  listingPaginationHrefs,
-} from "@/features/models/listing/listing-pagination-hrefs";
+import type { ListingPaginationHrefs } from "@/features/models/listing/listing-pagination-hrefs";
+import { listingPaginationHrefs } from "@/features/models/listing/listing-pagination-hrefs";
 import { searchParamsCache } from "@/features/models/listing-search-params";
 import type { ModelWithLikeStatus } from "@/features/models/types";
 import type { IsAuthenticated } from "@/lib/auth/types";

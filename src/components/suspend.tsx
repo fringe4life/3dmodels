@@ -1,4 +1,5 @@
-import { Suspense, ViewTransition, type ViewTransitionProps } from "react";
+import type { ViewTransitionProps } from "react";
+import { Suspense, ViewTransition } from "react";
 
 type SuspendProps = Omit<React.ComponentProps<typeof Suspense>, "name"> &
   ViewTransitionProps;

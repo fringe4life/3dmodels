@@ -3,7 +3,8 @@ import { Database } from "bun:sqlite";
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type ModelId, parseModelId } from "../../../src/db/brands";
+import type { ModelId } from "../../../src/db/brands";
+import { parseModelId } from "../../../src/db/brands";
 
 const MIGRATION_PATH = join(
   import.meta.dir,

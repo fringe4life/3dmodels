@@ -1,6 +1,7 @@
 import { cx } from "@styled-system/css";
 import type { Ref } from "react";
-import { type ButtonVariantProps, buttonRecipe } from "./button-recipe";
+import type { ButtonVariantProps } from "./button-recipe";
+import { buttonRecipe } from "./button-recipe";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   ButtonVariantProps & {

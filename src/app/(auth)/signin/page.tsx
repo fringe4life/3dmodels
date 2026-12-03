@@ -2,10 +2,8 @@ import { css } from "@styled-system/css";
 import { signInAction } from "@/features/auth/actions/sign-in-action";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { AuthFooterLink } from "@/features/auth/components/auth-footer-link";
-import {
-  AuthForm,
-  type AuthFormField,
-} from "@/features/auth/components/auth-form";
+import type { AuthFormField } from "@/features/auth/components/auth-form";
+import { AuthForm } from "@/features/auth/components/auth-form";
 import { SignInButton } from "@/features/auth/components/sign-in-button";
 
 const signInFields = [

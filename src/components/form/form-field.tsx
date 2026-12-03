@@ -1,6 +1,8 @@
 import { css, cx } from "@styled-system/css";
-import { type ReactNode, useId, ViewTransition } from "react";
-import { type ActionFieldErrors, FieldError } from "./field-errors";
+import type { ReactNode } from "react";
+import { useId, ViewTransition } from "react";
+import type { ActionFieldErrors } from "./field-errors";
+import { FieldError } from "./field-errors";
 import { Label } from "./label";
 
 interface FormFieldProps<

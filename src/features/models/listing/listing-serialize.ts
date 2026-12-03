@@ -3,7 +3,8 @@
  * Same parsers + `processListingUrlSearchParams` as SEO canonicals.
  */
 import type { Route } from "next";
-import { createSerializer, type inferParserType } from "nuqs/server";
+import type { inferParserType } from "nuqs/server";
+import { createSerializer } from "nuqs/server";
 import { toListingRoute } from "@/features/models/listing/listing-path";
 import { searchParamsParsers } from "@/features/models/listing-search-params";
 import { processListingUrlSearchParams } from "@/lib/listing-url";

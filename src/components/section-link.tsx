@@ -41,7 +41,11 @@ interface SectionLinkProps {
 }
 
 const SectionLink = ({ children, className, href }: SectionLinkProps) => (
-  <Link className={cx(sectionLinkClassName, className)} href={href} prefetch>
+  <Link
+    className={cx(sectionLinkClassName, className)}
+    href={href}
+    prefetch="navigation"
+  >
     <span>{children}</span>
     <FaArrowRight
       aria-hidden="true"

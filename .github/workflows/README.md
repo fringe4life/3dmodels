@@ -38,13 +38,13 @@ Review the lockfile diff: a changed commit SHA means different code will run.
 
 Settings rows are **not** proven by this file — confirm in the linked UI.
 
-| Control | Where | Status |
-| --- | --- | --- |
-| Default `GITHUB_TOKEN` read-only | Actions → General → Workflow permissions | Confirm in Settings (prefer Read) — human checklist below |
-| Selected / allowlisted actions | Actions → General → Actions permissions | Optional follow-up — human checklist below |
-| Egress firewall | `.github/egress-firewall.yaml` + `runs-on: ubuntu-24.04-firewall` | Phase 1: `mode: log` (#226); then `enforce` + allowlist |
-| Shrink third-party write scopes | #225 / #226 | See write blast radius below |
-| Lockfile / deps gates | Bun deps workflow | `bun dedupe --check` + `bun audit --prod --audit-level=moderate` |
+| Control                          | Where                                                             | Status                                                           |
+| -------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Default `GITHUB_TOKEN` read-only | Actions → General → Workflow permissions                          | Confirm in Settings (prefer Read) — human checklist below        |
+| Selected / allowlisted actions   | Actions → General → Actions permissions                           | Optional follow-up — human checklist below                       |
+| Egress firewall                  | `.github/egress-firewall.yaml` + `runs-on: ubuntu-24.04-firewall` | Phase 1: `mode: log` (#226); then `enforce` + allowlist          |
+| Shrink third-party write scopes  | #225 / #226                                                       | See write blast radius below                                     |
+| Lockfile / deps gates            | Bun deps workflow                                                 | `bun dedupe --check` + `bun audit --prod --audit-level=moderate` |
 
 ## Egress firewall
 
@@ -60,12 +60,12 @@ Settings rows are **not** proven by this file — confirm in the linked UI.
 
 Job-level `write` scopes that remain after hardening:
 
-| Workflow | Write scope | Why kept |
-| --- | --- | --- |
-| CodeQL | `security-events: write` | Upload SARIF to the security tab |
-| Zizmor | `security-events: write` | `advanced-security: true` SARIF upload |
-| Dependency review | `pull-requests: write` | `comment-summary-in-pr: always` |
-| React Doctor | `issues: write` | Sticky PR summary comment only (`review-comments` / `commit-status` off) |
+| Workflow          | Write scope              | Why kept                                                                 |
+| ----------------- | ------------------------ | ------------------------------------------------------------------------ |
+| CodeQL            | `security-events: write` | Upload SARIF to the security tab                                         |
+| Zizmor            | `security-events: write` | `advanced-security: true` SARIF upload                                   |
+| Dependency review | `pull-requests: write`   | `comment-summary-in-pr: always`                                          |
+| React Doctor      | `issues: write`          | Sticky PR summary comment only (`review-comments` / `commit-status` off) |
 
 Trimmed in #226 follow-up: CodeQL no longer requests `packages: read` / `actions: read` (public repo; no private CodeQL packs).
 

@@ -1,7 +1,8 @@
 import { css, cx } from "@styled-system/css";
 import type { Route } from "next";
 import Link from "next/link";
-import { type ReactNode, Suspense } from "react";
+import type { ReactNode } from "react";
+import { Suspense } from "react";
 import { FaPause, FaPlay } from "react-icons/fa6";
 import { sectionHeadingClassName } from "@/components/section-heading";
 import { SectionLink } from "@/components/section-link";

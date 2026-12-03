@@ -1,6 +1,7 @@
 "use client";
 
-import { type RefObject, useLayoutEffect, useState } from "react";
+import type { RefObject } from "react";
+import { useLayoutEffect, useState } from "react";
 
 const locationSearchListeners = new Set<() => void>();
 

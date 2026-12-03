@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
 import { db } from "@/db";
-import { categories, type Model, models } from "@/db/schema/models";
+import type { Model } from "@/db/schema/models";
+import { categories, models } from "@/db/schema/models";
 import type { Prettify } from "@/types";
 import { tryCatch } from "@/utils/try-catch";
 

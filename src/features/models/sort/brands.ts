@@ -1,4 +1,5 @@
-import { brand, type InferOutput, picklist, pipe } from "valibot";
+import type { InferOutput } from "valibot";
+import { brand, picklist, pipe } from "valibot";
 import { SORT_VALUES } from "@/features/models/sort/constants";
 import type { SortList } from "./constants";
 

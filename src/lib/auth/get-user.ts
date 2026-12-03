@@ -11,8 +11,9 @@ import type {
 import { tryCatch } from "@/utils/try-catch";
 
 const getUser = cache(async (): Promise<UserAuthState> => {
-  // Keep session out of App Shell and out of <Link prefetch={true}> so
+  // Keep session out of App Shell and out of default <Link prefetch> so
   // ensureStatic "shell" | "prefetch" routes stay statically prerenderable.
+  // High-intent links use prefetch="navigation" to opt back into this work.
   await navigation();
   await connection();
   const { data: session, error } = await tryCatch(

@@ -1,7 +1,9 @@
 /** biome-ignore-all lint/suspicious/noUnnecessaryConditions: false positive — biome cannot resolve Valibot branded Sort through switch cases (tsc validates) */
-import { and, eq, getTableColumns, type SQL } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
+import { and, eq, getTableColumns } from "drizzle-orm";
 import { db } from "@/db";
-import { categories, type Model, models } from "@/db/schema/models";
+import type { Model } from "@/db/schema/models";
+import { categories, models } from "@/db/schema/models";
 import type { Sort } from "@/features/models/sort/brands";
 import type { ModelWithCategory } from "@/features/models/types";
 import type { PaginationType } from "@/lib/pagination/types";

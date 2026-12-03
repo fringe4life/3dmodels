@@ -1,4 +1,5 @@
-import { cva, type RecipeVariantProps } from "@styled-system/css";
+import type { RecipeVariantProps } from "@styled-system/css";
+import { cva } from "@styled-system/css";
 
 /**
  * PandaCSS CVA recipe for button variants.

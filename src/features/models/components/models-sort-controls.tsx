@@ -7,11 +7,11 @@ import { SeedSortLinks } from "@/components/scripts/seed-sort-links";
 import { listingHref } from "@/features/models/listing/listing-serialize";
 import { isSortList, toSort } from "@/features/models/sort/brands";
 import { SortOption } from "@/features/models/sort/components/sort-option";
+import type { SortList } from "@/features/models/sort/constants";
 import {
   DEFAULT_SORT,
   SORT_LABELS,
   SORT_VALUES,
-  type SortList,
 } from "@/features/models/sort/constants";
 import {
   useLocationSearch,

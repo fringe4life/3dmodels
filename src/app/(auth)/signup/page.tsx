@@ -1,10 +1,8 @@
 import { signUpAction } from "@/features/auth/actions/sign-up-action";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { AuthFooterLink } from "@/features/auth/components/auth-footer-link";
-import {
-  AuthForm,
-  type AuthFormField,
-} from "@/features/auth/components/auth-form";
+import type { AuthFormField } from "@/features/auth/components/auth-form";
+import { AuthForm } from "@/features/auth/components/auth-form";
 
 const signUpFields = [
   {

@@ -1,5 +1,6 @@
 import { uuidv7 } from "uuidv7";
-import { type ModelId, toModelId } from "@/db/brands";
+import type { ModelId } from "@/db/brands";
+import { toModelId } from "@/db/brands";
 
 const UUID_V7_LENGTH = 36;
 

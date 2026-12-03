@@ -18,6 +18,7 @@ This note summarizes performance-related findings from the Vercel React best-pra
 `searchModels()` and `getUser()` are independent but are awaited sequentially. This adds a full round trip on the critical path.
 
 **Current pattern:**
+
 ```ts
 const result = await searchModels(...);
 // ...
@@ -34,6 +35,7 @@ const user = await getUser();
 **Configuration:** `bun --bun run next build --webpack` (and `bun --bun run next dev --webpack` for dev).
 
 **Notes:**
+
 - This avoids Turbopack issues in Bun and is stable with Cache Components locally.
 - `vercel.ts` sets `bunVersion: "1.4.x"` (same pin as the removed `vercel.json`). Cache Components need Bun >= 1.3.7. Local `next build` still runs on Node.
 
@@ -128,6 +130,7 @@ The grid maps all items with no `content-visibility` or virtualization. Acceptab
 - If you need multiple independent async results, start the promises first and then `await` them together.
 - Use `tryCatch(() => promise)` on already-started promises only when you can pass the promise directly (or wrap the minimal unit of work).
 - Prefer this pattern in async routes/actions:
+
   ```ts
   const userPromise = getUser();
   const dataPromise = fetchData();
@@ -146,4 +149,3 @@ The grid maps all items with no `content-visibility` or virtualization. Acceptab
 3. Reduce per-card `useSession()` by passing auth from the server or a single parent.
 4. Confirm `react-icons` cost with bundle analyze; tighten imports only if needed.
 5. Re-test Vercel deploys once Bun >= 1.3.7 is available, or switch the Vercel project to the Node.js build pipeline.
-

@@ -364,7 +364,11 @@ const Home = () => (
             </p>
           </ViewTransition>
           <ViewTransition name={MARKETING_HERO_CTA_TRANSITION}>
-            <Link className={ctaClassName} href="/3d-models" prefetch>
+            <Link
+              className={ctaClassName}
+              href="/3d-models"
+              prefetch="navigation"
+            >
               <span>Browse Models</span>
               <FaArrowRight
                 aria-hidden="true"

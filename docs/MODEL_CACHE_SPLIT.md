@@ -12,11 +12,11 @@ This is intentional for now: likes affect both displayed counts and `sort=popula
 
 Today one cached blob mixes fields that change at different rates:
 
-| Layer | Fields | Change rate | Suggested life / tags |
-|-------|--------|-------------|------------------------|
-| **Stable content** | `slug`, `name`, `description`, `image`, `categorySlug`, `dateAdded` | Rare (edit/create) | Long `cacheLife` (`max` / days); tags like `model-content-${slug}`, `model-content` |
-| **Volatile counters** | `likes` | Every toggle | Short life or per-slug tags `model-likes-${slug}`; optional soft tag `model-likes` with `revalidateTag(..., "max")` for other users |
-| **Per-user** | `hasLiked` | Per user | Already request-scoped / private (not in shared `"models"` list cache) |
+| Layer                 | Fields                                                              | Change rate        | Suggested life / tags                                                                                                               |
+| --------------------- | ------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Stable content**    | `slug`, `name`, `description`, `image`, `categorySlug`, `dateAdded` | Rare (edit/create) | Long `cacheLife` (`max` / days); tags like `model-content-${slug}`, `model-content`                                                 |
+| **Volatile counters** | `likes`                                                             | Every toggle       | Short life or per-slug tags `model-likes-${slug}`; optional soft tag `model-likes` with `revalidateTag(..., "max")` for other users |
+| **Per-user**          | `hasLiked`                                                          | Per user           | Already request-scoped / private (not in shared `"models"` list cache)                                                              |
 
 ### What gets cheaper
 

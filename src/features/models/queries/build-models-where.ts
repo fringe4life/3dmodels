@@ -1,4 +1,5 @@
-import { and, eq, like, or, type SQL, sql } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
+import { and, eq, like, or, sql } from "drizzle-orm";
 import type { CategorySlug } from "@/db/brands";
 import { models } from "@/db/schema/models";
 import type { Maybe } from "@/types";

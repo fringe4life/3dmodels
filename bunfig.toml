@@ -9,7 +9,22 @@ minimumReleaseAgeExcludes = [
     "next",
     "@next/playwright",
     "@next/swc",
-    "@next/swc-linux-x64-gnu"
+    "@next/swc-linux-x64-gnu",
+    # next@16.5+ pulls these for experimental.imgOptSafeMode / default image stack.
+    # Same dogfood exception as `next` itself; drop once the 3-day age gate clears.
+    "@next/safe-image-optimization",
+    "@next/safe-image-optimization-wasm32",
+    "@next/safe-image-optimization-linux-x64-gnu",
+    "@next/safe-image-optimization-linux-x64-musl",
+    "@next/safe-image-optimization-linux-arm64-gnu",
+    "@next/safe-image-optimization-linux-arm64-musl",
+    "@next/safe-image-optimization-darwin-arm64",
+    "@next/safe-image-optimization-darwin-x64",
+    "@next/safe-image-optimization-win32-x64-msvc",
+    "@next/safe-image-optimization-win32-arm64-msvc",
+    "@next/safe-image-optimization-linux-riscv64-gnu",
+    "@next/safe-image-optimization-freebsd-wasm",
+    "@next/safe-image-optimization-webcontainers-wasm",
 ]
 
 [test]

@@ -4,7 +4,8 @@ import { EMPTY_LIST_LENGTH } from "@/constants";
 import { db } from "@/db";
 import { toCategorySlug } from "@/db/brands";
 import { CATEGORIES } from "@/db/categories";
-import { likes, type NewLike } from "@/db/schema/likes";
+import type { NewLike } from "@/db/schema/likes";
+import { likes } from "@/db/schema/likes";
 import { categories, models } from "@/db/schema/models";
 import { modelsData } from "@/db/seed-data/models";
 
