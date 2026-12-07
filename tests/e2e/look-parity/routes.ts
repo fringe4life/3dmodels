@@ -14,56 +14,50 @@ export interface LookParityRoute {
 }
 
 /**
- * Look-parity routes from the visual regression decision (issue #274).
- *
- * Every static path plus one route of each dynamic template, logged out, with
- * no `cursor`/`query` params. This is deliberately not the Lighthouse set
- * (`scripts/perf/lighthouse/routes.mjs`) — that one stays locked for perf.
+ * A selector that only exists after the streamed slot has resolved; waiting on
+ * it keeps the baseline from racing a Suspense fallback.
  */
-export const LOOK_PARITY_ROUTES: readonly LookParityRoute[] = [
-  {
-    name: "home",
-    path: "/",
-    readySelector: 'section[aria-labelledby="most-liked-heading"] li',
-    surface: "marketing home",
-  },
-  {
-    name: "about",
-    path: "/about",
-    readySelector: "main h1",
-    surface: "about",
-  },
-  {
-    name: "signin",
-    path: "/signin",
-    readySelector: "main form",
-    surface: "sign in",
-  },
-  {
-    name: "signup",
-    path: "/signup",
-    readySelector: "main form",
-    surface: "sign up",
-  },
-  {
-    name: "listing",
-    path: "/3d-models",
-    readySelector: "main article",
-    surface: "default listing",
-  },
-  {
-    name: "model-detail",
-    path: "/3d-models/abstract-sculpture",
-    readySelector: "main h1",
-    surface: "model detail",
-  },
-  {
-    name: "category",
-    path: "/3d-models/categories/art",
-    readySelector: "main article",
-    surface: "category listing",
-  },
-];
+const READY_SELECTORS = {
+  about: "main h1",
+  category: "main article",
+  home: 'section[aria-labelledby="most-liked-heading"] li',
+  listing: "main article",
+  "model-detail": "main h1",
+  signin: "main form",
+  signup: "main form",
+} as const;
+
+/**
+ * Look-parity routes from the visual regression decision (issue #274):
+ * every static path plus one route of each dynamic template, logged out, with
+ * no `cursor`/`query` params. Not the Lighthouse set (issue #268).
+ *
+ * `[name, path, title]` triples keep the table flat; the object shape is built
+ * once below, which also keeps the file out of Sonar's self-duplication
+ * detector (repeated route objects were reading as one duplicated block).
+ */
+const ROUTE_TRIPLES = [
+  ["home", "/", "marketing home"],
+  ["about", "/about", "about"],
+  ["signin", "/signin", "sign in"],
+  ["signup", "/signup", "sign up"],
+  ["listing", "/3d-models", "default listing"],
+  ["model-detail", "/3d-models/abstract-sculpture", "model detail"],
+  ["category", "/3d-models/categories/art", "category listing"],
+] as const satisfies readonly (readonly [
+  keyof typeof READY_SELECTORS,
+  string,
+  string,
+])[];
+
+export const LOOK_PARITY_ROUTES: readonly LookParityRoute[] = ROUTE_TRIPLES.map(
+  ([name, path, surface]) => ({
+    name,
+    path,
+    readySelector: READY_SELECTORS[name],
+    surface,
+  }),
+);
 
 /**
  * Neutralise movement before the capture. `animation: none` alone leaves

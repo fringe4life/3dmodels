@@ -7,9 +7,16 @@
  * its job env because a workflow cannot import TypeScript.
  */
 
-/** Absolute path of the throwaway catalog. Recreated on every seed run. */
+/**
+ * Repo-local path of the throwaway catalog. Recreated on every seed run.
+ *
+ * Deliberately under the gitignored `.tmp/` rather than `/tmp`: writing a
+ * predictable filename in a world-writable directory is a symlink target
+ * (sonar `typescript:S5443`), and every step of the job already runs from the
+ * repository root.
+ */
 export const LOOK_PARITY_DB_PATH =
-  process.env.LOOK_PARITY_DB_PATH ?? "/tmp/look-parity/catalog.sqlite";
+  process.env.LOOK_PARITY_DB_PATH ?? "./.tmp/look-parity/catalog.sqlite";
 
 /** `TURSO_DATABASE_URL` the seeded app must be built and started with. */
 export const LOOK_PARITY_DB_URL = `file:${LOOK_PARITY_DB_PATH}`;

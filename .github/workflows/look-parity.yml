@@ -5,6 +5,12 @@
 # the app uses system font stacks (ADR 0002), so Ubuntu/Linux captures are the
 # only comparable baseline. Decision: issue #274. Harness brief: issue #276.
 #
+# Not a container job: the egress firewall terminates TLS with a CA the pinned
+# image does not trust, so every download inside the container (bun, GitHub
+# release assets) fails with a self-signed chain. Instead the install/build
+# steps run on the runner and only the browser runs in the image, which needs
+# no network. That is the same split the local capture command uses.
+#
 # Regenerate goldens on Actions (never locally): add the
 # `look-parity:regenerate` label to the PR, or run this workflow with
 # `update_snapshots` on from the default branch, then commit the artifact.
@@ -37,8 +43,10 @@ concurrency:
 env:
   # Static fixtures only: no Bitwarden lookup and no production database.
   VARLOCK_ENV: test
-  # Keep in sync with scripts/look-parity/fixture-config.ts.
-  TURSO_DATABASE_URL: file:/tmp/look-parity/catalog.sqlite
+  # Keep in sync with scripts/look-parity/fixture-config.ts. Repo-local
+  # (gitignored) rather than /tmp so the scratch DB is never in a world-writable
+  # directory.
+  TURSO_DATABASE_URL: file:./.tmp/look-parity/catalog.sqlite
   # Date strings are server-rendered (toLocaleDateString); pin the clock so a
   # runner locale change cannot move a golden.
   TZ: UTC
@@ -47,30 +55,30 @@ env:
   # Dispatch input, or the PR label. The label is how a pre-merge branch can
   # regenerate goldens on Actions instead of on a developer machine.
   UPDATE_SNAPSHOTS: ${{ inputs.update_snapshots || contains(github.event.pull_request.labels.*.name, 'look-parity:regenerate') }}
+  # Must match @playwright/test in package.json. The digest is the
+  # v1.65.1-noble multi-arch index: the browser and system-font environment the
+  # goldens were captured in.
+  LOOK_PARITY_IMAGE: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
 
 jobs:
   screenshots:
     runs-on: ubuntu-24.04-firewall
-    timeout-minutes: 25
+    timeout-minutes: 30
     permissions:
       contents: read
-    # Image tag must match @playwright/test in package.json. The digest is the
-    # v1.65.1-noble multi-arch index; bumping it re-baselines nothing by itself,
-    # but it is the browser + system-font environment the goldens were captured in.
-    container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
-      options: --ipc=host
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      # The Playwright image ships Node and Chromium but no unzip, which
-      # setup-bun's tool-cache extraction needs.
-      - name: Install unzip
+      # The Playwright image ships no unzip, but setup-bun on the runner may
+      # still need it on some images; cheap and idempotent.
+      - name: Ensure unzip
         run: |
-          apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends unzip
+          command -v unzip || {
+            sudo apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends unzip
+          }
 
       - uses: oven-sh/setup-bun@v2.2.0
         with:
@@ -88,18 +96,50 @@ jobs:
       - name: Build app
         run: bun run build
 
-      # playwright.look-parity.config.ts starts `bun run start` itself.
+      # The browser runs in the pinned image and reaches this server over the
+      # host network; playwright.look-parity.config.ts skips its own webServer
+      # because LOOK_PARITY_BASE_URL is set.
+      - name: Start app
+        run: |
+          nohup bun run start > "$RUNNER_TEMP/look-parity-server.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -sf -o /dev/null http://127.0.0.1:3000/; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/look-parity-server.log"
+          exit 1
+
+      - name: Pull pinned Playwright image
+        run: docker pull "$LOOK_PARITY_IMAGE"
+
       - name: Compare screenshots
         if: env.UPDATE_SNAPSHOTS != 'true'
-        run: bun x playwright test --config=playwright.look-parity.config.ts
+        env:
+          LOOK_PARITY_BASE_URL: http://127.0.0.1:3000
+        run: |
+          docker run --rm --network host --ipc=host \
+            -v "$PWD":/work -w /work -e HOME=/tmp \
+            -e LOOK_PARITY_BASE_URL="$LOOK_PARITY_BASE_URL" \
+            "$LOOK_PARITY_IMAGE" \
+            ./node_modules/.bin/playwright test --config=playwright.look-parity.config.ts
 
       - name: Regenerate goldens
         if: env.UPDATE_SNAPSHOTS == 'true'
-        run: bun x playwright test --config=playwright.look-parity.config.ts --update-snapshots
+        env:
+          LOOK_PARITY_BASE_URL: http://127.0.0.1:3000
+        run: |
+          docker run --rm --network host --ipc=host \
+            -v "$PWD":/work -w /work -e HOME=/tmp \
+            -e LOOK_PARITY_BASE_URL="$LOOK_PARITY_BASE_URL" \
+            "$LOOK_PARITY_IMAGE" \
+            ./node_modules/.bin/playwright test --config=playwright.look-parity.config.ts --update-snapshots
 
       - name: Upload regenerated goldens
         if: env.UPDATE_SNAPSHOTS == 'true'
-        uses: actions/upload-artifact@v7.0.2
+        # SHA-pinned for sonar `githubactions:S8543`; tag in the comment.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: look-parity-goldens
           path: tests/e2e/look-parity/__screenshots__
@@ -107,7 +147,7 @@ jobs:
 
       - name: Upload failure diffs
         if: failure()
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: look-parity-diffs
           path: |

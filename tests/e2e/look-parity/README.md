@@ -64,11 +64,14 @@ developer machine:
 
 ## Run it locally (verification only)
 
-The server can run on the host; only the browser needs the pinned image.
+The server runs on the host; only the browser needs the pinned image. CI does
+the same split — install, seed, build and `bun run start` on the runner, then
+`docker run` the pinned image for Playwright — because the egress firewall's TLS
+interception makes downloads inside the image fail.
 
 ```bash
 export VARLOCK_ENV=test
-export TURSO_DATABASE_URL=file:/tmp/look-parity/catalog.sqlite
+export TURSO_DATABASE_URL=file:./.tmp/look-parity/catalog.sqlite
 export TZ=UTC
 
 bun scripts/look-parity/seed-fixture.ts
