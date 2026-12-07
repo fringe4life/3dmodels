@@ -1,0 +1,117 @@
+# Look-parity screenshot gate for the Panda -> vanilla-extract port.
+#
+# 7 routes x 3 viewports of full-page goldens, compared with Playwright's
+# toHaveScreenshot. Goldens are captured inside the pinned Playwright image:
+# the app uses system font stacks (ADR 0002), so Ubuntu/Linux captures are the
+# only comparable baseline. Decision: issue #274. Harness brief: issue #276.
+#
+# Regenerate goldens on Actions (never locally): add the
+# `look-parity:regenerate` label to the PR, or run this workflow with
+# `update_snapshots` on from the default branch, then commit the artifact.
+name: Look parity
+
+on:
+  pull_request:
+    # `labeled` lets a PR regenerate goldens on Actions: add the
+    # `look-parity:regenerate` label, download the artifact, commit, remove it.
+    # (workflow_dispatch is only startable once this file is on the default
+    # branch, so the label path is what works before merge.)
+    types: [ opened, synchronize, reopened, ready_for_review, labeled ]
+    branches: [ main, migrate/vanilla-extract ]
+  push:
+    branches: [ main, migrate/vanilla-extract ]
+  workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: Rewrite goldens from this run and upload them as an artifact
+        required: false
+        default: false
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: look-parity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Static fixtures only: no Bitwarden lookup and no production database.
+  VARLOCK_ENV: test
+  # Keep in sync with scripts/look-parity/fixture-config.ts.
+  TURSO_DATABASE_URL: file:/tmp/look-parity/catalog.sqlite
+  # Date strings are server-rendered (toLocaleDateString); pin the clock so a
+  # runner locale change cannot move a golden.
+  TZ: UTC
+  LANG: C.UTF-8
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Dispatch input, or the PR label. The label is how a pre-merge branch can
+  # regenerate goldens on Actions instead of on a developer machine.
+  UPDATE_SNAPSHOTS: ${{ inputs.update_snapshots || contains(github.event.pull_request.labels.*.name, 'look-parity:regenerate') }}
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04-firewall
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    # Image tag must match @playwright/test in package.json. The digest is the
+    # v1.65.1-noble multi-arch index; bumping it re-baselines nothing by itself,
+    # but it is the browser + system-font environment the goldens were captured in.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # The Playwright image ships Node and Chromium but no unzip, which
+      # setup-bun's tool-cache extraction needs.
+      - name: Install unzip
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends unzip
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: "1.4.4"
+
+      # Panda's `styled-system/*` output is gitignored; generate it before build.
+      - name: Install dependencies
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          bun ./node_modules/@pandacss/dev/bin.js build
+
+      - name: Seed deterministic catalog
+        run: bun scripts/look-parity/seed-fixture.ts
+
+      - name: Build app
+        run: bun run build
+
+      # playwright.look-parity.config.ts starts `bun run start` itself.
+      - name: Compare screenshots
+        if: env.UPDATE_SNAPSHOTS != 'true'
+        run: bun x playwright test --config=playwright.look-parity.config.ts
+
+      - name: Regenerate goldens
+        if: env.UPDATE_SNAPSHOTS == 'true'
+        run: bun x playwright test --config=playwright.look-parity.config.ts --update-snapshots
+
+      - name: Upload regenerated goldens
+        if: env.UPDATE_SNAPSHOTS == 'true'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: look-parity-goldens
+          path: tests/e2e/look-parity/__screenshots__
+          if-no-files-found: error
+
+      - name: Upload failure diffs
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: look-parity-diffs
+          path: |
+            test-results/
+            playwright-report/look-parity/
+          if-no-files-found: ignore
+          retention-days: 7
