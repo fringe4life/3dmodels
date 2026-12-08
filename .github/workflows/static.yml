@@ -1,0 +1,86 @@
+# `Static`: lint, types and tests on the vanilla-extract migration branch.
+# Decision: GitHub issue #275.
+#
+# What it deliberately does not do: build the app. `Look parity` builds with
+# Turbopack and compares 21 goldens (7 routes x 3 viewports), so a CSS or
+# style-runtime regression surfaces there as a golden diff, from one build.
+# Adding a second build here would cost minutes and prove the same thing.
+# React Doctor, Fallow, e2e and Lighthouse each keep their own workflow, so this
+# stays the single static lane.
+#
+# Trigger nuance from #275: GitHub filters `pull_request.branches` on the BASE
+# branch only, so "head or base is the migration branch" is not expressible as
+# an event filter. The job-level `if` does that job. A skipped job reports
+# success, which is harmless because `Static / checks` is only required on
+# `migrate/vanilla-extract` — see the required-check wiring in README.md.
+#
+# Readable tags + actions.lock pin commits (incl. nested). See README.md.
+name: Static
+
+on:
+  # Unfiltered on purpose: a sync PR runs `main` -> `migrate/vanilla-extract`
+  # (base is the migration branch) and the final PR runs the other way (head
+  # is). One event, both directions, filtered in the job.
+  pull_request:
+    types: [ opened, synchronize, reopened, ready_for_review ]
+  push:
+    branches: [ migrate/vanilla-extract ]
+
+permissions: {}
+
+concurrency:
+  group: static-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Static fixtures only: the tracked `.env.test` carries the fake Bitwarden
+  # token, so no secret lookup and no production database is involved.
+  VARLOCK_ENV: test
+  NEXT_TELEMETRY_DISABLED: "1"
+  TZ: UTC
+
+jobs:
+  checks:
+    if: >
+      github.event_name == 'push' ||
+      github.head_ref == 'migrate/vanilla-extract' ||
+      github.base_ref == 'migrate/vanilla-extract'
+    runs-on: ubuntu-24.04-firewall
+    # Install, Panda codegen, lint, typegen + tsc, then the suite. Same ceiling
+    # as Look parity, which also builds.
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          # Keep in step with bun-deps.yml and look-parity.
+          bun-version: "1.4.4"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      # Port-only step, and the port's fingerprint (#275). Panda's
+      # `styled-system/*` output is gitignored, so `tsc` and the test suite
+      # cannot resolve the `@styled-system/*` alias without it. The cutover PR
+      # removes this step together with the alias.
+      - name: Generate styled-system (port-only)
+        run: bun ./node_modules/@pandacss/dev/bin.js build
+
+      - name: Lint and format
+        run: bun run check
+
+      - name: Types
+        run: bun run type
+
+      # `bun run test` is also where the Sprinkles contract test lands: it
+      # asserts the locked #272 property allowlist and condition names, so a
+      # later config edit cannot widen the Sprinkles surface silently. It ships
+      # with the vanilla-extract config on the migration branch, because there
+      # is nothing on `main` for it to assert.
+      - name: Unit and component tests
+        run: bun run test

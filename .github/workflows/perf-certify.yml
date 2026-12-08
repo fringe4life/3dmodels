@@ -1,0 +1,134 @@
+# `perf:certify` — the numeric cutover certificate. Decisions: #273 (the bars),
+# #275 (where they run).
+#
+# Label or dispatch, never per-PR: one certificate is 5 Lighthouse runs per
+# route on each side (30 runs), which is exactly the noise the spread band
+# exists to absorb. It blocks the final PR into `main`, not every commit.
+#
+# Both sides are captured back to back on one host, so the noise band comes
+# from a paired capture rather than an invented percentage. If a paired capture
+# is impossible, compare two already-captured summaries locally instead
+# (scripts/perf/lighthouse/README.md) and name the basis; the certificate
+# prints whichever basis it used.
+#
+# The certificate goes to the run summary and an artifact, not to a comment on
+# #264: a comment needs `issues: write`, and this job adds no write scope.
+name: Perf certify
+
+on:
+  pull_request:
+    # `labeled` only; the job filters to the certification label.
+    types: [ labeled ]
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Candidate (vanilla-extract) URL to certify
+        required: false
+      baseline:
+        description: Baseline (Panda) URL
+        required: false
+      runs:
+        description: Lighthouse runs per route on each side
+        required: false
+        default: "5"
+
+permissions: {}
+
+concurrency:
+  group: perf-certify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  certify:
+    # Every other label skips this job. Nothing gates on its check, so a skipped
+    # job cannot stand in for a certificate.
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'perf:certify'
+    runs-on: ubuntu-24.04-firewall
+    # 30 audits at roughly a minute each, plus install.
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      # A dispatch input wins; otherwise the repository variables carry the pair
+      # so a label run needs no parameters.
+      CANDIDATE_URL: ${{ inputs.candidate || vars.PERF_CERTIFY_CANDIDATE }}
+      BASELINE_URL: ${{ inputs.baseline || vars.PERF_CERTIFY_BASELINE || 'https://3dmodels-ecru.vercel.app' }}
+      RUNS: ${{ inputs.runs || '5' }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          # Certify with the branch's own thresholds (scripts/perf/lighthouse/
+          # thresholds.mjs), not main's.
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+
+      # The harness is Node-first: run.mjs spawns Lighthouse with
+      # `process.execPath`, and `lighthouse@13` needs Node >= 22.19. The runner
+      # image's default Node is older, so pin it explicitly. Bun still installs
+      # the dependency tree (isolated linker, same as local).
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: "1.4.4"
+
+      - name: Check the pair and the browser
+        run: |
+          if [ -z "$CANDIDATE_URL" ]; then
+            echo "::error::No candidate URL. Pass the workflow_dispatch input 'candidate', or set the repository variable PERF_CERTIFY_CANDIDATE to the vanilla-extract preview."
+            exit 1
+          fi
+          if [ -z "$BASELINE_URL" ]; then
+            echo "::error::No baseline URL. Pass the workflow_dispatch input 'baseline', or set PERF_CERTIFY_BASELINE."
+            exit 1
+          fi
+          if ! command -v google-chrome-stable >/dev/null 2>&1; then
+            echo "::error::No Chrome on this runner. The harness resolves CHROME_PATH, a Playwright browser, or google-chrome-stable on PATH."
+            exit 1
+          fi
+          echo "baseline $BASELINE_URL"
+          echo "candidate $CANDIDATE_URL"
+          echo "runs $RUNS per route per side"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      # Paired capture: same host, same tool version, back to back.
+      - name: Capture baseline (Panda)
+        run: bun run perf:lighthouse --base "$BASELINE_URL" --label panda --runs "$RUNS"
+
+      - name: Capture candidate (vanilla-extract)
+        run: bun run perf:lighthouse --base "$CANDIDATE_URL" --label ve --runs "$RUNS"
+
+      - name: Evaluate the #273 table
+        run: |
+          panda="$(ls -1dt .tmp/lighthouse/panda/*/ | head -1)"
+          ve="$(ls -1dt .tmp/lighthouse/ve/*/ | head -1)"
+          status=0
+          node scripts/perf/lighthouse/compare.mjs \
+            "${panda}summary.json" "${ve}summary.json" \
+            --fail-on --certificate="$RUNNER_TEMP/certificate.md" || status=$?
+          # The certificate is written before the exit so a failing run still
+          # publishes its evidence; a compare that died early leaves no file and
+          # no second failure.
+          if [ -f "$RUNNER_TEMP/certificate.md" ]; then
+            cat "$RUNNER_TEMP/certificate.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+
+      - name: Upload certificate and summaries
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: perf-certify
+          path: |
+            ${{ runner.temp }}/certificate.md
+            .tmp/lighthouse/*/*/summary.json
+            .tmp/lighthouse/*/*/summary.md
+          if-no-files-found: warn
+          retention-days: 30

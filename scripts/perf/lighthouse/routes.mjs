@@ -1,10 +1,20 @@
 // Locked Lighthouse route set for the Panda -> vanilla-extract migration.
 // Decision recorded on GitHub issue #268; kept in code so before/after runs
 // stay comparable.
+//
+// `analyzeRoute` is the same route as `next analyze` names it: the analyzer
+// reports the App Router pattern, not the resolved path a Lighthouse run
+// visits. The `ve-cutover` gate (#275) matches client rows on that form.
 export const LOCKED_ROUTES = [
-  { slug: "home", label: "Home", path: "/" },
-  { slug: "listing", label: "Listing", path: "/3d-models" },
+  { analyzeRoute: "/", slug: "home", label: "Home", path: "/" },
   {
+    analyzeRoute: "/3d-models",
+    slug: "listing",
+    label: "Listing",
+    path: "/3d-models",
+  },
+  {
+    analyzeRoute: "/3d-models/[slug]",
     slug: "model-detail",
     label: "Model detail",
     path: "/3d-models/abstract-sculpture",

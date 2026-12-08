@@ -1,0 +1,104 @@
+# `ve-cutover` — the "Panda runtime gone" gate. Decision: GitHub issue #275.
+#
+# One-shot instrument, not a permanent gate: deleted in the post-merge
+# follow-up. It runs on the final PR into `main` (label or dispatch) and has two
+# layers:
+#
+#   1. Runtime — `next analyze` client rows must show zero parts sourced from
+#      `styled-system/` or `@pandacss` on the three locked routes. This is the
+#      only layer that claims something about shipped code, because Turbopack
+#      cannot fold the Panda runtime and removing it is the win being bought.
+#   2. Hygiene — no `@styled-system` imports or tsconfig alias, no `@pandacss/*`
+#      in package.json, `prepare` and Fallow's pre-build step no longer run
+#      Panda. Hygiene, not a runtime claim: every `@pandacss/*` package is a
+#      devDependency and `styled-system` is gitignored.
+#
+# Checker: scripts/cutover/ve-cutover.mjs. Readable tags + actions.lock pin
+# commits (incl. nested). See README.md.
+name: VE cutover
+
+on:
+  pull_request:
+    # `labeled` only; the job filters to the cutover label.
+    types: [ labeled ]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ve-cutover-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Static fixtures only: no Bitwarden lookup and no production database. The
+  # analyzer compiles the app; it does not serve or seed it.
+  VARLOCK_ENV: test
+  NEXT_TELEMETRY_DISABLED: "1"
+  TZ: UTC
+
+jobs:
+  cutover:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 've-cutover'
+    runs-on: ubuntu-24.04-firewall
+    # The analyzer does its own full production compile, so this is a build-sized
+    # job, not a script run.
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          # The cutover commit is the thing under test, not main.
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+
+      # `.bin/next` is a node shim, so the analyzer runs on the runner's Node
+      # whatever bun is doing. Pin the version the app is built for rather than
+      # inheriting the image default.
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: "1.4.4"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      # Turbopack-only, and it does not produce an application build: it writes
+      # the analyzer snapshot to `.next/diagnostics/analyze`, which is
+      # gitignored, hence the export below.
+      - name: Snapshot the bundle graph
+        run: bun run next:analyze -- --output --snapshot ve-cutover
+
+      - name: Export the graph as JSON Lines
+        run: |
+          mkdir -p .tmp/analyze
+          bun varlock run -- next analyze export --snapshot ve-cutover \
+            > .tmp/analyze/ve-cutover.jsonl
+          test -s .tmp/analyze/ve-cutover.jsonl
+
+      - name: Check runtime and hygiene
+        run: |
+          status=0
+          bun scripts/cutover/ve-cutover.mjs \
+            --graph .tmp/analyze/ve-cutover.jsonl \
+            --certificate="$RUNNER_TEMP/ve-cutover.md" || status=$?
+          # Published before the exit so a failing run still shows its table;
+          # a checker that died early leaves no file and no second failure.
+          if [ -f "$RUNNER_TEMP/ve-cutover.md" ]; then
+            cat "$RUNNER_TEMP/ve-cutover.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+
+      - name: Upload the graph and the verdict
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ve-cutover
+          path: |
+            ${{ runner.temp }}/ve-cutover.md
+            .tmp/analyze/ve-cutover.jsonl
+          if-no-files-found: warn
+          retention-days: 7
