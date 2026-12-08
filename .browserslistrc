@@ -1,0 +1,6 @@
+# Support floor for this app (tooling, Bugbot, Modern Web Guidance).
+# `baseline widely available with downstream` covers ~93% of NZ usage
+# (StatCounter via caniuse) while keeping Safari/iOS ≥ 17.5 — enough for
+# native Popover + size container queries. Raw `cover 90% in NZ` would pull
+# Safari 15.6/16.x and force keeping the popover polyfill.
+baseline widely available with downstream

@@ -31,3 +31,4 @@ styled-system-studio
 /test-results/
 /blob-report/
 /playwright/.cache/
+artifacts/

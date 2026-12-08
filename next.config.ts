@@ -38,7 +38,7 @@ const nextConfig: NextConfig = {
     // unset. Explicit `true` also enables namespace-facade mangling.
     turbopackMangleExportNames: true,
     // Default on in 16.5 (stable); minify per-module before chunk merge.
-    turbopackMinifyBeforeChunking: true,
+    turbopackMinify: true,
     // Do not set `forceWorkerThreads`. That bypasses Next's crash guard.
     /**
      * Workaround: set `workerThreads` even though Next rewrites it to
