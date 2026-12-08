@@ -1,0 +1,48 @@
+# Installs, seeds, builds and starts the app for both look-parity workflows.
+#
+# Runner-side on purpose: the egress firewall terminates TLS with a CA the pinned
+# Playwright image does not trust, so bun and GitHub release downloads inside the
+# image fail with a self-signed chain. Only the browser runs in the image.
+#
+# Run steps only, no inner `uses:`. A local action's own action references sit
+# outside actions.lock, so checkout and setup-bun stay in the calling workflows
+# where the lockfile covers them.
+#
+# Expects the caller's job env: VARLOCK_ENV, TURSO_DATABASE_URL, TZ, LANG and
+# NEXT_TELEMETRY_DISABLED.
+name: look-parity app
+description: Install, seed, build and start the app for the look-parity workflows
+
+runs:
+  using: composite
+  steps:
+    # Panda's `styled-system/*` output is gitignored; generate it before build.
+    - name: Install dependencies
+      shell: bash
+      run: |
+        bun install --frozen-lockfile --ignore-scripts
+        bun ./node_modules/@pandacss/dev/bin.js build
+
+    - name: Seed deterministic catalog
+      shell: bash
+      run: bun scripts/look-parity/seed-fixture.ts
+
+    - name: Build app
+      shell: bash
+      run: bun run build
+
+    # The browser reaches this server over the host network;
+    # playwright.look-parity.config.ts skips its own webServer because
+    # LOOK_PARITY_BASE_URL is set.
+    - name: Start app
+      shell: bash
+      run: |
+        nohup bun run start > "$RUNNER_TEMP/look-parity-server.log" 2>&1 &
+        for _ in $(seq 1 60); do
+          if curl -sf -o /dev/null http://127.0.0.1:3000/; then
+            exit 0
+          fi
+          sleep 2
+        done
+        cat "$RUNNER_TEMP/look-parity-server.log"
+        exit 1

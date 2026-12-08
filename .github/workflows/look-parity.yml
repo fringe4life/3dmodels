@@ -11,32 +11,20 @@
 # steps run on the runner and only the browser runs in the image, which needs
 # no network. That is the same split the local capture command uses.
 #
-# Regenerate goldens on Actions (never locally): add the
-# `look-parity:regenerate` label to the PR, or run this workflow with
-# `update_snapshots` on from the default branch, then commit the artifact.
-# A regeneration run uploads the artifact and then fails on purpose, so a green
-# `screenshots` check always means a comparison against the committed goldens.
+# This workflow only compares. Regenerating goldens is a separate workflow
+# (look-parity-goldens.yml) on its own check, so this one never runs on label
+# events: a label edit cannot cancel a compare and replace it with a skipped,
+# "successful" check.
 name: Look parity
 
 on:
   pull_request:
-    # `labeled` lets a PR regenerate goldens on Actions: add the
-    # `look-parity:regenerate` label, download the artifact, commit, remove it.
-    # (workflow_dispatch is only startable once this file is on the default
-    # branch, so the label path is what works before merge.)
-    # `unlabeled` re-runs the compare the moment the label comes off, so the
-    # deliberate failure below cannot strand the head commit on a red check.
-    types: [ opened, synchronize, reopened, ready_for_review, labeled, unlabeled ]
+    types: [ opened, synchronize, reopened, ready_for_review ]
     branches: [ main, migrate/vanilla-extract ]
   push:
     branches: [ main, migrate/vanilla-extract ]
+  # Manual compare from the default branch only.
   workflow_dispatch:
-    inputs:
-      update_snapshots:
-        description: Rewrite goldens from this run and upload them as an artifact
-        required: false
-        default: false
-        type: boolean
 
 permissions: {}
 
@@ -56,11 +44,6 @@ env:
   TZ: UTC
   LANG: C.UTF-8
   NEXT_TELEMETRY_DISABLED: "1"
-  # Dispatch input, or the PR label. The label is how a pre-merge branch can
-  # regenerate goldens on Actions instead of on a developer machine. Either
-  # path ends red on purpose (see "Fail on regenerated goldens"): regenerating
-  # downloads a new set, it never satisfies the gate.
-  UPDATE_SNAPSHOTS: ${{ inputs.update_snapshots || contains(github.event.pull_request.labels.*.name, 'look-parity:regenerate') }}
   # Must match @playwright/test in package.json. The digest is the
   # v1.65.1-noble multi-arch index: the browser and system-font environment the
   # goldens were captured in.
@@ -68,11 +51,6 @@ env:
 
 jobs:
   screenshots:
-    # No job-level `if` filtering by label name here, deliberately. A skipped
-    # job reports success, and `cancel-in-progress` means a label edit cancels
-    # the compare that was running: the replacement run would then go green
-    # without comparing anything. Re-running the full gate on label events is
-    # the cheap side of that trade.
     runs-on: ubuntu-24.04-firewall
     timeout-minutes: 30
     permissions:
@@ -95,38 +73,14 @@ jobs:
         with:
           bun-version: "1.4.4"
 
-      # Panda's `styled-system/*` output is gitignored; generate it before build.
-      - name: Install dependencies
-        run: |
-          bun install --frozen-lockfile --ignore-scripts
-          bun ./node_modules/@pandacss/dev/bin.js build
-
-      - name: Seed deterministic catalog
-        run: bun scripts/look-parity/seed-fixture.ts
-
-      - name: Build app
-        run: bun run build
-
-      # The browser runs in the pinned image and reaches this server over the
-      # host network; playwright.look-parity.config.ts skips its own webServer
-      # because LOOK_PARITY_BASE_URL is set.
-      - name: Start app
-        run: |
-          nohup bun run start > "$RUNNER_TEMP/look-parity-server.log" 2>&1 &
-          for _ in $(seq 1 60); do
-            if curl -sf -o /dev/null http://127.0.0.1:3000/; then
-              exit 0
-            fi
-            sleep 2
-          done
-          cat "$RUNNER_TEMP/look-parity-server.log"
-          exit 1
+      - uses: ./.github/actions/look-parity-app
 
       - name: Pull pinned Playwright image
         run: docker pull "$LOOK_PARITY_IMAGE"
 
+      # A green `screenshots` check always means these 21 captures were compared
+      # against the committed goldens.
       - name: Compare screenshots
-        if: env.UPDATE_SNAPSHOTS != 'true'
         env:
           LOOK_PARITY_BASE_URL: http://127.0.0.1:3000
         run: |
@@ -136,39 +90,8 @@ jobs:
             "$LOOK_PARITY_IMAGE" \
             ./node_modules/.bin/playwright test --config=playwright.look-parity.config.ts
 
-      - name: Regenerate goldens
-        if: env.UPDATE_SNAPSHOTS == 'true'
-        env:
-          LOOK_PARITY_BASE_URL: http://127.0.0.1:3000
-        run: |
-          docker run --rm --network host --ipc=host \
-            -v "$PWD":/work -w /work -e HOME=/tmp \
-            -e LOOK_PARITY_BASE_URL="$LOOK_PARITY_BASE_URL" \
-            "$LOOK_PARITY_IMAGE" \
-            ./node_modules/.bin/playwright test --config=playwright.look-parity.config.ts --update-snapshots
-
-      - name: Upload regenerated goldens
-        if: env.UPDATE_SNAPSHOTS == 'true'
-        # Readable tag in YAML; actions.lock pins the commit (repo policy).
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: look-parity-goldens
-          path: tests/e2e/look-parity/__screenshots__
-          if-no-files-found: error
-
-      # A regenerated set is not a passing gate: fail once the artifact is
-      # uploaded, so a green `screenshots` check always means a comparison
-      # against the committed goldens. A PR cannot keep the label and merge;
-      # commit the artifact, remove the label, and the next run compares.
-      - name: Fail on regenerated goldens
-        if: env.UPDATE_SNAPSHOTS == 'true'
-        run: |
-          echo "::error::Goldens were regenerated, not compared. Download the look-parity-goldens artifact, commit it, and remove the look-parity:regenerate label; the next run compares against it."
-          exit 1
-
       - name: Upload failure diffs
-        # Regeneration already fails by design; its diffs are not a signal.
-        if: failure() && env.UPDATE_SNAPSHOTS != 'true'
+        if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
           name: look-parity-diffs

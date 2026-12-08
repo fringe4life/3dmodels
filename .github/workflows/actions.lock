@@ -16,6 +16,10 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'fallow-rs/fallow@v3.51.0'
         - 'oven-sh/setup-bun@v2.2.0'
+    '.github/workflows/look-parity-goldens.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/upload-artifact@v7.0.2'
+        - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/look-parity.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'

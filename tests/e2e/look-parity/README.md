@@ -36,21 +36,18 @@ inside the pinned Playwright image from `.github/workflows/look-parity.yml`
 Regenerate after a deliberate visual change — always on Actions, never on a
 developer machine:
 
-1. **Before merge:** add the `look-parity:regenerate` label to the PR (or run
-   **Look parity → Run workflow** with `update_snapshots` on, once the workflow
-   is on the default branch).
-2. Download the `look-parity-goldens` artifact.
-3. Replace `__screenshots__/` with the artifact contents, remove the label,
-   and push; the PR run then compares against the new set.
+1. Add the `look-parity:regenerate` label to the PR. **Look parity goldens**
+   runs and uploads the `look-parity-goldens` artifact (or dispatch that
+   workflow from the default branch).
+2. Download the artifact and replace `__screenshots__/` with its contents.
+3. Commit, push, remove the label. The next `Look parity` run compares against
+   the new set.
 
-A regeneration run ends **red on purpose** once the artifact is uploaded: it
-regenerated, it never compared. That is why a green `screenshots` check always
-means the goldens were compared against the committed set, and why a PR cannot
-merge with the label still attached.
-
-Removing the label is itself a trigger (`unlabeled`), so it starts the compare
-run immediately — the red regeneration check never strands the head commit.
-Committing the artifact and pushing does the same thing.
+The gate and regeneration are **separate workflows**, and that is deliberate.
+`Look parity` (`screenshots`) only compares, on code events plus push; it never
+runs on label events, so a label edit cannot cancel a compare and replace it
+with a skipped check that reports success. `Look parity goldens` (`goldens`) is a
+tool: it regenerates, it never compares, and nothing gates on its check.
 
 ## What is neutralised before the capture
 
