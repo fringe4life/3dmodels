@@ -7,13 +7,18 @@
 //   bun run perf:lighthouse
 //   bun run perf:lighthouse --base https://<ve-preview>.vercel.app --label ve
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { delimiter, dirname, join } from "node:path";
 
 import { chromium } from "@playwright/test";
 
-import { resolveReportPath } from "./report-path.mjs";
+import {
+  assertCaptureDir,
+  prepareCapture,
+  publishCapture,
+} from "./capture-dir.mjs";
+
 import {
   DEFAULT_BASE_URL,
   LOCKED_ROUTES,
@@ -175,11 +180,12 @@ const main = () => {
     );
   }
 
-  const outDir = resolveReportPath(
+  const outDir = assertCaptureDir(
     flags.get("out") ?? join(".tmp", "lighthouse", label),
   );
   const chrome = resolveChrome(flags.get("chrome"));
   const cli = lighthouseCli();
+  const stagingDir = prepareCapture(outDir);
 
   write("Lighthouse baseline");
   write(`  base    ${baseUrl}`);
@@ -188,30 +194,37 @@ const main = () => {
   write(`  runs    ${runs} per route`);
   write();
 
-  // Reusing an out dir keeps the previous capture's reports, which then enter
-  // this run's medians (a 3-run capture followed by --runs 1 keeps two stale
-  // runs). Start from an empty dir so the summary describes only this capture.
-  if (existsSync(outDir)) {
-    rmSync(outDir, { force: true, recursive: true });
-    write(`Cleared previous reports in ${outDir}`);
-  }
-  mkdirSync(outDir, { recursive: true });
-
-  for (const route of LOCKED_ROUTES) {
-    const url = new URL(route.path, `${baseUrl}/`).href;
-    write(`${route.label} ${url}`);
-    for (let run = 1; run <= runs; run += 1) {
-      runOnce({ cli, chrome, outDir, route: { ...route, runs }, run, url });
+  try {
+    for (const route of LOCKED_ROUTES) {
+      const url = new URL(route.path, `${baseUrl}/`).href;
+      write(`${route.label} ${url}`);
+      for (let run = 1; run <= runs; run += 1) {
+        runOnce({
+          cli,
+          chrome,
+          outDir: stagingDir,
+          route: { ...route, runs },
+          run,
+          url,
+        });
+      }
     }
-  }
 
-  const { markdown, warnings } = summarise(outDir, baseUrl);
-  for (const warning of warnings) {
-    write(`warning: ${warning}`);
+    const { markdown, warnings } = summarise(stagingDir, baseUrl);
+    for (const warning of warnings) {
+      write(`warning: ${warning}`);
+    }
+
+    publishCapture(stagingDir, outDir);
+    write();
+    write(markdown);
+    write(`Reports written to ${outDir}`);
+  } catch (error) {
+    write(
+      `Capture failed. ${outDir} is unchanged; partial reports are in ${stagingDir}`,
+    );
+    throw error;
   }
-  write();
-  write(markdown);
-  write(`Reports written to ${outDir}`);
 };
 
 try {

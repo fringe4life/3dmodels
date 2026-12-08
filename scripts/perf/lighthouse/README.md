@@ -17,10 +17,12 @@ bun run perf:lighthouse --base https://<ve-preview>.vercel.app --label ve
 ```
 
 Defaults: 3 sequential runs per route, Lighthouse mobile emulation with
-simulated throttling, medians reported, reports written to
-`.tmp/lighthouse/<label>/` (gitignored). A run clears that directory first, so
-the medians only ever describe the current capture — a later `--runs 1` cannot
-inherit reports from an earlier three-run capture.
+simulated throttling, medians reported, reports published to
+`.tmp/lighthouse/<label>/` (gitignored). A capture writes to
+`<label>.inprogress` first and is swapped into `<label>` only after a usable
+summary exists: a rerun cannot pull an earlier capture's reports into the
+medians, and a failed run leaves the previous baseline untouched (its partial
+reports stay in `<label>.inprogress` for inspection).
 
 Requires Node.js 22.19 or newer (the pinned `lighthouse@13.7.0` engine floor)
 and Chrome. The runner resolves Chrome from `CHROME_PATH`, an installed
@@ -29,9 +31,9 @@ Playwright browser, or the system `PATH`; if none exist run
 the audited pages are third-party sites; containers without user namespaces can
 opt out with `LIGHTHOUSE_NO_SANDBOX=1`.
 
-Options: `--base`, `--label`, `--runs`, `--out`, `--chrome`. `--out` must stay
-under `.tmp/lighthouse`; every script refuses a report path outside it,
-including through a symlink.
+Options: `--base`, `--label`, `--runs`, `--out`, `--chrome`. `--out` must be a
+direct child of `.tmp/lighthouse`; every script refuses a report path outside
+it, including through a symlink.
 
 A report is skipped with a warning when Lighthouse landed on a different path
 than the locked route (a redirect to sign-in, for example) or when the run has

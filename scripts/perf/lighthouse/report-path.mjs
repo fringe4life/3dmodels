@@ -62,6 +62,14 @@ export const resolveReportPath = (input) => {
   }
 
   const root = realpathSync(REPORTS_ROOT);
+  const repo = realPathOrSelf(resolve("."));
+
+  if (!isInside(root, repo)) {
+    throw new Error(
+      `report root ${REPORTS_ROOT} resolves to ${root}, outside the repository ${repo}`,
+    );
+  }
+
   const real = realPathOrSelf(nearestExisting(resolved));
 
   if (!isInside(real, root)) {

@@ -233,6 +233,10 @@ const toMarkdown = (summary) => {
     .join("\n");
 
   const sample = summary.runs[0] ?? {};
+  const sampled =
+    summary.runsPerRoute === summary.runsPerRouteMax
+      ? `${summary.runsPerRoute}`
+      : `${summary.runsPerRoute}–${summary.runsPerRouteMax}`;
   const lines = [
     "| Route | Perf score (median, range) | LCP | CLS | TBT | FCP | SI | Total | CSS | JS |",
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
@@ -246,7 +250,7 @@ const toMarkdown = (summary) => {
     "",
     `- Target: ${summary.baseUrl}`,
     `- Lighthouse ${sample.lighthouseVersion ?? "unknown"}, form factor ${sample.formFactor ?? "mobile"}, throttling ${JSON.stringify(sample.throttling ?? "simulate")}`,
-    `- ${summary.runsPerRoute} runs per route, medians reported; range is min–max of those scores`,
+    `- ${sampled} runs per route, medians reported; range is min–max of those scores`,
     `- Captured ${summary.generatedAt}`,
   ];
 
@@ -265,6 +269,12 @@ export const summarise = (reportDir, baseUrl = "unknown") => {
   const order = LOCKED_ROUTES.map((route) => route.slug).filter((slug) =>
     runs.has(slug),
   );
+  if (order.length === 0) {
+    throw new Error(
+      `no usable reports in ${dir}${warnings.length > 0 ? ` (${warnings.length} skipped)` : ""}`,
+    );
+  }
+
   const lighthouseVersions = [
     ...new Set(
       [...runs.values()]
@@ -272,11 +282,15 @@ export const summarise = (reportDir, baseUrl = "unknown") => {
         .filter(Boolean),
     ),
   ];
+  const runCounts = order.map((slug) => runs.get(slug)?.length ?? 0);
+  const runsPerRoute = Math.min(...runCounts);
+  const runsPerRouteMax = Math.max(...runCounts);
   const summary = {
     generatedAt: new Date().toISOString(),
     baseUrl,
     lighthouseVersions,
-    runsPerRoute: runs.get(order[0])?.length ?? 0,
+    runsPerRoute,
+    runsPerRouteMax,
     order,
     runs: order.flatMap((slug) => runs.get(slug) ?? []),
     routes: {},
