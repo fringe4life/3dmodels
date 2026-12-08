@@ -5,7 +5,8 @@
 // easily as a human. The string check alone is not enough: a directory or file
 // inside `.tmp/lighthouse` can be a symlink pointing anywhere. So resolve the
 // path, then follow links for the part that already exists and require the real
-// location to stay inside the real report root.
+// location to stay inside the real report root, which itself must sit inside
+// the repository.
 import { existsSync, realpathSync } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 
@@ -75,6 +76,27 @@ export const resolveReportPath = (input) => {
   if (!isInside(real, root)) {
     throw new Error(
       `${resolved} resolves to ${real}, outside the report root ${root}`,
+    );
+  }
+
+  return resolved;
+};
+
+/**
+ * A label directory is a direct child of the report root, so one lab, one tree:
+ * `.tmp/lighthouse/<label>/<capture>/`. Each capture gets its own directory and
+ * nothing in the harness deletes a directory, so a rerun can never touch an
+ * earlier baseline.
+ *
+ * @param {string} input Raw path from a CLI flag.
+ * @returns {string} Absolute path of the label directory.
+ */
+export const resolveLabelDir = (input) => {
+  const resolved = resolveReportPath(input);
+
+  if (dirname(resolved) !== REPORTS_ROOT) {
+    throw new Error(
+      `report label must be a direct child of ${REPORTS_ROOT}, got ${resolved}`,
     );
   }
 

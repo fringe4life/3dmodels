@@ -17,12 +17,11 @@ bun run perf:lighthouse --base https://<ve-preview>.vercel.app --label ve
 ```
 
 Defaults: 3 sequential runs per route, Lighthouse mobile emulation with
-simulated throttling, medians reported, reports published to
-`.tmp/lighthouse/<label>/` (gitignored). A capture writes to
-`<label>.inprogress` first and is swapped into `<label>` only after a usable
-summary exists: a rerun cannot pull an earlier capture's reports into the
-medians, and a failed run leaves the previous baseline untouched (its partial
-reports stay in `<label>.inprogress` for inspection).
+simulated throttling, medians reported. Each capture gets its own directory,
+`.tmp/lighthouse/<label>/<capture>/` (gitignored), and the runner prints the
+path plus the exact `compare` command when it finishes. Nothing in the tooling
+deletes a directory or overwrites an earlier report, so a rerun, a failed run
+or two overlapping runs cannot disturb a baseline you already captured.
 
 Requires Node.js 22.19 or newer (the pinned `lighthouse@13.7.0` engine floor)
 and Chrome. The runner resolves Chrome from `CHROME_PATH`, an installed
@@ -31,9 +30,9 @@ Playwright browser, or the system `PATH`; if none exist run
 the audited pages are third-party sites; containers without user namespaces can
 opt out with `LIGHTHOUSE_NO_SANDBOX=1`.
 
-Options: `--base`, `--label`, `--runs`, `--out`, `--chrome`. `--out` must be a
-direct child of `.tmp/lighthouse`; every script refuses a report path outside
-it, including through a symlink.
+Options: `--base`, `--label`, `--runs`, `--out`, `--chrome`. `--out` is the
+label directory and must be a direct child of `.tmp/lighthouse`; every script
+refuses a report path outside that root, including through a symlink.
 
 A report is skipped with a warning when Lighthouse landed on a different path
 than the locked route (a redirect to sign-in, for example) or when the run has
@@ -45,23 +44,29 @@ instead of dropping the row.
 
 ```bash
 bun run perf:lighthouse:compare \
-  .tmp/lighthouse/panda/summary.json \
-  .tmp/lighthouse/ve/summary.json
+  .tmp/lighthouse/panda/<capture>/summary.json \
+  .tmp/lighthouse/ve/<capture>/summary.json
 ```
 
-Deltas are candidate minus baseline. Lower LCP/CLS/TBT/CSS/JS is better; higher
-performance score is better. Keep the route set and Lighthouse version identical
-between the two runs or the comparison is not meaningful.
+Each run prints this command with its own capture path filled in, so the usual
+workflow is: capture `panda`, capture `ve`, paste the two paths. Deltas are
+candidate minus baseline. Lower LCP/CLS/TBT/CSS/JS is better; higher performance
+score is better. Keep the route set and Lighthouse version identical between the
+two runs or the comparison is not meaningful — `compare` refuses mismatched
+Lighthouse versions and names any route present on only one side.
 
 ## Outputs
 
+Everything below lives in one `<label>/<capture>/` directory:
+
 - `<slug>-run<N>.report.json` / `.report.html` — raw Lighthouse reports
 - `summary.json` — medians, min/max, transfer and uncompressed resource sizes
-  per route
+  per route, plus any skipped-report warnings
 - `summary.md` — the table pasted onto the metrics issue
 
-Re-summarise an existing directory without re-running:
+Re-summarise an existing capture directory without re-running:
 
 ```bash
-node scripts/perf/lighthouse/summarise.mjs .tmp/lighthouse/panda https://3dmodels-ecru.vercel.app
+node scripts/perf/lighthouse/summarise.mjs \
+  .tmp/lighthouse/panda/<capture> https://3dmodels-ecru.vercel.app
 ```

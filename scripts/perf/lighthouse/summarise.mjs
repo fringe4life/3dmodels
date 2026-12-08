@@ -269,6 +269,12 @@ export const summarise = (reportDir, baseUrl = "unknown") => {
   const order = LOCKED_ROUTES.map((route) => route.slug).filter((slug) =>
     runs.has(slug),
   );
+  for (const route of LOCKED_ROUTES) {
+    if (!runs.has(route.slug)) {
+      warnings.push(`no usable report for ${route.slug} (${route.path})`);
+    }
+  }
+
   if (order.length === 0) {
     throw new Error(
       `no usable reports in ${dir}${warnings.length > 0 ? ` (${warnings.length} skipped)` : ""}`,

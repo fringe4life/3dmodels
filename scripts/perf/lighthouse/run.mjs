@@ -7,18 +7,13 @@
 //   bun run perf:lighthouse
 //   bun run perf:lighthouse --base https://<ve-preview>.vercel.app --label ve
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { delimiter, dirname, join } from "node:path";
 
 import { chromium } from "@playwright/test";
 
-import {
-  assertCaptureDir,
-  prepareCapture,
-  publishCapture,
-} from "./capture-dir.mjs";
-
+import { resolveLabelDir, resolveReportPath } from "./report-path.mjs";
 import {
   DEFAULT_BASE_URL,
   LOCKED_ROUTES,
@@ -27,6 +22,7 @@ import {
 import { summarise } from "./summarise.mjs";
 
 const DEFAULT_RUNS = 3;
+const CAPTURE_STAMP_UNSAFE = /[:.]/gu;
 // The Chrome sandbox stays on by default: audited pages are third-party sites.
 // Containers without user namespaces need it off, which is an explicit opt-in.
 const CHROME_FLAGS = [
@@ -180,17 +176,22 @@ const main = () => {
     );
   }
 
-  const outDir = assertCaptureDir(
+  const outDir = resolveLabelDir(
     flags.get("out") ?? join(".tmp", "lighthouse", label),
   );
   const chrome = resolveChrome(flags.get("chrome"));
   const cli = lighthouseCli();
-  const stagingDir = prepareCapture(outDir);
+
+  // One directory per capture: a rerun writes a new one, an earlier baseline is
+  // never overwritten, and two concurrent runs cannot share a directory.
+  const capture = `${label}-${new Date().toISOString().replace(CAPTURE_STAMP_UNSAFE, "-")}`;
+  const captureDir = resolveReportPath(join(outDir, capture));
+  mkdirSync(captureDir, { recursive: true });
 
   write("Lighthouse baseline");
   write(`  base    ${baseUrl}`);
   write(`  chrome  ${chrome}`);
-  write(`  output  ${outDir}`);
+  write(`  output  ${captureDir}`);
   write(`  runs    ${runs} per route`);
   write();
 
@@ -202,7 +203,7 @@ const main = () => {
         runOnce({
           cli,
           chrome,
-          outDir: stagingDir,
+          outDir: captureDir,
           route: { ...route, runs },
           run,
           url,
@@ -210,19 +211,29 @@ const main = () => {
       }
     }
 
-    const { markdown, warnings } = summarise(stagingDir, baseUrl);
+    const { markdown, summary, warnings } = summarise(captureDir, baseUrl);
     for (const warning of warnings) {
       write(`warning: ${warning}`);
     }
 
-    publishCapture(stagingDir, outDir);
+    const missingRoutes = LOCKED_ROUTES.filter(
+      (route) => !summary.order.includes(route.slug),
+    );
+    if (missingRoutes.length > 0) {
+      throw new Error(
+        `capture is incomplete: no usable report for ${missingRoutes.map((route) => route.slug).join(", ")}`,
+      );
+    }
+
     write();
     write(markdown);
-    write(`Reports written to ${outDir}`);
-  } catch (error) {
+    write(`Reports written to ${captureDir}`);
+    write("Compare against it with:");
     write(
-      `Capture failed. ${outDir} is unchanged; partial reports are in ${stagingDir}`,
+      `  bun run perf:lighthouse:compare <baseline summary.json> ${join(captureDir, "summary.json")}`,
     );
+  } catch (error) {
+    write(`Capture failed. Reports so far are in ${captureDir}`);
     throw error;
   }
 };
