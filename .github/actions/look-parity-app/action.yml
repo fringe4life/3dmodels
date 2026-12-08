@@ -43,10 +43,21 @@ runs:
           exit 1
         fi
 
+        # Exit 1 is `test -d` saying the build is absent; anything else is Docker
+        # or the registry, which must not be reported as a stale pin.
         missing=""
         for browser in "${browsers[@]}"; do
+          status=0
           docker run --rm --entrypoint bash "$LOOK_PARITY_IMAGE" \
-            -c "test -d /ms-playwright/$browser" || missing="$missing $browser"
+            -c "test -d /ms-playwright/$browser" || status=$?
+          case "$status" in
+            0) ;;
+            1) missing="$missing $browser" ;;
+            *)
+              echo "::error::Could not inspect $LOOK_PARITY_IMAGE (docker exited $status). This is a pull or daemon failure, not a pin mismatch."
+              exit 1
+              ;;
+          esac
         done
         if [ -n "$missing" ]; then
           echo "::error::Pinned image is missing:$missing. Point LOOK_PARITY_IMAGE at the digest for this @playwright/test, in both look-parity workflows."
