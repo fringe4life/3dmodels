@@ -43,6 +43,11 @@ developer machine:
 3. Replace `__screenshots__/` with the artifact contents, remove the label,
    and push; the PR run then compares against the new set.
 
+A regeneration run ends **red on purpose** once the artifact is uploaded: it
+regenerated, it never compared. That is why a green `screenshots` check always
+means the goldens were compared against the committed set, and why a PR cannot
+merge with the label still attached.
+
 ## What is neutralised before the capture
 
 - **Animations and transitions** — `animations: disabled` in the config plus a

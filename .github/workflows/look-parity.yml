@@ -14,6 +14,8 @@
 # Regenerate goldens on Actions (never locally): add the
 # `look-parity:regenerate` label to the PR, or run this workflow with
 # `update_snapshots` on from the default branch, then commit the artifact.
+# A regeneration run uploads the artifact and then fails on purpose, so a green
+# `screenshots` check always means a comparison against the committed goldens.
 name: Look parity
 
 on:
@@ -53,7 +55,9 @@ env:
   LANG: C.UTF-8
   NEXT_TELEMETRY_DISABLED: "1"
   # Dispatch input, or the PR label. The label is how a pre-merge branch can
-  # regenerate goldens on Actions instead of on a developer machine.
+  # regenerate goldens on Actions instead of on a developer machine. Either
+  # path ends red on purpose (see "Fail on regenerated goldens"): regenerating
+  # downloads a new set, it never satisfies the gate.
   UPDATE_SNAPSHOTS: ${{ inputs.update_snapshots || contains(github.event.pull_request.labels.*.name, 'look-parity:regenerate') }}
   # Must match @playwright/test in package.json. The digest is the
   # v1.65.1-noble multi-arch index: the browser and system-font environment the
@@ -145,8 +149,19 @@ jobs:
           path: tests/e2e/look-parity/__screenshots__
           if-no-files-found: error
 
+      # A regenerated set is not a passing gate: fail once the artifact is
+      # uploaded, so a green `screenshots` check always means a comparison
+      # against the committed goldens. A PR cannot keep the label and merge;
+      # commit the artifact, remove the label, and the next run compares.
+      - name: Fail on regenerated goldens
+        if: env.UPDATE_SNAPSHOTS == 'true'
+        run: |
+          echo "::error::Goldens were regenerated, not compared. Download the look-parity-goldens artifact, commit it, and remove the look-parity:regenerate label; the next run compares against it."
+          exit 1
+
       - name: Upload failure diffs
-        if: failure()
+        # Regeneration already fails by design; its diffs are not a signal.
+        if: failure() && env.UPDATE_SNAPSHOTS != 'true'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: look-parity-diffs
