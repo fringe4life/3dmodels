@@ -68,6 +68,14 @@ env:
 
 jobs:
   screenshots:
+    # Label events reach this workflow for every label, but only
+    # `look-parity:regenerate` changes what it does. Skip the rest so an
+    # unrelated label edit cannot spend a build: a skipped job reports success
+    # and cannot block a required check (GitHub docs, jobs.<job_id>.if).
+    if: >
+      github.event_name != 'pull_request' ||
+      github.event.label.name == 'look-parity:regenerate' ||
+      (github.event.action != 'labeled' && github.event.action != 'unlabeled')
     runs-on: ubuntu-24.04-firewall
     timeout-minutes: 30
     permissions:
