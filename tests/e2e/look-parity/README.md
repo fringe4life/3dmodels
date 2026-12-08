@@ -48,6 +48,10 @@ regenerated, it never compared. That is why a green `screenshots` check always
 means the goldens were compared against the committed set, and why a PR cannot
 merge with the label still attached.
 
+Removing the label is itself a trigger (`unlabeled`), so it starts the compare
+run immediately — the red regeneration check never strands the head commit.
+Committing the artifact and pushing does the same thing.
+
 ## What is neutralised before the capture
 
 - **Animations and transitions** — `animations: disabled` in the config plus a

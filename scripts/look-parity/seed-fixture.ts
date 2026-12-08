@@ -12,9 +12,10 @@
  * This is a CLI entry point (the workflow runs it directly), hence the
  * file-level `unused-file` suppression above.
  *
- * Run against the same file the app reads:
- *   VARLOCK_ENV=test TURSO_DATABASE_URL=file:/tmp/look-parity/catalog.sqlite \
- *     bun scripts/look-parity/seed-fixture.ts
+ * Run against the same file the app reads. The seeder writes `LOOK_PARITY_DB_PATH`
+ * from `fixture-config.ts`; `TURSO_DATABASE_URL` only matters to the app, which
+ * still has to point at that same path:
+ *   VARLOCK_ENV=test bun scripts/look-parity/seed-fixture.ts
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";

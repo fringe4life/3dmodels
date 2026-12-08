@@ -24,7 +24,9 @@ on:
     # `look-parity:regenerate` label, download the artifact, commit, remove it.
     # (workflow_dispatch is only startable once this file is on the default
     # branch, so the label path is what works before merge.)
-    types: [ opened, synchronize, reopened, ready_for_review, labeled ]
+    # `unlabeled` re-runs the compare the moment the label comes off, so the
+    # deliberate failure below cannot strand the head commit on a red check.
+    types: [ opened, synchronize, reopened, ready_for_review, labeled, unlabeled ]
     branches: [ main, migrate/vanilla-extract ]
   push:
     branches: [ main, migrate/vanilla-extract ]
