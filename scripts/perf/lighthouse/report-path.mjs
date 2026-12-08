@@ -2,15 +2,42 @@
 // Confine operator-supplied report paths to the gitignored report root.
 //
 // Every path in this harness comes from a CLI flag, which an agent can set as
-// easily as a human. Resolving and containing it here means a typo or a hostile
-// argument cannot read or write outside `.tmp/lighthouse`, and both summarise
-// and compare share the same rule.
-import { resolve, sep } from "node:path";
+// easily as a human. The string check alone is not enough: a directory or file
+// inside `.tmp/lighthouse` can be a symlink pointing anywhere. So resolve the
+// path, then follow links for the part that already exists and require the real
+// location to stay inside the real report root.
+import { existsSync, realpathSync } from "node:fs";
+import { dirname, resolve, sep } from "node:path";
 
-const REPORTS_ROOT = resolve(".tmp", "lighthouse");
+export const REPORTS_ROOT = resolve(".tmp", "lighthouse");
+
+const isInside = (candidate, root) =>
+  candidate === root || candidate.startsWith(`${root}${sep}`);
+
+const realPathOrSelf = (target) => {
+  try {
+    return realpathSync(target);
+  } catch {
+    return target;
+  }
+};
+
+/** Walk up to the closest ancestor that exists, so a not-yet-created path can still be checked. */
+const nearestExisting = (target) => {
+  let probe = target;
+  while (!existsSync(probe)) {
+    const parent = dirname(probe);
+    if (parent === probe) {
+      break;
+    }
+    probe = parent;
+  }
+  return probe;
+};
 
 /**
- * Resolve an operator-supplied report path inside `<cwd>/.tmp/lighthouse`.
+ * Resolve an operator-supplied report path, following symlinks, and refuse
+ * anything that resolves outside `.tmp/lighthouse`.
  *
  * @param {string} input Raw path from a CLI flag.
  * @returns {string} Absolute path that is safe to read or write.
@@ -22,16 +49,26 @@ export const resolveReportPath = (input) => {
   }
 
   const resolved = resolve(input);
-  const outsideRoot =
-    resolved !== REPORTS_ROOT && !resolved.startsWith(`${REPORTS_ROOT}${sep}`);
-
-  if (outsideRoot) {
+  if (!isInside(resolved, REPORTS_ROOT)) {
     throw new Error(
       `report path must stay under ${REPORTS_ROOT}, got ${resolved}`,
     );
   }
 
+  // Nothing can be symlinked inside a root that does not exist yet, so the
+  // string check above is already the whole guard on a first run.
+  if (!existsSync(REPORTS_ROOT)) {
+    return resolved;
+  }
+
+  const root = realpathSync(REPORTS_ROOT);
+  const real = realPathOrSelf(nearestExisting(resolved));
+
+  if (!isInside(real, root)) {
+    throw new Error(
+      `${resolved} resolves to ${real}, outside the report root ${root}`,
+    );
+  }
+
   return resolved;
 };
-
-export { REPORTS_ROOT };

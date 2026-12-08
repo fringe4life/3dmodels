@@ -8,6 +8,29 @@ import { resolveReportPath } from "./report-path.mjs";
 import { LOCKED_ROUTES } from "./routes.mjs";
 
 const REPORT_FILE = /^(?<slug>[a-z-]+)-run\d+\.report\.json$/u;
+const TRAILING_SLASHES = /\/+$/u;
+const ROUTE_BY_SLUG = new Map(
+  LOCKED_ROUTES.map((route) => [route.slug, route]),
+);
+
+const normalisePath = (pathname) => {
+  if (!pathname) {
+    return null;
+  }
+  const trimmed = pathname.replace(TRAILING_SLASHES, "");
+  return trimmed === "" ? "/" : trimmed;
+};
+
+/** Where Lighthouse actually landed, which is not always the URL we asked for. */
+const landedPath = (report) => {
+  const url =
+    report.finalDisplayedUrl ?? report.finalUrl ?? report.requestedUrl;
+  try {
+    return normalisePath(new URL(url).pathname);
+  } catch {
+    return null;
+  }
+};
 
 const AUDITS = {
   FCP: "first-contentful-paint",
@@ -87,7 +110,7 @@ const rawSizesOf = (report) => {
   return sizes;
 };
 
-const readRuns = (dir) => {
+const readRuns = (dir, warnings) => {
   const runs = new Map();
 
   for (const file of readdirSync(dir)) {
@@ -97,13 +120,35 @@ const readRuns = (dir) => {
     }
 
     const { slug } = match.groups;
+    const route = ROUTE_BY_SLUG.get(slug);
+    if (!route) {
+      warnings.push(`${file}: no locked route for slug "${slug}" — skipped`);
+      continue;
+    }
+
     const report = JSON.parse(readFileSync(join(dir, file), "utf8"));
+    const expected = normalisePath(route.path);
+    const landed = landedPath(report);
+
+    if (landed !== expected) {
+      warnings.push(
+        `${file}: Lighthouse landed on ${landed ?? "an unknown URL"}, expected ${expected} — skipped`,
+      );
+      continue;
+    }
+
+    const performance = report.categories?.performance?.score;
+    if (typeof performance !== "number") {
+      warnings.push(`${file}: no performance score (run failed) — skipped`);
+      continue;
+    }
+
     const list = runs.get(slug) ?? [];
     list.push({
       file,
       fetchTime: report.fetchTime,
       lighthouseVersion: report.lighthouseVersion,
-      performance: report.categories?.performance?.score ?? 0,
+      performance,
       metrics: metricsOf(report),
       resources: transferSizesOf(report),
       rawResources: rawSizesOf(report),
@@ -215,17 +260,27 @@ const toMarkdown = (summary) => {
  */
 export const summarise = (reportDir, baseUrl = "unknown") => {
   const dir = resolveReportPath(reportDir);
-  const runs = readRuns(dir);
+  const warnings = [];
+  const runs = readRuns(dir, warnings);
   const order = LOCKED_ROUTES.map((route) => route.slug).filter((slug) =>
     runs.has(slug),
   );
+  const lighthouseVersions = [
+    ...new Set(
+      [...runs.values()]
+        .flatMap((list) => list.map((run) => run.lighthouseVersion))
+        .filter(Boolean),
+    ),
+  ];
   const summary = {
     generatedAt: new Date().toISOString(),
     baseUrl,
+    lighthouseVersions,
     runsPerRoute: runs.get(order[0])?.length ?? 0,
     order,
     runs: order.flatMap((slug) => runs.get(slug) ?? []),
     routes: {},
+    warnings,
   };
 
   for (const route of LOCKED_ROUTES) {
@@ -238,10 +293,15 @@ export const summarise = (reportDir, baseUrl = "unknown") => {
 
   const markdown = toMarkdown(summary);
 
-  writeFileSync(join(dir, "summary.json"), JSON.stringify(summary, null, 2));
-  writeFileSync(join(dir, "summary.md"), markdown);
+  // Re-resolve the file paths: the directory is contained, but `summary.json`
+  // itself could be a symlink pointing out of the root.
+  const summaryJson = resolveReportPath(join(dir, "summary.json"));
+  const summaryMd = resolveReportPath(join(dir, "summary.md"));
 
-  return { summary, markdown };
+  writeFileSync(summaryJson, JSON.stringify(summary, null, 2));
+  writeFileSync(summaryMd, markdown);
+
+  return { summary, markdown, warnings };
 };
 
 const isCli = process.argv[1]
@@ -251,7 +311,10 @@ const isCli = process.argv[1]
 if (isCli) {
   const [, , dir, baseUrl = "unknown"] = process.argv;
   if (dir) {
-    const { markdown } = summarise(dir, baseUrl);
+    const { markdown, warnings } = summarise(dir, baseUrl);
+    for (const warning of warnings) {
+      process.stderr.write(`warning: ${warning}\n`);
+    }
     process.stdout.write(`${markdown}\n`);
   } else {
     process.stderr.write("usage: node summarise.mjs <report-dir> [baseUrl]\n");

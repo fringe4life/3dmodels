@@ -28,10 +28,10 @@ Catalog mutations call `invalidateSitemap()` from `src/utils/cache-invalidation.
 
 `src/app/robots.ts` allows `/`, disallows `/api/`, `/signin` and `/signup`, and advertises `${ENV.NEXT_PUBLIC_SITE_URL}/sitemap.xml`.
 
-## Deliberately not indexed
+## What canonicals and robots actually do
 
-- Listing query state (`?query=`, `?sort=popular`, `?cursor=`) — canonicalized back to the bare route, so the paginated and filtered views do not compete with the listing itself.
-- Auth routes — see the `disallow` list above.
+- A listing canonical is the **serialized listing URL**, not the bare route. Non-default `query`, `sort`, `cursor`, `direction` and `limit` are preserved; only defaults are omitted. Two URLs differing solely in defaults collapse to one canonical, while genuinely different filters or pages each stay self-canonical — that is what makes deep pages safe to crawl, not something that hides them.
+- `robots.ts` disallows `/api/`, `/signin` and `/signup`. A disallow stops **crawling, not indexing**: a linked auth URL can still be indexed (typically without a snippet) if something else discovers it. Robots is not a deindex control; a `noindex` meta tag or header would be, and this app does not set one.
 
 ## Related
 

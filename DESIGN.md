@@ -12,13 +12,14 @@ Applies to anything that ships CSS or client-side browser behaviour: `theme/`, `
 
 ## Browser floor
 
-The floor is **Baseline** as defined in `GLOSSARY.md`, pinned by `.browserslistrc` to Baseline Widely available (`baseline widely available with downstream`). At or below the floor, a capability works with no polyfill, no feature detect and no JS fallback.
+The floor is **Baseline** as defined in `GLOSSARY.md`, pinned by `.browserslistrc`: Baseline Widely available (`baseline widely available with downstream`) minus iOS below 18.3. That iOS cut exists because native Popover ships from 17.5 but WebKit only fixed auto-popover light-dismiss on touch in 18.3 — API presence is not the same as working dismissal. At or below the floor, a capability works with no polyfill, no feature detect and no JS fallback.
 
 Outside the floor, a capability is a **progressive enhancement** (also defined in `GLOSSARY.md`): it may make the page nicer, and it must never be what makes the page work. Do not add a polyfill or a JS fallback for one unless explicitly asked.
 
 The repo-specific exceptions are short enough to list, and nothing else in this file tracks feature status:
 
 - `@oddbird/css-anchor-positioning` stays while Anchor Positioning remains Limited availability, loaded conditionally from `src/instrumentation-client.ts`. Do not remove it or replace it with a JS positioning fallback.
+- No Popover polyfill. Native popover covers the floor, iOS 18.3 included; reinstating `@oddbird/popover-polyfill` is a floor change, not a safety net — raise the floor instead.
 - Scroll-driven animations (`animation-timeline`), `corner-shape` and `@container scroll-state(...)` are enhancement-only here — back-to-top visibility, the category rail edge fades, the listing chrome.
 
 For per-feature status, check Baseline data or the `modern-web-guidance` skill. This file deliberately is not a compatibility matrix.

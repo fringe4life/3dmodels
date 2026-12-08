@@ -35,7 +35,7 @@ _Avoid_: page index, page number
 ## Design
 
 **Baseline**:
-The browser-compatibility floor set by `.browserslistrc` — Baseline Widely available (`baseline widely available with downstream`). At or below the floor a capability works without a polyfill, feature detect or JS fallback. Policy and the current exceptions: `DESIGN.md`.
+The browser-compatibility floor set by `.browserslistrc` — Baseline Widely available (`baseline widely available with downstream`), excluding iOS below 18.3. At or below the floor a capability works without a polyfill, feature detect or JS fallback. Policy and the current exceptions: `DESIGN.md`.
 _Avoid_: browser support, compatibility matrix, caniuse target
 
 **Progressive enhancement**:

@@ -7,7 +7,7 @@
 //   bun run perf:lighthouse
 //   bun run perf:lighthouse --base https://<ve-preview>.vercel.app --label ve
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { delimiter, dirname, join } from "node:path";
 
@@ -22,9 +22,11 @@ import {
 import { summarise } from "./summarise.mjs";
 
 const DEFAULT_RUNS = 3;
+// The Chrome sandbox stays on by default: audited pages are third-party sites.
+// Containers without user namespaces need it off, which is an explicit opt-in.
 const CHROME_FLAGS = [
   "--headless=new",
-  "--no-sandbox",
+  ...(process.env.LIGHTHOUSE_NO_SANDBOX === "1" ? ["--no-sandbox"] : []),
   "--disable-dev-shm-usage",
   "--disable-gpu",
   "--hide-scrollbars",
@@ -186,6 +188,13 @@ const main = () => {
   write(`  runs    ${runs} per route`);
   write();
 
+  // Reusing an out dir keeps the previous capture's reports, which then enter
+  // this run's medians (a 3-run capture followed by --runs 1 keeps two stale
+  // runs). Start from an empty dir so the summary describes only this capture.
+  if (existsSync(outDir)) {
+    rmSync(outDir, { force: true, recursive: true });
+    write(`Cleared previous reports in ${outDir}`);
+  }
   mkdirSync(outDir, { recursive: true });
 
   for (const route of LOCKED_ROUTES) {
@@ -196,7 +205,10 @@ const main = () => {
     }
   }
 
-  const { markdown } = summarise(outDir, baseUrl);
+  const { markdown, warnings } = summarise(outDir, baseUrl);
+  for (const warning of warnings) {
+    write(`warning: ${warning}`);
+  }
   write();
   write(markdown);
   write(`Reports written to ${outDir}`);

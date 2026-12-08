@@ -73,9 +73,24 @@ const formatDelta = (value, kind) => {
   return `${value > 0 ? "+" : ""}${Math.round(value)} ms`;
 };
 
+const versionsOf = (summary) =>
+  summary.lighthouseVersions ?? [
+    ...new Set(
+      (summary.runs ?? []).map((run) => run.lighthouseVersion).filter(Boolean),
+    ),
+  ];
+
 const main = () => {
   const baseline = readSummary(baselinePath);
   const candidate = readSummary(candidatePath);
+
+  const baselineVersions = versionsOf(baseline);
+  const candidateVersions = versionsOf(candidate);
+  if (baselineVersions.join() !== candidateVersions.join()) {
+    throw new Error(
+      `Lighthouse versions differ (baseline ${baselineVersions.join(", ") || "unknown"}, candidate ${candidateVersions.join(", ") || "unknown"}). Re-capture both sides on the same version; deltas across versions measure the tool, not the app.`,
+    );
+  }
 
   const lines = [
     `Baseline: ${baseline.baseUrl} (${baseline.generatedAt})`,
@@ -103,6 +118,24 @@ const main = () => {
     });
 
     lines.push(`| ${before.label} \`${before.path}\` | ${cells.join(" | ")} |`);
+  }
+
+  const baselineOrder = baseline.order ?? [];
+  const candidateOrder = candidate.order ?? [];
+  const missing = baselineOrder.filter(
+    (slug) => !candidateOrder.includes(slug),
+  );
+  const extra = candidateOrder.filter((slug) => !baselineOrder.includes(slug));
+
+  if (missing.length > 0 || extra.length > 0) {
+    lines.push(
+      "",
+      "Route sets differ — the numbers above cover only the overlap:",
+      ...(missing.length > 0
+        ? [`- Missing from candidate: ${missing.join(", ")}`]
+        : []),
+      ...(extra.length > 0 ? [`- Only in candidate: ${extra.join(", ")}`] : []),
+    );
   }
 
   lines.push(

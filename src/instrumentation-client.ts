@@ -7,9 +7,10 @@ function isAnchorPositioningSupported(): boolean {
  * graph. Fire-and-forget: may finish after hydration — acceptable when native
  * support covers most traffic and late apply is OK for the remaining browsers.
  *
- * Popover is native on the project browserslist floor (Baseline Widely
- * available → Safari/iOS ≥ 17.5). Anchor positioning is still Limited, so the
- * polyfill stays.
+ * Popover is native and dismissible on the project floor — Baseline Widely
+ * available, with iOS floored separately at 18.3 because WebKit only fixed
+ * auto-popover light-dismiss on touch there. Anchor positioning is still
+ * Limited, so that polyfill stays.
  */
 async function applyPolyfills(): Promise<void> {
   if (!isAnchorPositioningSupported()) {
