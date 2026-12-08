@@ -9,10 +9,11 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { delimiter, dirname, join, resolve } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 
 import { chromium } from "@playwright/test";
 
+import { resolveReportPath } from "./report-path.mjs";
 import {
   DEFAULT_BASE_URL,
   LOCKED_ROUTES,
@@ -172,7 +173,9 @@ const main = () => {
     );
   }
 
-  const outDir = resolve(flags.get("out") ?? join(".tmp", "lighthouse", label));
+  const outDir = resolveReportPath(
+    flags.get("out") ?? join(".tmp", "lighthouse", label),
+  );
   const chrome = resolveChrome(flags.get("chrome"));
   const cli = lighthouseCli();
 

@@ -8,6 +8,8 @@
 //     .tmp/lighthouse/ve/summary.json
 import { readFileSync } from "node:fs";
 
+import { resolveReportPath } from "./report-path.mjs";
+
 const [, , baselinePath, candidatePath] = process.argv;
 
 const METRICS = [
@@ -23,7 +25,7 @@ const readSummary = (path) => {
   if (!path) {
     throw new Error("usage: compare.mjs <baseline.json> <candidate.json>");
   }
-  return JSON.parse(readFileSync(path, "utf8"));
+  return JSON.parse(readFileSync(resolveReportPath(path), "utf8"));
 };
 
 const metricValue = (route, key) => {

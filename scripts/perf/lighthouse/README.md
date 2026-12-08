@@ -24,7 +24,8 @@ Requires Chrome. The runner resolves it from `CHROME_PATH`, an installed
 Playwright browser, or the system `PATH`; if none exist run
 `bun x playwright install chromium` first.
 
-Options: `--base`, `--label`, `--runs`, `--out`, `--chrome`.
+Options: `--base`, `--label`, `--runs`, `--out`, `--chrome`. `--out` must stay
+under `.tmp/lighthouse`; every script refuses a report path outside it.
 
 ## Compare before/after
 

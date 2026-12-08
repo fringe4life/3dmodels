@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { resolveReportPath } from "./report-path.mjs";
 import { LOCKED_ROUTES } from "./routes.mjs";
 
 const REPORT_FILE = /^(?<slug>[a-z-]+)-run\d+\.report\.json$/u;
@@ -208,10 +209,12 @@ const toMarkdown = (summary) => {
 };
 
 /**
- * @param {string} dir Directory holding `<slug>-run<N>.report.json` files.
+ * @param {string} reportDir Directory holding `<slug>-run<N>.report.json`
+ *   files, under `.tmp/lighthouse`.
  * @param {string} [baseUrl] Target origin recorded in the summary.
  */
-export const summarise = (dir, baseUrl = "unknown") => {
+export const summarise = (reportDir, baseUrl = "unknown") => {
+  const dir = resolveReportPath(reportDir);
   const runs = readRuns(dir);
   const order = LOCKED_ROUTES.map((route) => route.slug).filter((slug) =>
     runs.has(slug),
