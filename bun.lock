@@ -12,7 +12,7 @@
         "@oddbird/css-anchor-positioning": "0.10.2",
         "@oddbird/popover-polyfill": "0.7.3",
         "@varlock/bitwarden-plugin": "2.0.3",
-        "@vercel/config": "0.15.1",
+        "@vercel/config": "0.15.2",
         "babel-plugin-react-compiler": "1.0.0",
         "better-auth": "1.7.29",
         "drizzle-orm": "1.0.0-rc.6",
@@ -26,7 +26,7 @@
         "react-icons": "5.7.0",
         "slugify": "1.6.9",
         "uuidv7": "1.2.1",
-        "valibot": "1.5.0",
+        "valibot": "1.6.0",
         "varlock": "1.25.0",
       },
       "devDependencies": {
@@ -711,7 +711,7 @@
 
     "@varlock/nextjs-integration": ["@varlock/nextjs-integration@2.0.1", "", { "peerDependencies": { "next": ">=14", "varlock": "^1.25.0" } }, "sha512-ZDdloyx2YuR2GIXDeBviXfqXtkN/F0YLok6hlGZocaOLfRLSlrXIfS6haRVHI0kwEa0Omv2JGw33rWErgPw6uQ=="],
 
-    "@vercel/config": ["@vercel/config@0.15.1", "", { "dependencies": { "@vercel/routing-utils": "6.6.1", "pretty-cache-header": "^1.0.0", "zod": "^4.6.7" }, "bin": { "config": "dist/cli.js" } }, "sha512-nbk022FjShz3bpPpXdQszuWmxz+oXhkh4SxtWFLA0wMxgd54LkVweewkkhtnnL3y1p7VWYmnVM7ARaczi4g+Vg=="],
+    "@vercel/config": ["@vercel/config@0.15.2", "", { "dependencies": { "@vercel/routing-utils": "6.6.1", "pretty-cache-header": "^1.0.0", "zod": "^4.6.7" }, "bin": { "config": "dist/cli.js" } }, "sha512-TPLh988esg5Vyxm+jJgohefHonIqCG9uBdX0eshRBEjVN3CI0hFIfSibXMRrT+h8lee0wGpKnH7TUdyQuyXg6A=="],
 
     "@vercel/routing-utils": ["@vercel/routing-utils@6.6.1", "", { "dependencies": { "path-to-regexp": "6.1.0", "path-to-regexp-updated": "npm:path-to-regexp@6.3.0" }, "optionalDependencies": { "ajv": "^6.12.3" } }, "sha512-rIVybdiezAVE4KZVjXRrKHUEoUNW1RzNTkcUR/0v1rsOnxn2EqNjleNP7HFoPlr0vfWvXUUtUKPTM7AFxIcJnw=="],
 
@@ -1369,7 +1369,7 @@
 
     "uuidv7": ["uuidv7@1.2.1", "", { "bin": { "uuidv7": "cli.js" } }, "sha512-4kPkK3/XTQW9Hbm4CaqfICn+kY9LJtDVEOfgsRRra/+n2Ofg4NqzRFceAkxvQ/Ud/6BpHOPzj8cirqM7TzTN5Q=="],
 
-    "valibot": ["valibot@1.5.0", "", { "peerDependencies": { "typescript": ">=5" }, "optionalPeers": ["typescript"] }, "sha512-nil6AkP2TChWL43Z5uJ6GTxX01CUA+g8LWUM+N/rB9NBbkUMaUsi9PUNzlUPgoKASgmx9f7eGOYpJ04/fSa6FQ=="],
+    "valibot": ["valibot@1.6.0", "", { "peerDependencies": { "typescript": ">=5" }, "optionalPeers": ["typescript"] }, "sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ=="],
 
     "varlock": ["varlock@1.25.0", "", { "optionalDependencies": { "@varlock/native-helper-darwin": "1.24.0", "@varlock/native-helper-linux-arm64": "1.24.0", "@varlock/native-helper-linux-x64": "1.24.0", "@varlock/native-helper-win32-x64": "1.24.0" }, "bin": { "varlock": "bin/cli.js" } }, "sha512-SBTZzrqQD+er1dPCJLE/BzHsCHKJj6j3HHuJHq4b+erDB06MS3MZ/EUgXwKkCytYiM97BZyLk8Plf6Qs2ezkGg=="],
 
