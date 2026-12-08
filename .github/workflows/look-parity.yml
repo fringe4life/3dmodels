@@ -73,10 +73,9 @@ jobs:
         with:
           bun-version: "1.4.4"
 
+      # Pulls the pinned image and refuses to proceed unless it ships the
+      # browser builds this Playwright expects.
       - uses: ./.github/actions/look-parity-app
-
-      - name: Pull pinned Playwright image
-        run: docker pull "$LOOK_PARITY_IMAGE"
 
       # A green `screenshots` check always means these 21 captures were compared
       # against the committed goldens.

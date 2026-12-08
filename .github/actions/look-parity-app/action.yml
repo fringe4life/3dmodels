@@ -8,36 +8,51 @@
 # outside actions.lock, so checkout and setup-bun stay in the calling workflows
 # where the lockfile covers them.
 #
-# Expects the caller's job env: VARLOCK_ENV, TURSO_DATABASE_URL, TZ, LANG and
-# NEXT_TELEMETRY_DISABLED.
+# Expects the caller's job env: VARLOCK_ENV, TURSO_DATABASE_URL, TZ, LANG,
+# NEXT_TELEMETRY_DISABLED and LOOK_PARITY_IMAGE.
 name: look-parity app
 description: Install, seed, build and start the app for the look-parity workflows
 
 runs:
   using: composite
   steps:
-    # The image digest has to live in each workflow's job env, which an action
-    # cannot supply. Assert it against @playwright/test here instead: a
-    # Dependabot bump otherwise shows up as Chromium failing to launch in both
-    # workflows, far from the pin that needs moving.
-    - name: Check the Playwright image matches the test package
-      shell: bash
-      run: |
-        expected=$(node -p 'require("./package.json").devDependencies["@playwright/test"].replace(/[^0-9.]/g, "")')
-        case "$LOOK_PARITY_IMAGE" in
-          *":v${expected}-"*) echo "image tag matches @playwright/test $expected" ;;
-          *)
-            echo "::error::LOOK_PARITY_IMAGE is $LOOK_PARITY_IMAGE, but @playwright/test is $expected. Update the pinned digest in both look-parity workflows."
-            exit 1
-            ;;
-        esac
-
     # Panda's `styled-system/*` output is gitignored; generate it before build.
     - name: Install dependencies
       shell: bash
       run: |
         bun install --frozen-lockfile --ignore-scripts
         bun ./node_modules/@pandacss/dev/bin.js build
+
+    # Docker runs the image by digest, so a stale digest behind a correct-looking
+    # tag would silently capture with older browsers. Ask the installed Playwright
+    # which Chromium builds it needs, then require them in the image that actually
+    # runs: a Dependabot bump fails here, naming the pin to move, instead of at
+    # Chromium launch inside the container.
+    - name: Check the pinned image ships this Playwright's browsers
+      shell: bash
+      run: |
+        docker pull "$LOOK_PARITY_IMAGE"
+
+        mapfile -t browsers < <(
+          ./node_modules/.bin/playwright install --dry-run 2>/dev/null |
+            grep -o 'ms-playwright/chromium[a-z_]*-[0-9][0-9]*' |
+            sed 's#.*/##' | sort -u
+        )
+        if [ "${#browsers[@]}" -eq 0 ]; then
+          echo "::error::Could not read the Chromium builds @playwright/test expects."
+          exit 1
+        fi
+
+        missing=""
+        for browser in "${browsers[@]}"; do
+          docker run --rm --entrypoint bash "$LOOK_PARITY_IMAGE" \
+            -c "test -d /ms-playwright/$browser" || missing="$missing $browser"
+        done
+        if [ -n "$missing" ]; then
+          echo "::error::Pinned image is missing:$missing. Point LOOK_PARITY_IMAGE at the digest for this @playwright/test, in both look-parity workflows."
+          exit 1
+        fi
+        echo "image ships: ${browsers[*]}"
 
     - name: Seed deterministic catalog
       shell: bash
