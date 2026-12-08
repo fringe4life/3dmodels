@@ -16,6 +16,22 @@ description: Install, seed, build and start the app for the look-parity workflow
 runs:
   using: composite
   steps:
+    # The image digest has to live in each workflow's job env, which an action
+    # cannot supply. Assert it against @playwright/test here instead: a
+    # Dependabot bump otherwise shows up as Chromium failing to launch in both
+    # workflows, far from the pin that needs moving.
+    - name: Check the Playwright image matches the test package
+      shell: bash
+      run: |
+        expected=$(node -p 'require("./package.json").devDependencies["@playwright/test"].replace(/[^0-9.]/g, "")')
+        case "$LOOK_PARITY_IMAGE" in
+          *":v${expected}-"*) echo "image tag matches @playwright/test $expected" ;;
+          *)
+            echo "::error::LOOK_PARITY_IMAGE is $LOOK_PARITY_IMAGE, but @playwright/test is $expected. Update the pinned digest in both look-parity workflows."
+            exit 1
+            ;;
+        esac
+
     # Panda's `styled-system/*` output is gitignored; generate it before build.
     - name: Install dependencies
       shell: bash

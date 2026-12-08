@@ -24,7 +24,11 @@ on:
 permissions: {}
 
 concurrency:
-  group: look-parity-goldens-${{ github.event.pull_request.number || github.ref }}
+  # Grouped per label, not per PR. A triage label starts a run whose `goldens`
+  # job is skipped; under a shared group that skip would cancel a regeneration
+  # still capturing, before its artifact upload. Different labels now sit in
+  # different groups, so only repeat regeneration label events cancel each other.
+  group: look-parity-goldens-${{ github.event.pull_request.number || github.ref }}-${{ github.event.label.name || github.event_name }}
   cancel-in-progress: true
 
 env:

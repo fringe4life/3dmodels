@@ -37,8 +37,9 @@ Regenerate after a deliberate visual change — always on Actions, never on a
 developer machine:
 
 1. Add the `look-parity:regenerate` label to the PR. **Look parity goldens**
-   runs and uploads the `look-parity-goldens` artifact (or dispatch that
-   workflow from the default branch).
+   runs and uploads the `look-parity-goldens` artifact. The dispatch alternative
+   captures the ref you select, not your PR: pick the branch you want captured,
+   since dispatching the default branch regenerates main.
 2. Download the artifact and replace `__screenshots__/` with its contents.
 3. Commit, push, remove the label. The next `Look parity` run compares against
    the new set.
