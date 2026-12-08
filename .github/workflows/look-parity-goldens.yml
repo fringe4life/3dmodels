@@ -1,0 +1,94 @@
+# Regenerates the look-parity goldens on Actions. Harness: issue #276.
+#
+# Separate from look-parity.yml on purpose. That workflow is the gate and only
+# compares, so it never runs on label events: a label edit cannot cancel a
+# compare and stand in for it with a skipped, "successful" check. This workflow
+# is a tool — it regenerates, it never compares, and nothing gates on its
+# `goldens` check.
+#
+# Flow: add the `look-parity:regenerate` label (or dispatch from the default
+# branch) -> wait for the run -> download `look-parity-goldens` -> replace
+# `tests/e2e/look-parity/__screenshots__` -> commit, push, remove the label.
+#
+# Never regenerate on a developer machine: the app uses system font stacks
+# (ADR 0002), so only the pinned Ubuntu image produces a comparable baseline.
+name: Look parity goldens
+
+on:
+  pull_request:
+    # `labeled` only; the job filters to the regeneration label.
+    types: [ labeled ]
+    branches: [ main, migrate/vanilla-extract ]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # Grouped per label, not per PR. A triage label starts a run whose `goldens`
+  # job is skipped; under a shared group that skip would cancel a regeneration
+  # still capturing, before its artifact upload. Different labels now sit in
+  # different groups, so only repeat regeneration label events cancel each other.
+  group: look-parity-goldens-${{ github.event.pull_request.number || github.ref }}-${{ github.event.label.name || github.event_name }}
+  cancel-in-progress: true
+
+env:
+  # Static fixtures only: no Bitwarden lookup and no production database.
+  VARLOCK_ENV: test
+  # Keep in sync with scripts/look-parity/fixture-config.ts.
+  TURSO_DATABASE_URL: file:./.tmp/look-parity/catalog.sqlite
+  TZ: UTC
+  LANG: C.UTF-8
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Must match @playwright/test in package.json.
+  LOOK_PARITY_IMAGE: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+
+jobs:
+  goldens:
+    # Skipping for every other label is harmless here: nothing gates on this
+    # check, unlike the `screenshots` check in look-parity.yml.
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'look-parity:regenerate'
+    runs-on: ubuntu-24.04-firewall
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ensure unzip
+        run: |
+          command -v unzip || {
+            sudo apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends unzip
+          }
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: "1.4.4"
+
+      # Pulls the pinned image and refuses to proceed unless it ships the
+      # browser builds this Playwright expects.
+      - uses: ./.github/actions/look-parity-app
+
+      - name: Regenerate goldens
+        env:
+          LOOK_PARITY_BASE_URL: http://127.0.0.1:3000
+        run: |
+          docker run --rm --network host --ipc=host \
+            -v "$PWD":/work -w /work -e HOME=/tmp \
+            -e LOOK_PARITY_BASE_URL="$LOOK_PARITY_BASE_URL" \
+            "$LOOK_PARITY_IMAGE" \
+            ./node_modules/.bin/playwright test --config=playwright.look-parity.config.ts --update-snapshots
+
+      - name: Upload regenerated goldens
+        # Readable tag in YAML; actions.lock pins the commit (repo policy).
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: look-parity-goldens
+          path: tests/e2e/look-parity/__screenshots__
+          if-no-files-found: error
+
+      - name: Note that this is not a gate
+        run: |
+          echo "::notice::Goldens regenerated, not compared. Download the look-parity-goldens artifact, commit it, push, and remove the look-parity:regenerate label. The guard is the screenshots check in Look parity, which compares against whatever is committed."

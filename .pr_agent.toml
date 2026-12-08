@@ -1,0 +1,16 @@
+# Qodo code review, configured as code instead of relying on workspace portal
+# defaults. Committed to the default branch; Qodo applies repo configuration to
+# pull requests opened after it merges.
+#
+# Reviews re-run on every push (incremental: only what changed since the last
+# review) instead of only at publish time, which is what this repo wants for a
+# review comment that has to track the head commit.
+#
+# Cost note: this bills one review per push. If that stops being worth it,
+# remove this file and rely on `/agentic_review` in the PR.
+[github_app]
+handle_push_trigger = true
+push_commands = ["/agentic_review"]
+
+[review_agent]
+enable_incremental_review = true

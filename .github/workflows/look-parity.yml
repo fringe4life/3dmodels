@@ -1,0 +1,101 @@
+# Look-parity screenshot gate for the Panda -> vanilla-extract port.
+#
+# 7 routes x 3 viewports of full-page goldens, compared with Playwright's
+# toHaveScreenshot. Goldens are captured inside the pinned Playwright image:
+# the app uses system font stacks (ADR 0002), so Ubuntu/Linux captures are the
+# only comparable baseline. Decision: issue #274. Harness brief: issue #276.
+#
+# Not a container job: the egress firewall terminates TLS with a CA the pinned
+# image does not trust, so every download inside the container (bun, GitHub
+# release assets) fails with a self-signed chain. Instead the install/build
+# steps run on the runner and only the browser runs in the image, which needs
+# no network. That is the same split the local capture command uses.
+#
+# This workflow only compares. Regenerating goldens is a separate workflow
+# (look-parity-goldens.yml) on its own check, so this one never runs on label
+# events: a label edit cannot cancel a compare and replace it with a skipped,
+# "successful" check.
+name: Look parity
+
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened, ready_for_review ]
+    branches: [ main, migrate/vanilla-extract ]
+  push:
+    branches: [ main, migrate/vanilla-extract ]
+  # Manual compare from the default branch only.
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: look-parity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Static fixtures only: no Bitwarden lookup and no production database.
+  VARLOCK_ENV: test
+  # Keep in sync with scripts/look-parity/fixture-config.ts. Repo-local
+  # (gitignored) rather than /tmp so the scratch DB is never in a world-writable
+  # directory.
+  TURSO_DATABASE_URL: file:./.tmp/look-parity/catalog.sqlite
+  # Date strings are server-rendered (toLocaleDateString); pin the clock so a
+  # runner locale change cannot move a golden.
+  TZ: UTC
+  LANG: C.UTF-8
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Must match @playwright/test in package.json. The digest is the
+  # v1.65.1-noble multi-arch index: the browser and system-font environment the
+  # goldens were captured in.
+  LOOK_PARITY_IMAGE: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04-firewall
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # The Playwright image ships no unzip, but setup-bun on the runner may
+      # still need it on some images; cheap and idempotent.
+      - name: Ensure unzip
+        run: |
+          command -v unzip || {
+            sudo apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends unzip
+          }
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: "1.4.4"
+
+      # Pulls the pinned image and refuses to proceed unless it ships the
+      # browser builds this Playwright expects.
+      - uses: ./.github/actions/look-parity-app
+
+      # A green `screenshots` check always means these 21 captures were compared
+      # against the committed goldens.
+      - name: Compare screenshots
+        env:
+          LOOK_PARITY_BASE_URL: http://127.0.0.1:3000
+        run: |
+          docker run --rm --network host --ipc=host \
+            -v "$PWD":/work -w /work -e HOME=/tmp \
+            -e LOOK_PARITY_BASE_URL="$LOOK_PARITY_BASE_URL" \
+            "$LOOK_PARITY_IMAGE" \
+            ./node_modules/.bin/playwright test --config=playwright.look-parity.config.ts
+
+      - name: Upload failure diffs
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: look-parity-diffs
+          path: |
+            test-results/
+            playwright-report/look-parity/
+          if-no-files-found: ignore
+          retention-days: 7
