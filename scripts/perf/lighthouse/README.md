@@ -48,8 +48,9 @@ bun run perf:lighthouse:compare \
   .tmp/lighthouse/ve/<capture>/summary.json
 ```
 
-Each run prints this command with its own capture path quoted and filled in, so
-the usual workflow is: capture `panda`, capture `ve`, paste the two paths. Deltas are
+Each run prints its capture directory and the `summary.json` inside it as plain
+paths (never as a shell command), so the usual workflow is: capture `panda`,
+capture `ve`, then pass the two summary paths to `compare` yourself. Deltas are
 candidate minus baseline. Lower LCP/CLS/TBT/CSS/JS is better; higher performance
 score is better. Keep the route set and Lighthouse version identical between the
 two runs or the comparison is not meaningful — `compare` refuses mismatched

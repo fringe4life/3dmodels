@@ -231,10 +231,11 @@ const main = () => {
 
     write();
     write(markdown);
+    // Print paths as data, never as a copy-paste shell command: an absolute
+    // checkout path can contain quotes or substitutions that a paste would run.
     write(`Reports written to ${captureDir}`);
-    write("Compare against it with (replace the first path):");
     write(
-      `  bun run perf:lighthouse:compare "<baseline capture>/summary.json" "${join(captureDir, "summary.json")}"`,
+      `Candidate summary for perf:lighthouse:compare: ${join(captureDir, "summary.json")}`,
     );
   } catch (error) {
     write(`Capture failed. Reports so far are in ${captureDir}`);
