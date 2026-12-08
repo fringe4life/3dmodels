@@ -1,0 +1,7 @@
+# Support floor for this app (tooling, Bugbot, Modern Web Guidance).
+# `baseline widely available with downstream` covers ~93% of NZ usage
+# (StatCounter via caniuse). iOS is floored separately at 18.3: native Popover
+# ships from 17.5, but WebKit only fixed auto-popover light-dismiss on touch in
+# 18.3, so 17.5-18.2 would render a mobile menu that opens and cannot be
+# dismissed. Desktop Safari stays on the Baseline minimum.
+baseline widely available with downstream, not ios_saf < 18.3

@@ -37,8 +37,9 @@ const nextConfig: NextConfig = {
     // 16.4 defaults mangling on for production only, and only when this flag is
     // unset. Explicit `true` also enables namespace-facade mangling.
     turbopackMangleExportNames: true,
-    // Default on in 16.5 (stable); minify per-module before chunk merge.
-    turbopackMinifyBeforeChunking: true,
+    // 16.6 replaced `turbopackMinifyBeforeChunking` with this; it is now the
+    // single production-minification switch, so `false` stops minifying.
+    turbopackMinify: true,
     // Do not set `forceWorkerThreads`. That bypasses Next's crash guard.
     /**
      * Workaround: set `workerThreads` even though Next rewrites it to

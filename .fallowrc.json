@@ -27,13 +27,15 @@
       ]
     }
   ],
-  "ignorePatterns": ["doctor.config.ts"],
+  "ignorePatterns": ["doctor.config.ts", "scripts/perf/**"],
   "ignoreDependencies": [
     "next-devtools-mcp",
     "@pandacss/mcp",
     "@styled-system/css",
     "@styled-system/patterns",
-    "@styled-system/recipes"
+    "@styled-system/recipes",
+    "lighthouse",
+    "browserslist"
   ],
   "duplicates": {
     "enabled": true,
