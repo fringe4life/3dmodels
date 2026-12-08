@@ -276,9 +276,9 @@ export const summarise = (reportDir, baseUrl = "unknown") => {
   }
 
   if (order.length === 0) {
-    throw new Error(
-      `no usable reports in ${dir}${warnings.length > 0 ? ` (${warnings.length} skipped)` : ""}`,
-    );
+    const detail =
+      warnings.length > 0 ? `:\n  ${warnings.join("\n  ")}` : " (no reports)";
+    throw new Error(`no usable reports in ${dir}${detail}`);
   }
 
   const lighthouseVersions = [

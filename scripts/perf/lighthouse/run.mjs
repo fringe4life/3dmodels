@@ -9,7 +9,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { delimiter, dirname, join } from "node:path";
+import { basename, delimiter, dirname, join } from "node:path";
 
 import { chromium } from "@playwright/test";
 
@@ -183,8 +183,12 @@ const main = () => {
   const cli = lighthouseCli();
 
   // One directory per capture: a rerun writes a new one, an earlier baseline is
-  // never overwritten, and two concurrent runs cannot share a directory.
-  const capture = `${label}-${new Date().toISOString().replace(CAPTURE_STAMP_UNSAFE, "-")}`;
+  // never overwritten, and two concurrent runs cannot share a directory. Name it
+  // from the resolved label directory rather than the raw `--label`, which can
+  // contain traversal, and include the pid so same-millisecond starts differ.
+  const capture = `${basename(outDir)}-${new Date()
+    .toISOString()
+    .replace(CAPTURE_STAMP_UNSAFE, "-")}-${process.pid}`;
   const captureDir = resolveReportPath(join(outDir, capture));
   mkdirSync(captureDir, { recursive: true });
 
@@ -228,9 +232,9 @@ const main = () => {
     write();
     write(markdown);
     write(`Reports written to ${captureDir}`);
-    write("Compare against it with:");
+    write("Compare against it with (replace the first path):");
     write(
-      `  bun run perf:lighthouse:compare <baseline summary.json> ${join(captureDir, "summary.json")}`,
+      `  bun run perf:lighthouse:compare "<baseline capture>/summary.json" "${join(captureDir, "summary.json")}"`,
     );
   } catch (error) {
     write(`Capture failed. Reports so far are in ${captureDir}`);

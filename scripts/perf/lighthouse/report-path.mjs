@@ -56,22 +56,29 @@ export const resolveReportPath = (input) => {
     );
   }
 
-  // Nothing can be symlinked inside a root that does not exist yet, so the
-  // string check above is already the whole guard on a first run.
+  // Check the real location of the closest existing ancestor even when the
+  // report root does not exist yet: on a first run `.tmp` itself may be a
+  // symlink out of the checkout, and the capture would create its tree there.
+  const repo = realPathOrSelf(resolve("."));
+  const real = realPathOrSelf(nearestExisting(resolved));
+
+  if (!isInside(real, repo)) {
+    throw new Error(
+      `${resolved} resolves to ${real}, outside the repository ${repo}`,
+    );
+  }
+
   if (!existsSync(REPORTS_ROOT)) {
     return resolved;
   }
 
   const root = realpathSync(REPORTS_ROOT);
-  const repo = realPathOrSelf(resolve("."));
 
   if (!isInside(root, repo)) {
     throw new Error(
       `report root ${REPORTS_ROOT} resolves to ${root}, outside the repository ${repo}`,
     );
   }
-
-  const real = realPathOrSelf(nearestExisting(resolved));
 
   if (!isInside(real, root)) {
     throw new Error(
