@@ -95,19 +95,14 @@ To add more authentication providers (Google, Discord, etc.):
    socialProviders: {
      github: { ... },
      google: {
-       clientId: env.GOOGLE_CLIENT_ID,
-       clientSecret: env.GOOGLE_CLIENT_SECRET,
+       clientId: ENV.GOOGLE_CLIENT_ID,
+       clientSecret: ENV.GOOGLE_CLIENT_SECRET,
      },
    }
    ```
-2. Add the environment variables to `src/utils/env.ts`:
-
-   ```typescript
-   GOOGLE_CLIENT_ID: string(),
-   GOOGLE_CLIENT_SECRET: string(),
-   ```
-3. Update your `.env` file with the new credentials
-4. Update the sign-in UI to include the new provider button
+2. Declare `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.schema` (`@type=string`), then fill them in `.env` and run `bun run env:typegen`.
+3. Add an `images.remotePatterns` entry in `next.config.ts` for the provider's avatar host, so `next/image` can load `user.image` in the avatar.
+4. Update the sign-in UI to include the new provider button.
 
 ## Environment variables
 
@@ -123,12 +118,11 @@ Varlock owns validation. `.env.schema` declares the names, types and validation,
 
 ## Security Notes
 
-- Change `AUTH_SECRET` to a strong, random string in production (use `openssl rand -base64 32`)
-- Use HTTPS in production
-- Keep `GITHUB_CLIENT_SECRET` and `AUTH_SECRET` secure and never commit them to version control
-- Consider adding rate limiting for authentication endpoints
-- The `.env` file should be in `.gitignore` (use `.env.example` for documentation)
+- `BETTER_AUTH_SECRET` must be a strong random string in production (`openssl rand -base64 32`).
+- Use HTTPS in production.
+- Keep `GITHUB_CLIENT_SECRET` and `BETTER_AUTH_SECRET` out of version control. `.env` is gitignored; `.env.schema` is the committed declaration and holds no values.
+- Consider rate limiting for the auth endpoints.
 
-## Known Issues
+## Regenerating the auth schema
 
-- Better Auth's `drizzleAdapter` may show warnings about models not found in query object due to Drizzle ORM v1 beta relations structure incompatibility. This is non-blocking - Better Auth falls back to direct table queries and functionality works correctly.
+`src/db/schema/auth.ts` is generated: `bun run auth:generate` writes it from `src/lib/auth.cli.config.ts`. Change the CLI config and regenerate rather than editing the schema by hand, then `db:generate` / `db:migrate`.
