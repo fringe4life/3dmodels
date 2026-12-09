@@ -14,10 +14,6 @@
 
 `bun run env:typegen` runs `varlock codegen` and writes the tracked `src/env.d.ts`. Editing `.env.schema` without regenerating leaves `ENV` stale, so lint-staged runs it whenever `.env.schema` is staged and stages the new types alongside.
 
-## Open
-
-`varlock scan` for leaked secrets is not wired into CI.
-
 ## Docs
 
 Varlock publishes agent surfaces, so nothing here restates them:
