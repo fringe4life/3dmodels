@@ -19,7 +19,10 @@
       {
         "command": "bun x ultracite fix --skip=correctness/noUnusedImports"
       },
-      { "command": "bun run test:affected" }
+      { "command": "bun run test:affected" },
+      {
+        "command": "bash -c 'cat | grep -q \"\\.env\\.schema\" && bun run env:typegen || true'"
+      }
     ],
     "stop": [
       { "command": "bun run fix" },
