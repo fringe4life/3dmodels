@@ -37,4 +37,4 @@ Catalog mutations call `invalidateSitemap()` from `src/utils/cache-invalidation.
 
 - Listing URL shape and paging semantics: [ADR 0001](./adr/0001-cursor-pagination.md)
 - Why `sort=popular` is a live feed: [ADR 0001](./adr/0001-cursor-pagination.md)
-- Cache split between stable content and likes: `docs/MODEL_CACHE_SPLIT.md`
+- Cache invalidation on like: `src/utils/cache-invalidation.ts`

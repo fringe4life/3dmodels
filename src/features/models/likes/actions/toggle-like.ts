@@ -16,7 +16,8 @@ const likeSchema = object({
 /**
  * Toggle like for a model, then expire the shared `"models"` cache tag.
  *
- * @see docs/MODEL_CACHE_SPLIT.md — Why all models invalidate today; plan to split long-lived content vs likes (sorting)
+ * Every cached listing and detail entry expires, because likes feed both the
+ * displayed count and `sort=popular` order. A narrower split is tracked in #289.
  */
 const toggleLike = authActionClient
   .inputSchema(formDataInput(likeSchema))
