@@ -33,6 +33,7 @@
     "prepare": "panda build && husky",
     "react-doctor": "react-doctor . -y --no-score",
     "react-doctor:staged": "react-doctor . --staged -y --no-score --blocking error",
+    "readme:check": "node scripts/docs/check-readme.mjs",
     "start": "bun run next start",
     "test": "VARLOCK_ENV=test NODE_ENV=test bun test",
     "test:affected": "VARLOCK_ENV=test NODE_ENV=test bun test --changed --pass-with-no-tests",

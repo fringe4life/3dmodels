@@ -8,6 +8,21 @@ Rebuild is **lazy**: Next.js only re-runs a cache entry when something requests 
 
 This is intentional for now: likes affect both displayed counts and `sort=popular` ordering, so list-level invalidation keeps rankings and counts consistent for the next request (read-your-own-writes via `updateTag`).
 
+## Cache tags and lifetimes
+
+| Entry                                                        | Tags                                               | `cacheLife`                                       |
+| ------------------------------------------------------------ | -------------------------------------------------- | ------------------------------------------------- |
+| Listing and detail queries                                   | `models`, `model-{slug}`, `models-category-{slug}` | `hours` (5 min stale, 1 h revalidate, 1 d expire) |
+| Home "Most liked" row                                        | `models`, `models-popular`                         | `weeks` (bounded by `models`)                     |
+| Categories (pre-rendered)                                    | `categories`                                       | `max`                                             |
+| Home category counts                                         | `categories`, `models`                             | `max`, expired by like toggles                    |
+| Session                                                      | `session`, `"use cache: private"`                  | per-device                                        |
+| Like status (`features/models/likes/queries/like-status.ts`) | `"use cache: private"`                             | per-device                                        |
+
+- `updateTag("models")` is the single broad invalidation for like and unlike, through `invalidateAllModels()` in `src/utils/cache-invalidation.ts`. Catalog seeds also call `invalidateSitemap()` ([SEO.md](./SEO.md)).
+- `"use cache: private"` entries are per visitor, so auth state and like status stay responsive without appearing in a shared list cache.
+- The sitemap has its own tag and life; see [SEO.md](./SEO.md).
+
 ## Longer-term: split long-lived and short-lived caches
 
 Today one cached blob mixes fields that change at different rates:

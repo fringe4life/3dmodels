@@ -6,6 +6,10 @@ This note summarizes how [Varlock](https://varlock.dev/) fits a Next.js app on *
 
 - **`experimental.typedEnv`:** **Off.** Next.js env IntelliSense from `.next/types` is not used. Types come from Varlock (**`@generateTypes`** in **`.env.schema`**) and **`import { ENV } from 'varlock/env'`** instead.
 - **Env validation:** **Varlock only** — no Valibot (or other) duplicate schema in `src/utils/env.ts`; that module should be removed or reduced to re-exports once **`.env.schema`** is canonical.
+- **Schema directives:** `@currentEnv=$VARLOCK_ENV` picks the environment; `@encryptInjectedEnv=forEnv(production, preview)` encrypts injected env on Vercel preview and production. Regenerate `src/env.d.ts` with `bun run env:typegen` after any schema edit.
+- **Tests:** the committed **`.env.test`** carries static fixtures, so `bun run test` needs no Bitwarden fetch. The Varlock preload order is `tests/setup/varlock-test-env.ts` → `varlock/auto-load` → `tests/setup/test-preload.ts`.
+- **Next.js plugin:** `@varlock/nextjs-integration` is wired in `next.config.ts`; `dev` and `build` run under Bun, which autoloads Varlock, so no `varlock run` wrapper is needed for those. `db:*` scripts do use `varlock run --` as a wrapper.
+- **Bitwarden:** optional. `@varlock/bitwarden-plugin` resolves `bitwarden("…")` UUIDs from Secrets Manager, keyed by `BITWARDEN_ACCESS_TOKEN`. Local development can substitute literal strings.
 
 ## What Varlock adds
 

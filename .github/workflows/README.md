@@ -34,6 +34,14 @@ Review the lockfile diff: a changed commit SHA means different code will run.
 - Local `./` path actions
 - Container image digests
 
+## README checks (main)
+
+`README.md` is a front door with a 150-line cap ([#288](https://github.com/fringe4life/3dmodels/issues/288)); implementation detail belongs in `docs/`, `DESIGN.md` or `CONTRIBUTING.md`.
+
+`readme.yml` runs `scripts/docs/check-readme.mjs` on every PR into `main` and on `main` pushes. It asserts the line cap, that each bot-owned marker block (`readme-version`, `readme-tree`) appears at most once and in order, that the version banner equals the root `package.json` `version` when that block exists, and that every relative link in `README.md` / `CONTRIBUTING.md` resolves. A marker block that has not been seeded yet is reported as a note, not a failure.
+
+No `paths` filter, deliberately: a path-skipped run reports nothing, so if this job is added to the `main` ruleset as required, a skipped PR would block instead of pass. Locally the same command runs from lint-staged on commits that stage either file.
+
 ## Other hardening (not Policies)
 
 Settings rows are **not** proven by this file — confirm in the linked UI.

@@ -69,16 +69,21 @@ DATABASE_URL="your-neon-database-connection-string"
 - **Model Cards** - Like buttons require authentication
 - **Sign-in/Sign-up Pages** - Clean, professional authentication interface
 
-## Database Schema
+## Schema, adapter and mounting
 
-The following Better Auth tables are integrated with your database:
+- Better Auth 1.7 with email/password and GitHub OAuth, cookie caching on (5-minute session cache).
+- Tables live in `src/db/schema/auth.ts` and are **generated**: `bun run auth:generate` writes them from `src/lib/auth.cli.config.ts` (CLI config, no secrets), then `db:generate` / `db:migrate` apply them.
+- The Drizzle adapter uses `@better-auth/drizzle-adapter/relations-v2` with `advanced.database.joins` and `provider: "sqlite"` — `src/lib/auth/index.ts` at runtime, `src/lib/auth.cli.config.ts` for generate.
+- `account.issuer` is dropped in the Better Auth 1.7 migration `src/db/migrations/20260911114623_better_auth_1_7_3_drop_issuer/`.
+- Mounted on ElysiaJS at `src/app/api/[[...slugs]]/route.ts` with `basePath` `/api/auth`; the OpenAPI spec comes from `better-auth-openapi.ts`.
+- Runtime auth (secrets, OAuth, cookies) is `server-only` in `src/lib/auth/index.ts`; the session kernel (`getUser`, types, `HasAuth`, sign-out) sits beside it.
 
-- `user` - User accounts with email/password and OAuth support
-- `account` - OAuth provider accounts (GitHub)
-- `session` - User sessions with cookie caching
-- `verification` - Email verification tokens
-
-All tables are defined in `src/db/schema/auth.ts` and use Drizzle ORM v1 beta relations.
+| Table          | Holds                                  |
+| -------------- | -------------------------------------- |
+| `user`         | accounts with email/password and OAuth |
+| `account`      | provider accounts (GitHub)             |
+| `session`      | sessions, cookie cached                |
+| `verification` | email verification tokens              |
 
 ## Adding More Providers
 
@@ -104,13 +109,9 @@ To add more authentication providers (Google, Discord, etc.):
 3. Update your `.env` file with the new credentials
 4. Update the sign-in UI to include the new provider button
 
-## Environment Variable Validation
+## Environment variables
 
-All environment variables are validated at application startup using Valibot in `src/utils/env.ts`. If any required variable is missing or invalid, the application will fail to start with a clear error message.
-
-**Server-side usage**: Import `env` from `@/utils/env` (e.g., `src/lib/auth/index.ts`, `src/db/index.ts`)
-
-**Client-side usage**: Use `process.env.NEXT_PUBLIC_*` variables directly (e.g., `src/lib/auth-client.ts`)
+Varlock owns validation. `.env.schema` declares the names, types and validation, and typed server access is `import { ENV } from "varlock/env"` (types in `src/env.d.ts`). Client code uses `process.env.NEXT_PUBLIC_*` directly. See [VARLOCK.md](./VARLOCK.md).
 
 ## Next Steps
 
