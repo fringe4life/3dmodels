@@ -53,14 +53,14 @@ The Panda → vanilla-extract port ([#263](https://github.com/fringe4life/3dmode
 | Check                       | Workflow           | Triggers                                                                     | Blocks                                                        |
 | --------------------------- | ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `Static / checks`           | `static.yml`       | push to `migrate/vanilla-extract`; PRs whose head **or** base is that branch | every push / sync PR on the branch, and the final PR          |
-| `Look parity / screenshots` | `look-parity.yml`  | already on both branches                                                     | every push / sync PR on the branch; not required on `main`    |
+| `Look parity / screenshots` | `look-parity.yml`  | already on both branches                                                     | every push / sync PR on the branch; the final PR into `main`  |
 | `Perf certify / certify`    | `perf-certify.yml` | `perf:certify` label, or dispatch                                            | the final PR into `main`, before it leaves draft              |
 | `VE cutover / cutover`      | `ve-cutover.yml`   | `ve-cutover` label, or dispatch                                              | the final PR into `main`; deleted in the post-merge follow-up |
 
 What each one proves:
 
-- **Static** — lockfile validity, lint/format, types, unit and component tests. It generates Panda's gitignored `styled-system` first, because types and tests cannot resolve `@styled-system/*` without it; that step is the port's fingerprint and the cutover PR removes it. It deliberately does **not** build: `Look parity` builds with Turbopack and compares 21 goldens, which is the same evidence a CSS regression would produce, from one build.
-- **Look parity** — the proof Turbopack still builds styles.
+- **Static** — lockfile validity, lint/format, types, unit and component tests. It generates Panda's gitignored `styled-system` first, because types and tests cannot resolve `@styled-system/*` without it; that step is the port's fingerprint and the cutover PR removes it. It deliberately does **not** build: `Look parity` builds with Turbopack and compares 21 goldens, which is the same evidence a CSS regression would produce, from one build. Token and recipe enforcement parity with Panda is **not** covered here yet: the Sprinkles contract test that asserts the #272 allowlist ships with the vanilla-extract config, not with this workflow.
+- **Look parity** — the proof Turbopack still builds styles, and the only Turbopack build in the suite. That is why it is required on the final PR into `main`: `Perf certify` and `VE cutover` are label-triggered, so neither can stand in for a build that always runs.
 - **Perf certify** — the [#273](https://github.com/fringe4life/3dmodels/issues/273) table, zero tolerance, evaluated by `compare.mjs --fail-on` from the thresholds in `scripts/perf/lighthouse/thresholds.mjs`. Two paired captures of 5 runs per route on one host; the certificate goes to the run summary and a `perf-certify` artifact. It posts no comment, so the job adds no write scope.
 - **VE cutover** — `next analyze` client rows must show zero `styled-system/` or `@pandacss` parts on the three locked routes, plus the hygiene asserts. `scripts/cutover/ve-cutover.mjs` prints the table both layers produce.
 
@@ -69,7 +69,7 @@ What each one proves:
 ### Required-check wiring (human Settings — agents cannot click)
 
 1. **Migration branch**: a ruleset for `migrate/vanilla-extract` requiring `Static / checks` and `Look parity / screenshots`.
-2. **Final PR into `main`**: `Perf certify / certify` and `VE cutover / cutover` green before it leaves draft (label-triggered; put the run URL on the PR).
+2. **Final PR into `main`**: `Look parity / screenshots`, `Perf certify / certify` and `VE cutover / cutover` green before it leaves draft. Look parity is the always-running Turbopack build; the other two are label-triggered, so put their run URLs on the PR.
 3. **Cutover PR**: widen `Static`'s triggers to every PR into `main`, and update the `main` ruleset to require `Static / checks` only.
 4. **Post-merge follow-up**: delete `ve-cutover.yml` and its script, drop `Look parity / screenshots` from any required set, and retire look parity with the redesign.
 

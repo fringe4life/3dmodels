@@ -14,12 +14,18 @@
 //   --fail-on=js,css     Evaluate a subset of the gates.
 //   --basis=paired       Name the basis in the certificate instead of inferring
 //   --basis=pinned       it from the two capture dates.
-//   --certificate=<path> Write the certificate markdown there (CI points this
-//                        at $GITHUB_STEP_SUMMARY).
+//   --certificate=<path> Write the certificate markdown there. CI points this
+//                        at $RUNNER_TEMP and appends it to the step summary;
+//                        the path must stay inside the checkout or $RUNNER_TEMP.
+//   --allow-short-capture
+//                        Downgrade "fewer than #273's five runs per route" from
+//                        a failure to a note. Diagnostics only: a run with it is
+//                        not a certification.
 import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
 
 import { resolveReportPath } from "./report-path.mjs";
+import { LOCKED_ROUTES } from "./routes.mjs";
 import {
   ADVISORY_METRICS,
   CERTIFY_GATE_IDS,
@@ -38,7 +44,35 @@ const METRICS = [
   { key: "JS", label: "JS", kind: "size" },
 ];
 
-const KNOWN_FLAGS = new Set(["basis", "certificate", "fail-on"]);
+const KNOWN_FLAGS = new Set([
+  "allow-short-capture",
+  "basis",
+  "certificate",
+  "fail-on",
+]);
+
+/** The locked set (#268) is the only route list a certificate may cover. */
+const LOCKED_SLUGS = LOCKED_ROUTES.map((route) => route.slug);
+
+/**
+ * `--certificate` takes a path, so confine it: the checkout or the runner temp
+ * dir. A generated flag must not be able to truncate an arbitrary file.
+ */
+const writeConfined = (destination, markdown) => {
+  const target = resolve(destination);
+  const roots = [resolve("."), process.env.RUNNER_TEMP]
+    .filter(Boolean)
+    .map((root) => resolve(root));
+  const inside = roots.some(
+    (root) => target === root || target.startsWith(`${root}${sep}`),
+  );
+  if (!inside) {
+    throw new Error(
+      `--certificate must stay inside the checkout or $RUNNER_TEMP, got ${destination}`,
+    );
+  }
+  writeFileSync(target, markdown);
+};
 
 /** #275: the certificate names its basis rather than implying one. */
 const BASIS_NAMES = {
@@ -160,14 +194,16 @@ const basisOf = (baseline, candidate, override) => {
     if (!named) {
       throw new Error(`--basis must be paired or pinned, got ${override}`);
     }
-    return named;
+    return `${named} (declared)`;
   }
 
+  // Dates are a weak signal: same day does not prove one host, and a real pair
+  // can straddle midnight. Say so rather than presenting a guess as a fact.
   const dayOf = (summary) => String(summary.generatedAt ?? "").slice(0, 10);
   const day = dayOf(baseline);
   return day !== "" && day === dayOf(candidate)
-    ? BASIS_NAMES.paired
-    : BASIS_NAMES.pinned;
+    ? `${BASIS_NAMES.paired} (inferred from the two capture dates; pass --basis to declare it)`
+    : `${BASIS_NAMES.pinned} (inferred from the two capture dates; pass --basis to declare it)`;
 };
 
 /**
@@ -217,15 +253,24 @@ const evaluateGate = ({ gate, before, after, runs }) => {
   };
 };
 
-/** Gate verdicts for every route both captures share. */
+/**
+ * Gate verdicts for every locked route. The locked set drives the loop, not
+ * whichever routes a capture happens to contain: a route absent from a summary
+ * is a gate that was never measured, and that cannot pass.
+ */
 const gateTable = ({ baseline, candidate, gates, runs }) => {
   const rows = [];
   const failures = [];
 
-  for (const slug of baseline.order ?? []) {
+  for (const slug of LOCKED_SLUGS) {
     const before = baseline.routes?.[slug];
     const after = candidate.routes?.[slug];
     if (!(before && after)) {
+      const route = LOCKED_ROUTES.find((entry) => entry.slug === slug);
+      const missing = before ? "candidate" : "baseline";
+      failures.push(
+        `${route?.label ?? slug} ${slug}: no entry in the ${missing} summary, so its gates were not measured`,
+      );
       continue;
     }
 
@@ -242,20 +287,57 @@ const gateTable = ({ baseline, candidate, gates, runs }) => {
 };
 
 /**
- * A route set that moved means a gate was not measured on that route, which is
- * a miss rather than a footnote once `--fail-on` is in play.
+ * Neither capture may be a subset. Matching each other proves agreement, not
+ * completeness: two summaries that both omit a locked route would otherwise
+ * certify the remainder.
  */
 const routeSetFailures = (baseline, candidate) => {
-  const before = baseline.order ?? [];
-  const after = candidate.order ?? [];
-  const missing = before.filter((slug) => !after.includes(slug));
-  const extra = after.filter((slug) => !before.includes(slug));
-  if (missing.length === 0 && extra.length === 0) {
+  const problems = [];
+  for (const [side, order] of [
+    ["baseline", baseline.order ?? []],
+    ["candidate", candidate.order ?? []],
+  ]) {
+    const missing = LOCKED_SLUGS.filter((slug) => !order.includes(slug));
+    const extra = order.filter((slug) => !LOCKED_SLUGS.includes(slug));
+    if (missing.length > 0) {
+      problems.push(
+        `${side} is missing locked route(s): ${missing.join(", ")}`,
+      );
+    }
+    if (extra.length > 0) {
+      problems.push(
+        `${side} has route(s) outside the locked set: ${extra.join(", ")}`,
+      );
+    }
+  }
+
+  return problems.length === 0
+    ? []
+    : [
+        `route set is not the locked set (${problems.join("; ")}) — a gate that was not measured cannot pass`,
+      ];
+};
+
+/**
+ * #273's method is five runs per route. Anything less has no noise band to read
+ * a spread gate against, so it may only be a diagnostic.
+ */
+const runFailures = (baseline, candidate, allowShort) => {
+  const numbers = [
+    ["baseline", baseline.runsPerRoute],
+    ["candidate", candidate.runsPerRoute],
+  ];
+
+  if (allowShort) {
     return [];
   }
-  return [
-    `route sets differ (missing from candidate: ${missing.join(", ") || "none"}; only in candidate: ${extra.join(", ") || "none"}) — a gate that was not measured cannot pass`,
-  ];
+
+  return numbers
+    .filter(([, count]) => !Number.isInteger(count) || count < CERTIFY_RUNS)
+    .map(
+      ([side, count]) =>
+        `${side} capture has ${count ?? "no"} runs per route; certification needs ${CERTIFY_RUNS} (--allow-short-capture marks a diagnostic, not a certificate)`,
+    );
 };
 
 const runNotes = (baseline, candidate) => {
@@ -285,19 +367,21 @@ const rowLine = (row) => {
 };
 
 const advisoryTable = (baseline, candidate) =>
-  (baseline.order ?? []).map((slug) => {
+  LOCKED_SLUGS.map((slug) => {
     const before = baseline.routes?.[slug];
     const after = candidate.routes?.[slug];
     const cells = ADVISORY_METRICS.map((metric) => {
-      const from = metric.metric(before)?.median;
-      const to = metric.metric(after)?.median;
+      const from = before ? metric.metric(before)?.median : undefined;
+      const to = after ? metric.metric(after)?.median : undefined;
       if (typeof from !== "number" || typeof to !== "number") {
         return "n/a";
       }
       const delta = formatDelta(to - from, metric.kind);
       return `${format(from, metric.kind)} -> ${format(to, metric.kind)} (${delta})`;
     });
-    return `| ${before.label} \`${before.path}\` | ${cells.join(" | ")} |`;
+    const label = before?.label ?? after?.label ?? slug;
+    const shown = before?.path ?? after?.path ?? slug;
+    return `| ${label} \`${shown}\` | ${cells.join(" | ")} |`;
   });
 
 /**
@@ -305,7 +389,14 @@ const advisoryTable = (baseline, candidate) =>
  *
  * @returns {{ certificate: string[], failures: string[], notes: string[] }}
  */
-const certify = ({ baseline, candidate, gates, basis, deltaLines }) => {
+const certify = ({
+  baseline,
+  candidate,
+  gates,
+  basis,
+  deltaLines,
+  allowShort,
+}) => {
   const runs = {
     baseline: baseline.runsPerRoute,
     candidate: candidate.runsPerRoute,
@@ -316,8 +407,12 @@ const certify = ({ baseline, candidate, gates, basis, deltaLines }) => {
     gates,
     runs,
   });
-  const failures = [...routeSetFailures(baseline, candidate), ...gateFailures];
-  const notes = runNotes(baseline, candidate);
+  const failures = [
+    ...runFailures(baseline, candidate, allowShort),
+    ...routeSetFailures(baseline, candidate),
+    ...gateFailures,
+  ];
+  const notes = allowShort ? runNotes(baseline, candidate) : [];
 
   const header = [
     `### perf:certify — ${failures.length === 0 ? "PASS" : "FAIL"}`,
@@ -438,6 +533,7 @@ const main = () => {
   }
 
   const { certificate, failures } = certify({
+    allowShort: flags.has("allow-short-capture"),
     basis: basisOf(baseline, candidate, flags.get("basis")),
     baseline,
     candidate,
@@ -450,7 +546,7 @@ const main = () => {
 
   const destination = flags.get("certificate");
   if (destination && destination !== "true") {
-    writeFileSync(resolve(destination), markdown);
+    writeConfined(destination, markdown);
   }
 
   if (flags.has("fail-on") && failures.length > 0) {

@@ -28,14 +28,16 @@ on:
         description: Baseline (Panda) URL
         required: false
       runs:
-        description: Lighthouse runs per route on each side
+        description: Lighthouse runs per route on each side (#273 certifies at 5; fewer fails the gate)
         required: false
         default: "5"
 
 permissions: {}
 
+# Keyed on the label too: applying any other label starts a run whose job skips,
+# and a PR-keyed group would cancel a certificate already in flight.
 concurrency:
-  group: perf-certify-${{ github.event.pull_request.number || github.ref }}
+  group: perf-certify-${{ github.event.pull_request.number || github.ref }}-${{ github.event.label.name || 'dispatch' }}
   cancel-in-progress: true
 
 env:
@@ -110,9 +112,12 @@ jobs:
           panda="$(ls -1dt .tmp/lighthouse/panda/*/ | head -1)"
           ve="$(ls -1dt .tmp/lighthouse/ve/*/ | head -1)"
           status=0
+          # Same host, back to back: the basis is declared, not inferred from
+          # the two capture dates.
           node scripts/perf/lighthouse/compare.mjs \
             "${panda}summary.json" "${ve}summary.json" \
-            --fail-on --certificate="$RUNNER_TEMP/certificate.md" || status=$?
+            --fail-on --basis=paired \
+            --certificate="$RUNNER_TEMP/certificate.md" || status=$?
           # The certificate is written before the exit so a failing run still
           # publishes its evidence; a compare that died early leaves no file and
           # no second failure.
@@ -130,5 +135,9 @@ jobs:
             ${{ runner.temp }}/certificate.md
             .tmp/lighthouse/*/*/summary.json
             .tmp/lighthouse/*/*/summary.md
+          # The summaries live under `.tmp`, which upload-artifact skips unless
+          # hidden files are allowed. Without this the certificate uploads and
+          # the evidence it cites silently does not.
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30

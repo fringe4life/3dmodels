@@ -77,10 +77,11 @@ jobs:
       - name: Types
         run: bun run type
 
-      # `bun run test` is also where the Sprinkles contract test lands: it
+      # `bun run test` is also where the Sprinkles contract test will land: it
       # asserts the locked #272 property allowlist and condition names, so a
-      # later config edit cannot widen the Sprinkles surface silently. It ships
-      # with the vanilla-extract config on the migration branch, because there
-      # is nothing on `main` for it to assert.
+      # later config edit cannot widen the Sprinkles surface silently. It is NOT
+      # in this PR, so token and recipe enforcement parity with Panda is
+      # unverified until it ships with the vanilla-extract config on the
+      # migration branch (there is nothing on `main` for it to assert).
       - name: Unit and component tests
         run: bun run test

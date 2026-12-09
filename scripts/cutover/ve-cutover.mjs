@@ -21,9 +21,13 @@
 // This workflow and script are a cutover instrument, not a permanent gate;
 // both are deleted in the post-merge follow-up (#275).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, join, relative, resolve } from "node:path";
+import { basename, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { LOCKED_ROUTES } from "../perf/lighthouse/routes.mjs";
+
+/** This module names the patterns it hunts; it must never match itself. */
+const SELF = fileURLToPath(import.meta.url);
 
 const PANDA_PATH = [/(?:^|\/)styled-system\//u, /@pandacss/u];
 
@@ -73,12 +77,16 @@ const SOURCE_EXTENSIONS = [
 
 const SOURCE_ROOTS = ["src", "theme", "tests", "scripts"];
 
-/** Root-level files the scan must include; `.json` covers tsconfig, package. */
+/**
+ * Root-level files the scan must include; `.json` covers tsconfig, package.
+ * `panda.config.ts` is absent on purpose: while it exists it imports
+ * `@pandacss`, and `main()` already reports its presence as a note. Scanning it
+ * would turn that note into a failure for the same fact.
+ */
 const ROOT_FILES = [
   "biome.json",
   "next.config.ts",
   "package.json",
-  "panda.config.ts",
   "postcss.config.cjs",
   "tsconfig.json",
 ];
@@ -185,11 +193,24 @@ const checkRuntime = (graphPath) => {
   }
 
   for (const route of LOCKED_ROUTES) {
-    const pandaRows = rows.filter(
+    const clientRows = rows.filter(
       (row) =>
         row.route === route.analyzeRoute &&
-        String(row.filename ?? "").startsWith(CLIENT_PREFIX) &&
-        PANDA_PATH.some((pattern) => pattern.test(String(row.source_path))),
+        String(row.filename ?? "").startsWith(CLIENT_PREFIX),
+    );
+    if (clientRows.length === 0) {
+      // Absence of evidence is not evidence: a metadata-only export, or a route
+      // name the analyzer spells differently, would otherwise read as clean.
+      record(
+        `runtime ${route.label} \`${route.path}\``,
+        `no ${CLIENT_PREFIX} parts on ${route.analyzeRoute}; the analyzer export has no client rows for this route, so the check could not read it`,
+        false,
+      );
+      continue;
+    }
+
+    const pandaRows = clientRows.filter((row) =>
+      PANDA_PATH.some((pattern) => pattern.test(String(row.source_path))),
     );
     const bytes = pandaRows.reduce(
       (total, row) => total + Number(row.size ?? 0),
@@ -237,7 +258,7 @@ const checkReferences = () => {
     ...ROOT_FILES.map((file) => resolve(file)).filter((file) =>
       existsSync(file),
     ),
-  ];
+  ].filter((file) => resolve(file) !== SELF);
 
   const styledSystem = files.flatMap((file) =>
     referencesIn(file, STYLED_SYSTEM_REF),
@@ -303,6 +324,11 @@ const checkFallow = () => {
  * codegen step and the look-parity action both retire on their own schedule
  * (#275 wires look parity out with the redesign), and failing here would
  * deadlock a cutover that is otherwise complete.
+ *
+ * One exception to the reminder: the look-parity action runs
+ * `@pandacss/dev build` unconditionally, so the cutover commit must drop that
+ * step even though the comparison itself can retire later. Without it that
+ * workflow cannot build once the package is gone. The note says so.
  */
 const checkOtherPandaUsers = () => {
   const extensions = [".yml", ".yaml"];
@@ -368,9 +394,22 @@ const main = () => {
 
   const certificate = flags.get("certificate");
   if (certificate && certificate !== "true") {
-    // Deliberately not confined to the report root: CI points this at
-    // $GITHUB_STEP_SUMMARY, which lives outside the checkout.
-    writeFileSync(resolve(certificate), markdown);
+    // Not the report root (CI writes to $RUNNER_TEMP, outside the checkout),
+    // but still confined: a generated path must not truncate an arbitrary file.
+    const target = resolve(certificate);
+    const roots = [resolve("."), process.env.RUNNER_TEMP]
+      .filter(Boolean)
+      .map((root) => resolve(root));
+    if (
+      !roots.some(
+        (root) => target === root || target.startsWith(`${root}${sep}`),
+      )
+    ) {
+      throw new Error(
+        `--certificate must stay inside the checkout or $RUNNER_TEMP, got ${certificate}`,
+      );
+    }
+    writeFileSync(target, markdown);
   }
 
   if (failures.length > 0) {
