@@ -7,8 +7,15 @@ Applies to anything that ships CSS or client-side browser behaviour: `theme/`, `
 - **Panda CSS.** `panda.config.ts` stays thin. Tokens, semantic tokens, conditions, patterns, utilities, global styles, keyframes and position-try fallbacks are `define*` blocks under `theme/`. Generated `styled-system/` is gitignored, so run `bun install` (or `bunx panda build`) before its imports resolve; import through the `@styled-system/*` alias.
 - **Tokens over literals.** Colours, easings, fonts, sizes and shadows live in `theme/tokens.ts` and `theme/semantic-tokens.ts`. A raw hex or an off-scale spacing value inside a component is a defect — add a token instead.
 - **Animation.** Shared keyframes belong in `theme/keyframes.ts`. Scroll-driven and view-timeline animations stay local to their component via `keyframes()` from `@styled-system/css`. Scroll-state queries and the motion conditions live in `theme/conditions.ts`.
-- **Layers.** The `@layer` order is declared in `src/app/index.css`. When two rules fight, settle it through layer order and the conditions in `theme/conditions.ts` (see `docs/PSEUDO_CLASS_TRANSITIONS.md`) rather than through specificity hacks or `!important`.
+- **Layers.** The `@layer` order is declared in `src/app/index.css`. When two rules fight, settle it through layer order and the conditions in `theme/conditions.ts` rather than through specificity hacks or `!important`.
 - **Radii and corners.** Non-standard corner shapes go through the `cornerShape` utility in `theme/utilities.ts`, so a `corner-shape` fallback stays in one place.
+
+## Panda config
+
+`panda.config.ts` holds the assembly and the compiler switches; read them there rather than from a copy here. Two consequences matter when you debug styles:
+
+- Names are hashed, so a class or CSS variable read from DevTools will not match the source spelling. Search for the `css()` call, not the hashed string.
+- Unused tokens and keyframes are optimized out, so a keyframe only survives if something references it. A one-off scroll or view-timeline animation belongs in a local `keyframes()` call; a shared one belongs in `theme/keyframes.ts`.
 
 ## Browser floor
 

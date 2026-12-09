@@ -1,0 +1,51 @@
+# `README checks`: README.md stays a front door with a hard line cap (#288).
+#
+# The gate is `scripts/docs/check-readme.mjs`: line cap, marker-block integrity,
+# the version banner against `package.json`, and relative links in README.md /
+# CONTRIBUTING.md. Locally the same command is `bun run readme:check`, wired
+# into lint-staged for commits that touch either file.
+#
+# No `paths` filter, on purpose. A path-skipped run reports nothing, so if this
+# job is required on `main` a skipped PR blocks instead of passing. The job is
+# cheap enough (no install, node builtins only) to run on every PR into `main`.
+#
+# Readable tags + actions.lock pin commits (incl. nested). See README.md.
+name: README checks
+
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened, ready_for_review ]
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+permissions: {}
+
+concurrency:
+  group: readme-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  TZ: UTC
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04-firewall
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          # Keep in step with bun-deps.yml and static.yml.
+          bun-version: "1.4.4"
+
+      # No dependency install: the script imports node builtins only. Same
+      # command as the lint-staged hook, so local and CI cannot drift.
+      - name: README shape, markers and links
+        run: bun run readme:check

@@ -10,14 +10,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Docs map
 
-| Concern                                          | Doc                                                                                            | Read it when                                                                       |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Styling, tokens, browser floor, Panda MCP        | `DESIGN.md`                                                                                    | changing `theme/`, `src/app/**` or any CSS                                         |
-| Canonicals, sitemap, robots                      | `docs/SEO.md`                                                                                  | touching listing query state, `generateMetadata`, or the sitemap and robots routes |
-| Listing URL shape, cursor paging                 | `docs/adr/0001-cursor-pagination.md`                                                           | changing `query`, `sort`, `cursor`, `direction` or `limit`                         |
-| Auth, OAuth, sessions                            | `docs/AUTH_SETUP.md`                                                                           | touching Better Auth or session code                                               |
-| Environment, secrets                             | `docs/VARLOCK.md`                                                                              | touching `.env.schema`, Varlock or CI env                                          |
-| Query cost, cache lifetimes, live `sort=popular` | `docs/PERFORMANCE_IMPROVEMENTS.md`, `docs/MODEL_CACHE_SPLIT.md`, `docs/MUTABLE_SORT_KEYSET.md` | measuring listings or changing cache behaviour                                     |
+| Concern                                         | Doc                                                          | Read it when                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Local setup, commands, pre-commit gates, deploy | `CONTRIBUTING.md`                                            | running the app, changing scripts or hooks                                         |
+| Styling, tokens, browser floor, Panda MCP       | `DESIGN.md`                                                  | changing `theme/`, `src/app/**` or any CSS                                         |
+| Canonicals, sitemap, robots                     | `docs/SEO.md`                                                | touching listing query state, `generateMetadata`, or the sitemap and robots routes |
+| Listing URL shape, cursor paging                | `docs/adr/0001-cursor-pagination.md`                         | changing `query`, `sort`, `cursor`, `direction` or `limit`                         |
+| Auth, OAuth, sessions                           | `src/lib/auth`, `src/app/api/[[...slugs]]`                   | touching Better Auth or session code; Better Auth's own docs are authoritative     |
+| Environment, secrets                            | `docs/VARLOCK.md`                                            | touching `.env.schema`, Varlock or CI env                                          |
+| Cache tags, invalidation, `sort=popular`        | `src/utils/cache-invalidation.ts`, `src/features/models/dal` | changing a `cacheTag` / `cacheLife` or the invalidation path                       |
 
 ## Agent skills
 

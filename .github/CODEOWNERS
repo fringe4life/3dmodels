@@ -3,3 +3,9 @@
 # Own CODEOWNERS itself so a collaborator cannot drop the owner rule first.
 .github/CODEOWNERS @fringe4life
 .github/egress-firewall.yaml @fringe4life
+
+# README carries the machine-owned markers (@fringe4life/readme-version,
+# @fringe4life/readme-tree) and is the only path those packages write to.
+# Requiring an owner review means a misfired bot PR cannot land on main
+# unreviewed, without needing a token that can be scoped to a single file.
+/README.md @fringe4life
