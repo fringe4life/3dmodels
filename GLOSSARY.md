@@ -42,6 +42,16 @@ _Avoid_: browser support, compatibility matrix, caniuse target
 A capability outside Baseline that adds polish only. The page must stay usable and correct without it, and it never takes a polyfill or JS fallback unless explicitly asked for.
 _Avoid_: graceful degradation, fallback, polyfill target
 
+## Measurement
+
+**Merge gate**:
+A threshold a branch clears before it merges: one metric, one baseline, one bar, evaluated per route. A **hold** gate forbids regression, an **improve** gate requires a gain, and an **advisory** reading files a follow-up instead of blocking.
+_Avoid_: cutover threshold, pass bar, target, KPI
+
+**Paired capture**:
+Baseline and candidate measured back to back on one host with the same tool version and settings, so a delta measures the change rather than the environment. The spread across its runs is the noise band.
+_Avoid_: before/after run, A/B test, snapshot diff
+
 ## Agents
 
 **Kombai**:

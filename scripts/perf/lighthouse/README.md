@@ -56,7 +56,53 @@ score is better. Keep the route set and Lighthouse version identical between the
 two runs or the comparison is not meaningful — `compare` refuses mismatched
 Lighthouse versions and names any route present on only one side.
 
-## Outputs
+## Cutover certificate
+
+The port merges when the [#273](https://github.com/fringe4life/3dmodels/issues/273)
+table passes, per route, zero tolerance. The bars live in
+`scripts/perf/lighthouse/thresholds.mjs` and nowhere else:
+
+| Gate                                   | Bar                                               |
+| -------------------------------------- | ------------------------------------------------- |
+| Client JS (`rawResources.script`)      | >= 8% lower per route                             |
+| Client CSS (`rawResources.stylesheet`) | <= baseline + 10 KB                               |
+| CLS                                    | stays 0.000                                       |
+| LCP                                    | <= baseline + noise band (held, no required gain) |
+| TBT                                    | improves by more than the noise band, every route |
+
+The noise band is the wider of the two captures' own min-max spread for that
+metric on that route, so a quiet day tightens the gate and a noisy one widens it
+by exactly what was measured. Performance score, FCP and speed index are printed
+as advisory: a miss merges and files a linked follow-up. Build wall time is the
+fourth advisory in #273 and is read from the build job, not from Lighthouse.
+
+```bash
+bun run perf:lighthouse:certify -- \
+  .tmp/lighthouse/panda/<capture>/summary.json \
+  .tmp/lighthouse/ve/<capture>/summary.json \
+  --certificate=.tmp/lighthouse/certificate.md
+```
+
+Flags are `--key` or `--key=value`:
+
+- `--fail-on` — evaluate every gate and exit non-zero on the first miss. Without
+  it `compare` stays informational, exactly as before.
+- `--fail-on=js,css` — evaluate a subset. Unknown gate names are an error, so a
+  typo cannot silently disable a gate.
+- `--basis=paired` / `--basis=pinned` — name the basis in the certificate
+  instead of inferring it from the two capture dates.
+- `--certificate=<path>` — write the certificate markdown there.
+
+A certificate names its basis: **paired capture** when both sides were captured
+the same day on one host, **pinned baselines** when one side is the historical
+#264 capture. Paired is preferred; pinned is accepted, but the certificate says
+so. The certificate also prints the run counts, and notes when either side is
+below #273's 5 runs per route.
+
+CI runs this as `Perf certify` (`.github/workflows/perf-certify.yml`) on the
+`perf:certify` label or by dispatch: it captures both sides back to back and
+publishes the certificate to the run summary plus a `perf-certify` artifact. It
+does not comment on the issue, so the job needs no write scope.
 
 Everything below lives in one `<label>/<capture>/` directory:
 

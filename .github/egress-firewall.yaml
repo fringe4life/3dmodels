@@ -20,6 +20,15 @@
 #   - pkg.github.com
 #   - uploads.github.com
 #
+#   # Node toolchain for perf-certify (#275): actions/setup-node downloads the
+#   # pinned Node 22 when the runner toolcache misses
+#   - nodejs.org
+#
+#   # perf-certify only (#275): Lighthouse audits the deployed pair, so enforce
+#   # mode must allow the Panda baseline and the vanilla-extract preview
+#   - 3dmodels-ecru.vercel.app
+#   - "*.vercel.app"
+#
 #   # React Doctor telemetry (observed under enforce on van-life).
 #   # Workaround: one repo-wide policy — native egress has no per-job file yet.
 #   # @see https://github.com/github-early-access/actions-native-egress-firewall/issues/31
