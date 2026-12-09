@@ -45,6 +45,7 @@ jobs:
           # Keep in step with bun-deps.yml and static.yml.
           bun-version: "1.4.4"
 
-      # No dependency install: the script imports node builtins only.
+      # No dependency install: the script imports node builtins only. Same
+      # command as the lint-staged hook, so local and CI cannot drift.
       - name: README shape, markers and links
-        run: bun scripts/docs/check-readme.mjs
+        run: bun run readme:check

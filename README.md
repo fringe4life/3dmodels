@@ -12,7 +12,6 @@ A catalog of 3D-printable models: browse, search, sort, filter and page through 
 [![Better Auth](https://img.shields.io/badge/Better%20Auth-1.7.29-000000?logo=better-auth&logoColor=white)](https://better-auth.com/)
 ![next-safe-action](https://img.shields.io/badge/next--safe--action-8.7.4-000000)
 ![Biome](https://img.shields.io/badge/Biome-2.6.10-60A5FA?logo=biome)
-[![Ultracite](https://img.shields.io/badge/Ultracite-8.3-000000?logo=biome&logoColor=60A5FA)](https://github.com/ultracite/ultracite)
 
 ## What it does
 
@@ -32,11 +31,13 @@ cd 3dmodels
 bun install
 cp .env.schema .env   # fill in the values
 bun run db:push
-bun run db:seed
 bun run dev
 ```
 
-Open <http://localhost:3000>. Environment, database and toolchain detail: [CONTRIBUTING.md](./CONTRIBUTING.md).
+Open <http://localhost:3000> and create an account. `bun run db:seed` fills the
+catalog with dummy models, but it needs a user to own them, so run it after you
+have signed up — and expect it to clear the existing catalog first. Environment,
+database and toolchain detail: [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Folder structure
 

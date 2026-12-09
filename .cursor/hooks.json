@@ -21,7 +21,7 @@
       },
       { "command": "bun run test:affected" },
       {
-        "command": "bash -c 'cat | grep -q \"\\.env\\.schema\" && bun run env:typegen || true'"
+        "command": "bash -c 'if grep -q \"\\.env\\.schema\"; then bun run env:typegen; fi'"
       }
     ],
     "stop": [

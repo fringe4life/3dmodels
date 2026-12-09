@@ -26,6 +26,12 @@ enable_incremental_review = true
 #
 # Keep the branch pattern in step with the packages. If they ever open a
 # different branch name, add it here or the refresh starts billing silently.
+#
+# Known limit: pr-agent matches the source branch name only, so a PR opened from
+# a branch that happens to be called `chore/readme-version` also skips review.
+# It still needs the required checks and, for the only path the packages write,
+# the `/README.md` code-owner review. Narrowing this needs a content or author
+# check pr-agent does not offer; tracked as a follow-up on #287.
 [config]
 ignore_pr_source_branches = ['^chore/readme-(version|tree)$']
 

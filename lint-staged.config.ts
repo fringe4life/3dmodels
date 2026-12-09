@@ -3,8 +3,13 @@ import type { Configuration } from "lint-staged";
 /** Once per commit when the lockfile or manifest is staged (not per file). */
 const lockfileChecks = () => ["bun run deps:check"];
 
-/** Env types are generated from .env.schema; keep them in the same commit. */
-const envTypegen = () => ["bun run env:typegen"];
+/**
+ * Env types are generated from .env.schema; keep them in the same commit.
+ * Staged explicitly: if an editor hook already regenerated `src/env.d.ts`, the
+ * task changes nothing and lint-staged would otherwise leave the old file in
+ * the index while the schema moves on.
+ */
+const envTypegen = () => ["bun run env:typegen", "git add src/env.d.ts"];
 
 /** Front door stays a front door: line cap, markers and links (#288). */
 const readmeChecks = () => ["bun run readme:check"];

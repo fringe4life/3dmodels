@@ -64,10 +64,16 @@ for (const { name, order } of markers) {
 }
 
 if (found.length === markers.length) {
-  const [, first, second] = [...found].sort((a, b) => a.order - b.order);
+  const [first, second] = [...found].sort((a, b) => a.order - b.order);
   if (first.startAt > second.startAt) {
     failures.push(
       `${first.name} must appear before ${second.name} in README.md.`,
+    );
+  } else if (first.endAt > second.startAt) {
+    // Each generator replaces its own span, so an overlap would let one reset
+    // erase part of the other.
+    failures.push(
+      `The ${first.name} block overlaps the ${second.name} block; each generator must own a separate span.`,
     );
   }
 }
