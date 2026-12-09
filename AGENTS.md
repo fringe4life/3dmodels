@@ -16,7 +16,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | Styling, tokens, browser floor, Panda MCP       | `DESIGN.md`                                                | changing `theme/`, `src/app/**` or any CSS                                         |
 | Canonicals, sitemap, robots                     | `docs/SEO.md`                                              | touching listing query state, `generateMetadata`, or the sitemap and robots routes |
 | Listing URL shape, cursor paging                | `docs/adr/0001-cursor-pagination.md`                       | changing `query`, `sort`, `cursor`, `direction` or `limit`                         |
-| Auth, OAuth, sessions                           | `docs/AUTH_SETUP.md`                                       | touching Better Auth or session code                                               |
+| Auth, OAuth, sessions                           | `src/lib/auth`, `src/app/api/[[...slugs]]`                 | touching Better Auth or session code; Better Auth's own docs are authoritative     |
 | Environment, secrets                            | `docs/VARLOCK.md`                                          | touching `.env.schema`, Varlock or CI env                                          |
 | Cache tags, lifetimes, live `sort=popular`      | `docs/MODEL_CACHE_SPLIT.md`, `docs/MUTABLE_SORT_KEYSET.md` | changing cache behaviour or listing sort/paging                                    |
 
