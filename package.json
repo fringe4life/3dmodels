@@ -23,7 +23,7 @@
     "doctor": "ultracite doctor",
     "e2e:codegen": "NODE_ENV=test playwright codegen http://localhost:3000",
     "e2e:open": "NODE_ENV=test playwright test --ui",
-    "env:typegen": "varlock typegen",
+    "env:typegen": "varlock codegen",
     "fix": "ultracite fix",
     "next:analyze": "bun varlock run -- next analyze",
     "next:upgrade": "bun --bun run next upgrade",

@@ -15,7 +15,7 @@ Setup, commands and conventions for working on this repo. The [README](./README.
 
    `prepare` runs `panda build` — which generates the gitignored `styled-system/` that `@styled-system/*` imports need — and installs Husky. Re-run the codegen alone with `bunx panda build`.
 
-3. **Environment.** [`.env.schema`](./.env.schema) is the source of truth (Varlock). Copy it to `.env` and fill the values, or use literal strings in place of `bitwarden("…")` UUIDs for local work. Names: `NEXT_PUBLIC_SITE_URL`, `BETTER_AUTH_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `TURSO_DATABASE_URL`, `TURSO_DATABASE_AUTH`. `bun run env:typegen` regenerates `src/env.d.ts` after a schema change; typed access is `import { ENV } from "varlock/env"`. Tests read the committed `.env.test` fixtures, and `bunfig.toml` sets `env = false` so Varlock owns `.env*` resolution. Detail: [docs/VARLOCK.md](./docs/VARLOCK.md).
+3. **Environment.** [`.env.schema`](./.env.schema) is the source of truth (Varlock). Copy it to `.env` and fill the values, or use literal strings in place of `bitwarden("…")` UUIDs for local work. Names: `NEXT_PUBLIC_SITE_URL`, `BETTER_AUTH_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `TURSO_DATABASE_URL`, `TURSO_DATABASE_AUTH`. `bun run env:typegen` regenerates `src/env.d.ts` after a schema change (lint-staged does it when `.env.schema` is staged); typed access is `import { ENV } from "varlock/env"`. Tests read the committed `.env.test` fixtures, and `bunfig.toml` sets `env = false` so Varlock owns `.env*` resolution. Detail: [docs/VARLOCK.md](./docs/VARLOCK.md).
 4. **Database**
 
    ```bash
