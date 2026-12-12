@@ -13,9 +13,12 @@ caught this way, before it shipped.
 
 - Commit locally. `git push`, opening a PR and commenting on an issue are separate steps the
   engineer asks for, even when the issue's Done-when names a PR URL and a green job.
-- Treat the PR open as the trigger for the Kody `seePrThrough` handoff. Hand it over as soon as the
-  PR exists and let the wake drive the state; `gh pr checks --watch` is not a substitute, because
-  without a handoff there are no wakes and the loop is polling by another name.
+- Treat the PR open as the trigger for the `seePrThrough` handoff. Hand it over as soon as the PR
+  exists and let the wake drive the state; `gh pr checks --watch` is not a substitute, because
+  without a handoff there are no wakes and the loop is polling by another name. A local host
+  usually has the skill at `~/.cursor/skills/see-pr-through/SKILL.md`; otherwise load it from the
+  package with `search({ entity: "package:@fringe4life/see-pr-through#skills/see-pr-through/SKILL.md" })`.
+  Only the PR flow needs it, so nothing else here assumes Kody is connected.
 - Merge a stack head-first — the head into its base, then the base into `main`. Squash-merging the
   base first strands the head's diff against the new `main`.
 - `gh pr merge <n> --squash --delete-branch` also deletes the local topic branch, so a later

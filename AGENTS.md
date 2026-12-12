@@ -25,7 +25,6 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | Categories: slug set, labels, brand             | `docs/adr/0007-categories-stay-a-code-constant.md`           | adding a category, or moving where labels come from                                |
 | Where an agent fact belongs                     | `docs/agents/agent-memory.md`                                | learning anything a later session is expected to know                              |
 | Push, PR, merge, approvals, arguing a direction | `docs/agents/collaboration.md`                               | before pushing, merging, writing to GitHub, or implementing a stated direction     |
-| Feature structure, PR handoff                   | `.agents/skills/`                                            | building a feature, or driving a PR to merge                                       |
 
 ## Agent skills
 
