@@ -2,13 +2,13 @@
 import { sql } from "drizzle-orm";
 import { EMPTY_LIST_LENGTH } from "@/constants";
 import { db } from "@/db";
-import { CATEGORIES } from "@/db/categories";
+import { CATEGORIES } from "@/db/constants";
 import type { NewLike } from "@/db/schema/likes";
 import { likes } from "@/db/schema/likes";
 import { categories, models } from "@/db/schema/models";
 import { modelsData } from "@/db/seed-data/models";
-import { toCategorySlug } from "@/db/utils/category-slug";
-import { toModelSlug } from "@/db/utils/model-slug";
+import { parseCategorySlugOrThrow } from "@/db/utils/category-slug";
+import { parseModelSlugOrThrow } from "@/db/utils/model-slug";
 
 async function seed() {
   try {
@@ -35,7 +35,7 @@ async function seed() {
     console.log("📂 Seeding categories...");
     const categoriesResult = await db.insert(categories).values(
       CATEGORIES.map(({ slug, ...rest }) => ({
-        slug: toCategorySlug(slug),
+        slug: parseCategorySlugOrThrow(slug),
         ...rest,
       })),
     );
@@ -48,8 +48,8 @@ async function seed() {
         existingUsers[Math.floor(Math.random() * existingUsers.length)];
       return {
         ...rest,
-        categorySlug: toCategorySlug(categorySlug),
-        slug: toModelSlug(rest.slug),
+        categorySlug: parseCategorySlugOrThrow(categorySlug),
+        slug: parseModelSlugOrThrow(rest.slug),
         userId: randomUser.id,
       };
     });

@@ -2,9 +2,12 @@ import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
 import slugify from "slugify";
 import { safeParse } from "valibot";
-import { modelSlugSchema } from "../../../src/db/brand-schemas";
+import { modelSlugSchema } from "../../../src/db/brand-schemas/model-slug";
 import { modelsData } from "../../../src/db/seed-data/models";
-import { isModelSlug } from "../../../src/db/utils/model-slug";
+import {
+  isModelSlug,
+  parseModelSlugOrThrow,
+} from "../../../src/db/utils/model-slug";
 import { MODEL_SLUGIFY_OPTIONS } from "../../../src/lib/slugify";
 
 describe("isModelSlug", () => {
@@ -37,6 +40,21 @@ describe("isModelSlug", () => {
     for (const model of modelsData) {
       expect(isModelSlug(model.slug)).toBe(true);
     }
+  });
+});
+
+/** The seed lane: a draft the schema rejects is a bug, so it stops the seed. */
+describe("parseModelSlugOrThrow", () => {
+  it("brands every seed draft", () => {
+    for (const model of modelsData) {
+      expect(parseModelSlugOrThrow(model.slug)).toBe(model.slug);
+    }
+  });
+
+  it("throws instead of handing back an unstable slug", () => {
+    expect(() => parseModelSlugOrThrow("Cool-Model")).toThrow(
+      "Not a slugify-stable model slug",
+    );
   });
 });
 

@@ -1,11 +1,6 @@
 import { safeParse } from "valibot";
-import { modelSlugSchema } from "@/db/brand-schemas";
+import { modelSlugSchema } from "@/db/brand-schemas/model-slug";
 import type { ModelSlug } from "@/db/types";
-
-/** Trusted cast, for a slug that came out of the database or out of `slugify`. */
-export function toModelSlug(slug: string): ModelSlug {
-  return slug as ModelSlug;
-}
 
 /**
  * The schema is the whole guard: `MODEL_SLUG_REGEX` matches exactly the strings
@@ -16,4 +11,22 @@ export function toModelSlug(slug: string): ModelSlug {
  */
 export function isModelSlug(slug: string): slug is ModelSlug {
   return safeParse(modelSlugSchema, slug).success;
+}
+
+/**
+ * The seed's lane. Its drafts are `slugify` output written by us, so a value the
+ * schema rejects is a bug in the data rather than user input, and it throws
+ * instead of handing the caller a fallback. A cast here would have put an
+ * unchecked string into the `models.slug` column and a public URL (ADR-0009).
+ */
+export function parseModelSlugOrThrow(value: string): ModelSlug {
+  const result = safeParse(modelSlugSchema, value);
+
+  if (!result.success) {
+    throw new Error(
+      `Not a slugify-stable model slug: ${JSON.stringify(value)}`,
+    );
+  }
+
+  return result.output;
 }

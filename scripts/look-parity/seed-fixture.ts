@@ -19,7 +19,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createClient } from "@libsql/client";
-import { CATEGORIES } from "../../src/db/categories";
+import { CATEGORIES } from "../../src/db/constants";
 import { modelsData } from "../../src/db/seed-data/models";
 import {
   LOOK_PARITY_DB_PATH,
