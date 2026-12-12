@@ -5,11 +5,11 @@ import { RedirectType, redirect } from "next/navigation";
 import { object } from "valibot";
 import { auth } from "@/lib/auth";
 import { actionClient, formDataInput } from "@/lib/safe-action";
-import { emailSchema, passwordSchema } from "../schemas";
+import { signInEmailSchema, signInPasswordSchema } from "../schemas";
 
 const signInFormSchema = object({
-  email: emailSchema,
-  password: passwordSchema,
+  email: signInEmailSchema,
+  password: signInPasswordSchema,
 });
 
 const signInAction = actionClient

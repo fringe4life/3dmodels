@@ -36,6 +36,27 @@ export const passwordSchema = pipe(
   ),
 );
 
+/**
+ * Sign-in accepts whatever Better Auth will authenticate, so it carries no
+ * format check: `email()` is a registration rule, and an address that predates
+ * it — an apostrophe in the local part, say — still has a password to check.
+ * Only the shape and the column's length bound apply; Better Auth judges the
+ * rest. Screening it here rejects an existing account before its password is
+ * ever looked at.
+ */
+export const signInEmailSchema = pipe(
+  string("Email must be a string"),
+  minLength(1, "Email is required"),
+  maxLength(MAX_EMAIL_LENGTH, "Email is too long"),
+);
+
+/** Sign-in must not apply the registration password floor; Better Auth decides. */
+export const signInPasswordSchema = pipe(
+  string("Password must be a string"),
+  minLength(1, "Password is required"),
+  maxLength(MAX_PASSWORD_LENGTH, "Password is too long"),
+);
+
 export const nameSchema = pipe(
   string("Name must be a string"),
   minLength(MIN_NAME_LENGTH, "Name is required"),
