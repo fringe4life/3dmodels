@@ -23,6 +23,6 @@ export const MODEL_SLUGIFY_OPTIONS = {
 /**
  * The charset `slugify` can emit under {@link MODEL_SLUGIFY_OPTIONS}: lowercase
  * letters and digits, single hyphens between them. Necessary, not sufficient —
- * idempotency under the options remains the authority (ADR-0006).
+ * idempotency under the options remains the authority (ADR-0009).
  */
 export const MODEL_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;

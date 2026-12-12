@@ -2,7 +2,7 @@ import { navigation } from "next/cache";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
-import { toUserId } from "@/db/utils/user-id";
+import { parseUserId } from "@/db/utils/user-id";
 import { auth } from "@/lib/auth";
 import type {
   AuthenticatedState,
@@ -24,13 +24,15 @@ const getUser = cache(async (): Promise<UserAuthState> => {
       }),
   );
 
-  if (error || !session?.user?.id) {
+  const userId = parseUserId(session?.user?.id ?? "");
+
+  if (error || !session || !userId) {
     return { isAuthenticated: false } satisfies UnauthenticatedState;
   }
 
   return {
     isAuthenticated: true,
-    user: { ...session.user, id: toUserId(session.user.id) },
+    user: { ...session.user, id: userId },
   } satisfies AuthenticatedState;
 });
 

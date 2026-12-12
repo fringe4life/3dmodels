@@ -4,7 +4,7 @@ import {
   parseAsStringLiteral,
 } from "nuqs/server";
 import type { ModelId } from "@/db/types";
-import { parseModelId } from "@/db/utils/model-id";
+import { parseModelId } from "@/db/utils/parse-model-id";
 import { DEFAULT_SORT, SORT_VALUES } from "@/features/models/constants";
 import {
   directionParser,

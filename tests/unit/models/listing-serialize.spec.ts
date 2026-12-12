@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import type { ModelId } from "../../../src/db/types";
-import { parseModelId } from "../../../src/db/utils/model-id";
+import { parseModelId } from "../../../src/db/utils/parse-model-id";
 import { DEFAULT_SORT } from "../../../src/features/models/constants";
 import { listingPaginationHrefs } from "../../../src/features/models/utils/listing-pagination-hrefs";
 import { listingHref } from "../../../src/features/models/utils/listing-serialize";
@@ -45,7 +45,7 @@ describe("listingHref", () => {
   });
 });
 
-/** Ids are `ModelId`s (ADR-0006: parsed, never cast), including in fixtures. */
+/** Ids are `ModelId`s (ADR-0009: parsed, never cast), including in fixtures. */
 const modelId = (value: string): ModelId => {
   const parsed = parseModelId(value);
 

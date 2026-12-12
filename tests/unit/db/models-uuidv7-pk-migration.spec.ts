@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { UUID_V7_REGEX } from "../../../src/db/constants";
 import type { ModelId } from "../../../src/db/types";
-import { parseModelId } from "../../../src/db/utils/model-id";
+import { parseModelId } from "../../../src/db/utils/parse-model-id";
 
 const MIGRATION_PATH = join(
   import.meta.dir,

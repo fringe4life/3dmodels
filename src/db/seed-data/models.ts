@@ -1,6 +1,6 @@
 import slugify from "slugify";
-import type { Category } from "@/db/categories";
 import type { Model } from "@/db/schema/models";
+import type { Category } from "@/db/types";
 import { MODEL_SLUGIFY_OPTIONS } from "@/lib/slugify";
 import type { Prettify } from "@/types";
 

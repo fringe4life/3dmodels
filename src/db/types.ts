@@ -1,16 +1,19 @@
 import type { InferOutput } from "valibot";
-import type {
-  modelIdSchema,
-  modelSlugSchema,
-  userIdSchema,
-} from "@/db/brand-schemas";
-import type { categorySlugSchema } from "@/db/categories";
+import type { categorySlugSchema } from "@/db/brand-schemas/category-slug";
+import type { modelIdSchema } from "@/db/brand-schemas/model-id";
+import type { modelSlugSchema } from "@/db/brand-schemas/model-slug";
+import type { userIdSchema } from "@/db/brand-schemas/user-id";
+import type { CATEGORIES } from "@/db/constants";
 
 /**
- * Every branded id in the app, inferred from its schema. Schemas live beside
- * their vocabulary (`./categories`) or in `./brand-schemas`; this file holds
- * only types, so importing an alias costs nothing at runtime.
+ * The category vocabulary's row type, and every branded id in the app inferred
+ * from its schema. Each schema lives in its own module under `./brand-schemas/`,
+ * one brand per file; this file holds only types — even the `CATEGORIES` import
+ * is type-only — so importing an alias costs nothing at runtime.
  */
+
+/** One row of the `CATEGORIES` constant. */
+export type Category = (typeof CATEGORIES)[number];
 
 /** A validated `CATEGORIES` slug — the only values `categories.slug` may take. */
 export type CategorySlug = InferOutput<typeof categorySlugSchema>;

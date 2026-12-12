@@ -1,6 +1,5 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { CATEGORY_SLUGS } from "@/db/categories";
-import { UUID_V7_LENGTH } from "@/db/constants";
+import { CATEGORY_SLUGS, UUID_V7_LENGTH } from "@/db/constants";
 import { user } from "@/db/schema/auth";
 import type { CategorySlug, ModelId, ModelSlug, UserId } from "@/db/types";
 import { createId } from "@/db/utils/model-id";
