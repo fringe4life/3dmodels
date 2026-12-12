@@ -8,7 +8,7 @@ import type {
   ModelWithCategory,
   QueryPagination,
 } from "@/features/models/types";
-import { DEFAULT_CURSOR, DEFAULT_DIRECTION } from "@/lib/pagination/constants";
+import { DEFAULT_DIRECTION } from "@/lib/pagination/constants";
 import type {
   PaginationType,
   RawPaginatedResult,
@@ -42,7 +42,7 @@ export const searchModels = async (
   return await withAbort(
     paginateItems({
       fallbackPagination: {
-        cursor: pagination.cursor ?? DEFAULT_CURSOR,
+        cursor: pagination.cursor,
         direction: pagination.cursor ? pagination.direction : DEFAULT_DIRECTION,
         limit: pagination.limit,
       },

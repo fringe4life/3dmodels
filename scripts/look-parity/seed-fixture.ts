@@ -1,4 +1,3 @@
-// fallow-ignore-file unused-file
 /** biome-ignore-all lint/suspicious/noConsole: fixture script reports progress */
 /**
  * Deterministic catalog for the look-parity screenshots (issue #276).

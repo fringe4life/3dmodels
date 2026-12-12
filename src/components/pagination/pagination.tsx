@@ -4,17 +4,16 @@ import { ViewTransition } from "react";
 import type { LimitOption } from "@/components/pagination/pagination-limit-control";
 import { PaginationLimitControl } from "@/components/pagination/pagination-limit-control";
 import { PaginationPageControl } from "@/components/pagination/pagination-page-control";
-import type { HasNextPage, HasPreviousPage } from "@/lib/pagination/types";
+import type { PaginationMetadata } from "@/lib/pagination/types";
 import type { Prettify } from "@/types";
 
 type PaginationProps = Prettify<
-  HasNextPage &
-    HasPreviousPage & {
-      currentLimit: LimitOption["value"];
-      limitOptions: LimitOption[];
-      nextHref: Route | null;
-      previousHref: Route | null;
-    }
+  PaginationMetadata & {
+    currentLimit: LimitOption["value"];
+    limitOptions: LimitOption[];
+    nextHref: Route | null;
+    previousHref: Route | null;
+  }
 >;
 
 const Pagination = ({

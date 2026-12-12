@@ -3,9 +3,9 @@ import {
   createSearchParamsCache,
   parseAsStringLiteral,
 } from "nuqs/server";
+import type { ModelId } from "@/db/types";
 import { parseModelId } from "@/db/utils/model-id";
 import { DEFAULT_SORT, SORT_VALUES } from "@/features/models/constants";
-import { DEFAULT_CURSOR } from "@/lib/pagination/constants";
 import {
   directionParser,
   limitParser,
@@ -17,19 +17,15 @@ export const sortParser = {
 };
 
 /**
- * A cursor is a `ModelId` (ADR-0001). `lib/pagination` keeps its cursor opaque,
- * so the listing narrows it here: a malformed cursor leaves both the URL and
- * the page instead of reaching the query.
+ * A cursor is a `ModelId` (ADR-0001), and this is the one place an untrusted
+ * URL value is verified. No default: nuqs models "absent" as `null`, so a
+ * malformed cursor reads as no cursor, and the brand survives the parser
+ * instead of being flattened to the kit's opaque `string`.
  */
-const parseAsListingCursor = createParser<string>({
-  parse: (value): string | null => {
-    if (value === DEFAULT_CURSOR) {
-      return DEFAULT_CURSOR;
-    }
-    return parseModelId(value) ?? null;
-  },
+const parseAsListingCursor = createParser<ModelId>({
+  parse: (value) => parseModelId(value) ?? null,
   serialize: (value) => value,
-}).withDefault(DEFAULT_CURSOR);
+});
 
 export const cursorPaginationParsers = {
   cursor: parseAsListingCursor,

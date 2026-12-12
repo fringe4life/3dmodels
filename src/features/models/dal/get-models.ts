@@ -1,7 +1,6 @@
 import { connection } from "next/server";
 import type { SearchParams } from "nuqs/server";
 import type { CategorySlug, ModelSlug } from "@/db/types";
-import { parseModelId } from "@/db/utils/model-id";
 import { searchModels } from "@/features/models/dal/search-models";
 import { getLikedSlugsForUser } from "@/features/models/likes/dal/like-status";
 import { withLikeStatuses } from "@/features/models/likes/with-like-status";
@@ -29,10 +28,9 @@ export const getModels = async (
   const search = await searchParams;
   const { query, sort, cursor, direction, limit } =
     searchParamsCache.parse(search);
-  const parsedCursor = parseModelId(cursor);
   const pagination = {
-    cursor: parsedCursor,
-    direction: parsedCursor ? direction : DEFAULT_DIRECTION,
+    cursor: cursor ?? undefined,
+    direction: cursor ? direction : DEFAULT_DIRECTION,
     limit,
   };
 

@@ -5,16 +5,14 @@ import { toEffectivePagination } from "../../../src/lib/pagination/utils/to-effe
 const cursor = "01900000-0000-7000-8000-000000000001";
 
 describe("toEffectivePagination", () => {
-  it("forces first-page state when cursor is empty", () => {
+  it("forces first-page state when no cursor is set", () => {
     expect(
       toEffectivePagination({
-        cursor: "",
         cursorRowExists: false,
         direction: "backward",
         limit: 10,
       }),
     ).toEqual({
-      cursor: "",
       direction: "forward",
       limit: 10,
     });
@@ -29,7 +27,6 @@ describe("toEffectivePagination", () => {
         limit: 20,
       }),
     ).toEqual({
-      cursor: "",
       direction: "forward",
       limit: 20,
     });
