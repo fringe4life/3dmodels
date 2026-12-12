@@ -14,7 +14,7 @@ workflows:
         - 'actions/dependency-review-action@v5.0.1'
     '.github/workflows/fallow.yml':
         - 'actions/checkout@v7.0.1'
-        - 'fallow-rs/fallow@v3.54.0'
+        - 'fallow-rs/fallow@v3.55.0'
         - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/look-parity-goldens.yml':
         - 'actions/checkout@v7.0.1'
@@ -81,9 +81,9 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'fallow-rs/fallow@v3.54.0':
-        ref: 'v3.54.0'
-        commit: 'sha1-f682a1c0fcd9f1d30638998cbadbc3ab33d439e0'
+    'fallow-rs/fallow@v3.55.0':
+        ref: 'v3.55.0'
+        commit: 'sha1-8487ec685dec4d9abb3b132d1bb54e8ffb36cd6a'
         owner_id: 269229952
         repo_id: 1184090452
         uses:
