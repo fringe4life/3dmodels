@@ -47,6 +47,9 @@ updates:
           - "@rsc-boundary/*"
           - "@varlock/bitwarden-plugin"
           - "@vercel/config"
+          # The Better Auth CLI. Grouped with `better-auth` because it generates
+          # against the installed runtime, so the two must move together.
+          - auth
           - babel-plugin-react-compiler
           - better-auth
           - drizzle-orm

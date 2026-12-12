@@ -4,6 +4,13 @@
 # Playwright image does not trust, so bun and GitHub release downloads inside the
 # image fail with a self-signed chain. Only the browser runs in the image.
 #
+# Bun is the app's runtime here: the callers provision Bun and nothing else,
+# and `build` and `start` select it with `--bun`, so the server the screenshots
+# are taken against runs on Bun (#334). The Playwright CLI check below is a
+# devDependency listing browser builds, and stays on the runner's Node: Sonar
+# reads `bun … install` as a package install without `--ignore-scripts` and
+# fails the security rating on it.
+#
 # Run steps only, no inner `uses:`. A local action's own action references sit
 # outside actions.lock, so checkout and setup-bun stay in the calling workflows
 # where the lockfile covers them.
