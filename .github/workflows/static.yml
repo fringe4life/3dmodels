@@ -77,6 +77,15 @@ jobs:
       - name: Types
         run: bun run type
 
+      # A Dependabot bump can move the generator's output without touching a
+      # line the unit suite pins, because those tests feed the patch their own
+      # fixtures. Running the real CLI is the only check that the committed
+      # schema is still what `auth:generate` produces: the diff is the gate.
+      - name: Auth schema matches the generator
+        run: |
+          bun run auth:generate
+          git diff --exit-code -- src/db/schema/auth.ts
+
       # `bun run test` is also where the Sprinkles contract test will land: it
       # asserts the locked #272 property allowlist and condition names, so a
       # later config edit cannot widen the Sprinkles surface silently. It is NOT

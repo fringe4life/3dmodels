@@ -237,6 +237,36 @@ describe("stripGeneratedRelations", () => {
 
     expect(() => stripGeneratedRelations(unclosed)).toThrow("authRelations");
   });
+
+  it("keeps a following export when the part sits on one line", () => {
+    const oneLine = [
+      'import { defineRelationsPart, sql } from "drizzle-orm";',
+      "",
+      'export const user = sqliteTable("user", {',
+      "\tid: text('id').primaryKey(),",
+      "});",
+      "",
+      "export const authRelations = defineRelationsPart({ user }, (r) => ({ user: {} }));",
+      'export const other = "kept";',
+      "",
+    ].join("\n");
+
+    const stripped = stripGeneratedRelations(oneLine);
+
+    expect(stripped).not.toContain("authRelations");
+    expect(stripped).toContain('export const other = "kept";');
+  });
+
+  it("throws rather than swallowing the next export", () => {
+    const malformed = [
+      "export const authRelations = defineRelationsPart({ user }, (r) => ({",
+      "  user: {},",
+      'export const other = "kept";',
+      "",
+    ].join("\n");
+
+    expect(() => stripGeneratedRelations(malformed)).toThrow("has no closing");
+  });
 });
 
 describe("formatSchema", () => {

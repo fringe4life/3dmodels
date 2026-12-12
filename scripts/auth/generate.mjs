@@ -22,6 +22,7 @@
  * `src/db/schema/auth.ts` byte-identical to what was committed (#332).
  */
 import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -40,10 +41,17 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
  *
  * A literal here is invisible to Dependabot: `auth@1.7.4` sat 26 minors behind
  * the `better-auth` runtime it generates against, and no bump could reach it.
- * `bun x auth` resolves the installed package, and `.github/dependabot.yml`
- * groups it with `better-auth` so the generator and the runtime move together.
+ * `.github/dependabot.yml` groups the two so they move together.
+ *
+ * It runs through `bun x`, not as `node_modules/.bin/auth`: invoking the bin by
+ * path drops the `sql` timestamp defaults and the `@__PURE__` annotations from
+ * the generated code, so the CLI resolves its codegen through the bin lookup.
+ * `CLI_PACKAGE` is checked first because `bun x` downloads a release when the
+ * package is absent, which would generate with an unpinned version after a
+ * production-only install.
  */
 const CLI = "auth";
+const CLI_PACKAGE = "node_modules/auth/package.json";
 
 /**
  * The CLI config, named as a literal next to this script and reduced to the
@@ -64,14 +72,22 @@ const CONFIG_FILE = relative(
 
 const SCHEMA_FILE = "src/db/schema/auth.ts";
 
+/** Gitignored scratch directory for the generator's raw output (#332). */
+const SCRATCH_DIR = ".tmp/auth-schema";
+
 /**
- * Where the generator writes before the brand patch is known to apply (#332).
+ * A scratch file no other run can be writing.
  *
- * Gitignored, and on the same filesystem as the target so replacing the
- * committed schema is one `rename`. The directory is created here because the
- * CLI writes only the file it is given.
+ * It sits on the same filesystem as the target, so replacing the committed
+ * schema is one `rename`, and it is created per run: a shared name would let a
+ * second regeneration overwrite or delete the file a first one is about to
+ * install. The directory is created here because the CLI writes only the file
+ * it is given.
+ *
+ * @returns {string}
  */
-const SCRATCH_FILE = ".tmp/auth-schema/auth.ts";
+const scratchFile = () =>
+  resolve(root, SCRATCH_DIR, `auth-${process.pid}-${randomUUID()}.ts`);
 
 /**
  * The brand and its import. Both moved when `src/db/brands.ts` was dissolved
@@ -331,6 +347,13 @@ const RELATIONS_DECLARATION =
 const RELATIONS_IMPORT = "defineRelationsPart, ";
 
 /**
+ * A line that closes the relations call on its own: `);` or `}));`, whatever
+ * the generator does with the interior. A line that merely starts at column 0
+ * is not enough — it could be the next export.
+ */
+const RELATIONS_CLOSE = /^[)\]}]+;$/u;
+
+/**
  * Drop the `authRelations` part the generator appends.
  *
  * The generator also emits drizzle relations v2 for the auth tables. This repo
@@ -357,13 +380,16 @@ export function stripGeneratedRelations(source) {
     return source;
   }
 
-  const end = lines.findIndex(
-    (line, index) => index > start && line !== "" && !line.startsWith(" "),
-  );
+  // The generator may write the whole part on one line, ending it with `;`.
+  const end = lines[start].trimEnd().endsWith(";")
+    ? start
+    : lines.findIndex(
+        (line, index) => index > start && RELATIONS_CLOSE.test(line.trim()),
+      );
 
   if (end === -1) {
     throw new Error(
-      `the generated \`authRelations\` part in ${SCHEMA_FILE} has no closing line at column 0. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`,
+      `the generated \`authRelations\` part in ${SCHEMA_FILE} has no closing \`);\` line. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`,
     );
   }
 
@@ -407,8 +433,14 @@ export function formatSchema(source) {
   }
 
   if (formatted.status !== 0) {
+    // The diagnostic is the only thing that says what to fix; the exit status
+    // alone leaves the contributor guessing.
+    const diagnostic = String(formatted.stderr ?? "").trim();
+
     throw new Error(
-      `biome exited ${formatted.status} while formatting the generated schema; ${SCHEMA_FILE} is unchanged. Fix the reported diagnostic, then generate again.`,
+      `biome exited ${formatted.status} while formatting the generated schema; ${SCHEMA_FILE} is unchanged.${
+        diagnostic === "" ? "" : `\n${diagnostic}`
+      }`,
     );
   }
 
@@ -422,6 +454,12 @@ export function formatSchema(source) {
  * without reaching the network for the CLI.
  */
 function runGenerator(outputPath) {
+  if (!existsSync(resolve(root, CLI_PACKAGE))) {
+    throw new Error(
+      `the \`${CLI}\` devDependency is not installed; run \`bun install\`, then generate again. ${SCHEMA_FILE} is unchanged.`,
+    );
+  }
+
   // `process.execPath` is this script's own runtime (bun, via `bun run
   // auth:generate`); resolving `bun` through PATH is what Sonar's S4036 flags.
   const generated = spawnSync(
@@ -473,7 +511,7 @@ function runGenerator(outputPath) {
 export function regenerate({
   run = runGenerator,
   format = formatSchema,
-  scratchPath = resolve(root, SCRATCH_FILE),
+  scratchPath = scratchFile(),
   targetPath = resolve(root, SCHEMA_FILE),
 } = {}) {
   mkdirSync(dirname(scratchPath), { recursive: true });
