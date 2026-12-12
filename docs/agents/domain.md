@@ -22,7 +22,8 @@ status: accepted
 
 `status` is one of `proposed`, `accepted`, `deprecated` or `superseded`. A superseded ADR also names `superseded-by: NNNN`, and it is **history**: read it for why the decision changed, never as a rule. Follow the pointer and work from the accepted ADR instead.
 
-- **An accepted ADR is never edited for substance.** A decision that changes is a new ADR whose first line says `Supersedes ADR-NNNN, ...`, plus a `status: superseded` and `superseded-by` on the old one — one commit, both files.
+- **An accepted ADR is never edited for substance.** A decision that changes is a new ADR whose first line says `Supersedes ADR-NNNN, ...`, plus a `status: superseded` and `superseded-by` on the old one — one commit, both files. The superseded file keeps the text it was accepted with, even where that text describes code that no longer exists: rewriting it in place erases the reasoning the new ADR was written against.
+- **Do not read a superseded ADR unless you are reconsidering that decision.** It is not guidance, and its code references may be stale by design. The accepted ADR it points at is the rule; a living doc or the code is the current shape.
 - **An ADR body is a record, not a live index.** It keeps the links it was written with, including links to an ADR that has since been superseded; living docs and code name the current ADR instead.
 - **`bun run adr:check`** fails on a missing or unknown `status`, a `superseded-by` that does not resolve to an accepted ADR, or a `superseded-by` on anything that is not superseded. It runs from lint-staged on `docs/adr/*.md` and in the README-checks workflow.
 
