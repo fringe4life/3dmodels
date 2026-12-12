@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /**
  * `bun run auth:generate` — regenerate `src/db/schema/auth.ts`, then re-apply
  * the one thing Better Auth's generator cannot emit: the `UserId` brand on
@@ -223,25 +223,18 @@ function insertBrandImport(source) {
  */
 function lastImportLine(lines) {
   let last = -1;
+  let insideImport = false;
 
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index];
-
-    if (!line.startsWith("import ")) {
+  for (const [index, line] of lines.entries()) {
+    if (!(insideImport || line.startsWith("import "))) {
       continue;
     }
 
     if (IMPORT_FROM.test(line) || SIDE_EFFECT_IMPORT.test(line)) {
       last = index;
-      continue;
-    }
-
-    for (let ahead = index + 1; ahead < lines.length; ahead += 1) {
-      if (IMPORT_FROM.test(lines[ahead])) {
-        last = ahead;
-        index = ahead;
-        break;
-      }
+      insideImport = false;
+    } else {
+      insideImport = true;
     }
   }
 
@@ -251,8 +244,10 @@ function lastImportLine(lines) {
 function main() {
   const schemaPath = resolve(root, SCHEMA_FILE);
 
+  // `process.execPath` is this script's own runtime (bun, via `bun run
+  // auth:generate`); resolving `bun` through PATH is what Sonar's S4036 flags.
   const generated = spawnSync(
-    "bun",
+    process.execPath,
     [
       "x",
       `auth@${AUTH_VERSION}`,

@@ -26,8 +26,8 @@ const MODEL_DETAIL_PATH = /^\/3d-models\/(?<slug>[^/]+)$/u;
  */
 const isModelDetailRoute = (href: string): href is Route => {
   try {
-    const url = new URL(href, "http://local.invalid");
-    if (url.origin !== "http://local.invalid") {
+    const url = new URL(href, "https://local.invalid");
+    if (url.origin !== "https://local.invalid") {
       return false;
     }
 
