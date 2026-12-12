@@ -5,8 +5,8 @@
 import type { Route } from "next";
 import type { inferParserType } from "nuqs/server";
 import { createSerializer } from "nuqs/server";
-import { toListingRoute } from "@/features/models/listing/listing-path";
-import { searchParamsParsers } from "@/features/models/listing-search-params";
+import { searchParamsParsers } from "@/features/models/search-params";
+import { toListingRoute } from "@/features/models/utils/listing-path";
 import { processListingUrlSearchParams } from "@/lib/listing-url";
 
 export type ListingSearchValues = inferParserType<typeof searchParamsParsers>;

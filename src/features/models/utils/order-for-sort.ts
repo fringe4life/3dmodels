@@ -1,13 +1,12 @@
-/** biome-ignore-all lint/suspicious/noUnnecessaryConditions: false positive — biome cannot resolve Valibot branded Sort through switch cases (tsc validates) */
 import { asc, desc } from "drizzle-orm";
 
 import { models } from "@/db/schema/models";
+import type { SortList } from "@/features/models/constants";
 import type { Direction, SortDirection } from "@/lib/pagination/types";
-import type { Sort } from "./brands";
 
 const isReversed = (direction: Direction): boolean => direction === "backward";
 
-const orderByForSort = (sort: Sort, direction: Direction = "forward") => {
+const orderByForSort = (sort: SortList, direction: Direction = "forward") => {
   const reverse = isReversed(direction);
 
   switch (sort) {
@@ -26,7 +25,7 @@ const orderByForSort = (sort: Sort, direction: Direction = "forward") => {
   }
 };
 
-const sortColumnForSort = (sort: Sort) => {
+const sortColumnForSort = (sort: SortList) => {
   switch (sort) {
     case "popular":
       return models.likes;
@@ -38,7 +37,7 @@ const sortColumnForSort = (sort: Sort) => {
 };
 
 const sortDirectionForSort = (
-  sort: Sort,
+  sort: SortList,
   direction: Direction = "forward",
 ): SortDirection => {
   const reverse = isReversed(direction);

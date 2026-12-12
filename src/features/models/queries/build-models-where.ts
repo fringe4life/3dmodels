@@ -1,7 +1,7 @@
 import type { SQL } from "drizzle-orm";
 import { and, eq, like, or, sql } from "drizzle-orm";
-import type { CategorySlug } from "@/db/brands";
 import { models } from "@/db/schema/models";
+import type { CategorySlug } from "@/db/types";
 import type { Maybe } from "@/types";
 
 const buildModelsWhere = (

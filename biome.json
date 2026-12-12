@@ -26,6 +26,45 @@
       "jsxQuoteStyle": "double"
     }
   },
+  "overrides": [
+    {
+      "includes": ["src/db/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./**", "../**"],
+                    "message": "Import through the `@/db` alias. Relative paths break when a file moves, and the generated auth schema is patched by scripts/auth/generate.mjs, which writes the alias form."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/**/actions/**", "src/lib/**/*-action.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@/utils/try-catch": "Actions throw; handleServerError logs and maps. Return a degraded value only in queries/ and dal/. See docs/adr/0004-action-errors-have-one-lane.md."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "files": {
     "ignoreUnknown": true,
     "includes": [

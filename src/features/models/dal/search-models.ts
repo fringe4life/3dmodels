@@ -1,26 +1,26 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { cacheSignal } from "react";
 import { ABORT_TIMEOUT_MS } from "@/constants";
-import type { CategorySlug } from "@/db/brands";
+import type { CategorySlug } from "@/db/types";
+import type { SortList } from "@/features/models/constants";
 import { getModelsList } from "@/features/models/queries/get-models-list";
-import type { Sort } from "@/features/models/sort/brands";
 import type {
   ModelWithCategory,
   QueryPagination,
 } from "@/features/models/types";
 import { DEFAULT_CURSOR, DEFAULT_DIRECTION } from "@/lib/pagination/constants";
-import { paginateItems } from "@/lib/pagination/dal/paginate-items";
 import type {
   PaginationType,
   RawPaginatedResult,
 } from "@/lib/pagination/types";
+import { paginateItems } from "@/lib/pagination/utils/paginate-items";
 import type { Maybe } from "@/types";
 import { toCombinedAbortSignal, withAbort } from "@/utils/with-abort";
 
 export const searchModels = async (
   query: Exclude<Maybe<string>, null>,
   pagination: QueryPagination,
-  sort: Sort,
+  sort: SortList,
   category?: CategorySlug,
 ): Promise<
   RawPaginatedResult<ModelWithCategory> & { pagination: PaginationType }

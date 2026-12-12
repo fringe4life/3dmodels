@@ -1,6 +1,6 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
-import { canonicalPathForListing } from "../../../src/features/models/listing/listing-canonical";
+import { canonicalPathForListing } from "../../../src/features/models/utils/listing-canonical";
 
 const SAMPLE_CURSOR = "01900000-0000-7000-8000-000000000001";
 

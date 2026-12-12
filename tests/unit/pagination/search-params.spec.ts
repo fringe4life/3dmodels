@@ -5,10 +5,12 @@ import {
   testParseThenSerialize,
   testSerializeThenParse,
 } from "nuqs/testing";
-import { searchParamsCache } from "../../../src/features/models/listing-search-params";
-import { sortParser } from "../../../src/features/models/sort/sort-search-params";
 import {
   cursorPaginationParsers,
+  searchParamsCache,
+  sortParser,
+} from "../../../src/features/models/search-params";
+import {
   limitParser,
   queryParser,
 } from "../../../src/lib/pagination/search-params";

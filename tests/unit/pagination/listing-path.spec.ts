@@ -3,11 +3,11 @@ import { describe, expect, it } from "bun:test";
 import {
   modelDetailHref,
   resolveBackHref,
-} from "../../../src/features/models/back-link/from-search-params";
+} from "../../../src/features/models/utils/back-link-from-search-params";
 import {
   DEFAULT_LISTING_HREF,
   toListingRoute,
-} from "../../../src/features/models/listing/listing-path";
+} from "../../../src/features/models/utils/listing-path";
 
 describe("toListingRoute", () => {
   describe("allows trusted listing paths", () => {

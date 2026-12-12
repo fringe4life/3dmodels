@@ -7,8 +7,8 @@ import { FormError } from "@/components/form/form-error";
 import { FormField } from "@/components/form/form-field";
 import { Input } from "@/components/form/input";
 import { PendingButton } from "@/components/pending-button";
-import type { signInAction } from "@/features/auth/actions/sign-in-action";
-import type { signUpAction } from "@/features/auth/actions/sign-up-action";
+import type { signInAction } from "@/features/auth/actions/sign-in";
+import type { signUpAction } from "@/features/auth/actions/sign-up";
 import { lastNonSecretFormValue } from "@/lib/safe-action-form";
 
 interface AuthFormField {

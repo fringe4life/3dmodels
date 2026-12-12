@@ -1,4 +1,4 @@
-import type { CategorySlug } from "@/db/brands";
+import type { CategorySlug } from "@/db/types";
 
 export interface CategoryName {
   categoryName: CategorySlug;

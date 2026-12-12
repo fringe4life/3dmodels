@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 /** Email/password form uses `signInAction`; GitHub uses `signInGithubAction`. Mock both so tests don't hit real auth/DB. */
-vi.mock("@/features/auth/actions/sign-in-action", () => ({
+vi.mock("@/features/auth/actions/sign-in", () => ({
   signInAction: vi.fn(async (_: unknown, formData: FormData) => {
     const email = formData.get("email")?.toString() ?? "";
     const password = formData.get("password")?.toString() ?? "";
@@ -24,7 +24,7 @@ vi.mock("@/features/auth/actions/sign-in-action", () => ({
   }),
 }));
 
-vi.mock("@/features/auth/actions/sign-in-github-action", () => ({
+vi.mock("@/features/auth/actions/sign-in-github", () => ({
   signInGithubAction: vi.fn(async () => ({})),
 }));
 

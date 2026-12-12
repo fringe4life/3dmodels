@@ -5,7 +5,7 @@ import type { SearchParams } from "nuqs/server";
 import { FaArrowLeft } from "react-icons/fa6";
 import { arrowRecipe } from "@/components/arrow-recipe";
 import { buttonRecipe } from "@/components/button-recipe";
-import { resolveBackHref } from "./from-search-params";
+import { resolveBackHref } from "@/features/models/utils/back-link-from-search-params";
 
 interface ModelBackLinkProps {
   searchParams: Promise<SearchParams>;

@@ -1,5 +1,5 @@
 import type { Route } from "next";
-import { isCategorySlug } from "@/db/brands";
+import { isCategorySlug } from "@/db/utils/category-slug";
 
 export const DEFAULT_LISTING_HREF = "/3d-models" as const satisfies Route;
 

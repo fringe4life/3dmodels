@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
-import { listingPaginationHrefs } from "../../../src/features/models/listing/listing-pagination-hrefs";
-import { listingHref } from "../../../src/features/models/listing/listing-serialize";
-import { DEFAULT_SORT } from "../../../src/features/models/sort/constants";
+import { DEFAULT_SORT } from "../../../src/features/models/constants";
+import { listingPaginationHrefs } from "../../../src/features/models/utils/listing-pagination-hrefs";
+import { listingHref } from "../../../src/features/models/utils/listing-serialize";
 import {
   DEFAULT_CURSOR,
   DEFAULT_DIRECTION,

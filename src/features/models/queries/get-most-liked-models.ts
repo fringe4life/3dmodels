@@ -2,10 +2,8 @@ import { desc, eq, getTableColumns } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { categories, models } from "@/db/schema/models";
+import { MOST_LIKED_LIMIT } from "@/features/models/constants";
 import type { ModelWithCategory } from "@/features/models/types";
-
-/** Cards in the home page ranked row: two files of two at tablet and desktop. */
-export const MOST_LIKED_LIMIT = 4;
 
 /**
  * Narrow invalidation handle for this row. Today every like also expires it via

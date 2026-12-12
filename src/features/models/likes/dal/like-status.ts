@@ -1,16 +1,20 @@
 import { EMPTY_LIST_LENGTH } from "@/constants";
 import { db } from "@/db";
+import type { ModelSlug, UserId } from "@/db/types";
 import { tryCatch } from "@/utils/try-catch";
 import { DEFAULT_HAS_LIKED } from "../constants";
 import type { HasLiked } from "../types";
 
 /**
  * One query: which of `slugs` the user has liked (RQB `findMany` + column filters).
+ *
+ * Lives in `dal/`, not `queries/`, because the answer depends on who is looking:
+ * `queries/` returns the same rows for every visitor.
  */
 export const getLikedSlugsForUser = async (
-  userId: string,
-  slugs: string[],
-): Promise<Set<string>> => {
+  userId: UserId,
+  slugs: ModelSlug[],
+): Promise<Set<ModelSlug>> => {
   if (slugs.length === EMPTY_LIST_LENGTH) {
     return new Set();
   }
@@ -38,8 +42,8 @@ export const getLikedSlugsForUser = async (
  * Fetches whether a user has liked a model.
  */
 export const getHasLikedStatus = async (
-  slug: string,
-  userId: string,
+  slug: ModelSlug,
+  userId: UserId,
 ): Promise<HasLiked> => {
   const { data, error } = await tryCatch(() =>
     db.query.likes.findFirst({

@@ -1,9 +1,9 @@
 import { css } from "@styled-system/css";
 import type { Route } from "next";
 import { GenericComponent } from "@/components/generic-component";
-import { modelDetailHref } from "@/features/models/back-link/from-search-params";
 import { ModelCard } from "@/features/models/components/model-card";
 import { modelsGrid } from "@/features/models/components/models-grid.styles";
+import { modelDetailHref } from "@/features/models/utils/back-link-from-search-params";
 import type { IsAuthenticated } from "@/lib/auth/types";
 import type { Prettify } from "@/types";
 import type { ModelWithLikeStatus } from "../types";

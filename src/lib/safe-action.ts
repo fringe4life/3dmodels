@@ -46,7 +46,8 @@ type StandardResult<TOutput> =
   | { readonly issues: readonly StandardIssue[] }
   | { readonly value: TOutput };
 
-interface FormDataObjectSchema<TOutput> {
+/** `out` mirrors Valibot's `StandardProps<out TInput, out TOutput>`. See `docs/TYPE-VARIANCE.md`. */
+interface FormDataObjectSchema<out TOutput> {
   readonly "~standard": {
     readonly types: {
       input: FormData;

@@ -2,7 +2,7 @@ import { css, cx } from "@styled-system/css";
 import type { Route } from "next";
 import Link from "next/link";
 import { buttonRecipe } from "@/components/button-recipe";
-import type { SortList } from "@/features/models/sort/constants";
+import type { SortList } from "@/features/models/constants";
 
 interface SortOptionProps {
   href: Route;

@@ -1,3 +1,5 @@
+import { brand, picklist, pipe } from "valibot";
+
 export const CATEGORIES = [
   { displayName: "3D Printer", id: 1, slug: "3d-printer" },
   { displayName: "Art", id: 2, slug: "art" },
@@ -12,3 +14,18 @@ export const CATEGORIES = [
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];
+
+/**
+ * The ten slugs as one mutable tuple — the shape Drizzle's `enum` and Valibot's
+ * `picklist` both accept. This is the only derivation; `schema/models.ts`
+ * imports it rather than casting `CATEGORIES` again.
+ */
+export const CATEGORY_SLUGS = CATEGORIES.map((category) => category.slug) as [
+  Category["slug"],
+  ...Category["slug"][],
+];
+
+export const categorySlugSchema = pipe(
+  picklist(CATEGORY_SLUGS),
+  brand("CategorySlug"),
+);

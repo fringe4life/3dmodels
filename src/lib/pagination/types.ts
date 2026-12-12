@@ -45,7 +45,8 @@ export interface PaginatedResultEmpty {
   type: "empty";
 }
 
-export type PaginatedResultSuccess<T> = Prettify<
+/** `out`: `items` is the only use of `T`. See `docs/TYPE-VARIANCE.md`. */
+export type PaginatedResultSuccess<out T> = Prettify<
   PaginationMetadataObject & {
     items: T[];
     type: "success";
@@ -57,7 +58,7 @@ export type PaginatedResult<T> =
   | PaginatedResultEmpty
   | PaginatedResultSuccess<T>;
 
-interface ListObject<T> {
+interface ListObject<out T> {
   items: List<T>;
 }
 
@@ -67,6 +68,6 @@ export interface Id {
   id: string;
 }
 
-export type ToPaginationParams<T> = Prettify<
+export type ToPaginationParams<out T> = Prettify<
   ListObject<T> & Limit & Cursor & Partial<DirectionState>
 >;

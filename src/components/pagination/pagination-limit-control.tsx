@@ -71,5 +71,5 @@ const PaginationLimitControl = ({
   </nav>
 );
 
-export type { LimitOption, PaginationLimitControlProps };
+export type { LimitOption };
 export { PaginationLimitControl };

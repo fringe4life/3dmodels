@@ -5,7 +5,7 @@ import type {
 } from "@/lib/pagination/types";
 import type { Prettify } from "@/types";
 
-type ToPaginationResult<T> = Prettify<{
+type ToPaginationResult<out T> = Prettify<{
   items: T[];
   metadata: PaginationMetadata;
 }>;

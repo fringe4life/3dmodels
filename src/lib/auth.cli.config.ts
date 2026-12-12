@@ -8,6 +8,11 @@ import { schema } from "@/db/schema";
  * No secrets, OAuth creds, or runtime plugins — keep schema-affecting options
  * in sync with `auth.ts` (adapter provider, email/password, database joins,
  * and any plugin that defines tables/columns).
+ *
+ * @internal The Better Auth generator reads this export; nothing in the app
+ * imports it. `scripts/auth/generate.mjs` is the only reference and is what
+ * keeps the file reachable for `fallow dead-code` — drop it there and both the
+ * file and this export come back as findings.
  */
 export const auth = betterAuth({
   advanced: { database: { joins: true } },

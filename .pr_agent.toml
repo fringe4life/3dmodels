@@ -15,6 +15,12 @@ push_commands = ["/agentic_review"]
 [review_agent]
 enable_incremental_review = true
 
+# REVIEW.md tells the reviewer to stay out of feature placement, which it cannot
+# judge: the blueprint behind `src/features` is a Kody package skill, not a repo
+# file. SaaS defaults this on; stated here so a deployment that defaults it off
+# does not quietly start guessing at layout.
+enable_review_md = true
+
 # README refreshes cost nothing.
 #
 # @fringe4life/readme-version and @fringe4life/readme-tree open chore/readme-*

@@ -1,28 +1,27 @@
-/** biome-ignore-all lint/suspicious/noUnnecessaryConditions: false positive — biome cannot resolve Valibot branded Sort through switch cases (tsc validates) */
 import type { SQL } from "drizzle-orm";
 import { and, eq, getTableColumns } from "drizzle-orm";
 import { db } from "@/db";
 import type { Model } from "@/db/schema/models";
 import { categories, models } from "@/db/schema/models";
-import type { Sort } from "@/features/models/sort/brands";
+import type { SortList } from "@/features/models/constants";
 import type { ModelWithCategory } from "@/features/models/types";
 import type { PaginationType } from "@/lib/pagination/types";
 import { createKeysetCursorPredicate } from "@/lib/pagination/utils/create-keyset-cursor";
 import { toEffectivePagination } from "@/lib/pagination/utils/to-effective-pagination";
 import type { List, Prettify } from "@/types";
+import type { CategoryFilter, QueryPagination, SearchPattern } from "../types";
 import {
   orderByForSort,
   sortColumnForSort,
   sortDirectionForSort,
-} from "../sort/order-for-sort";
-import type { CategoryFilter, QueryPagination, SearchPattern } from "../types";
+} from "../utils/order-for-sort";
 import { buildModelsWhere } from "./build-models-where";
 
 type GetModelsListParams = Prettify<
   SearchPattern &
     CategoryFilter & {
       pagination: QueryPagination;
-      sort: Sort;
+      sort: SortList;
     }
 >;
 
@@ -33,7 +32,7 @@ interface ModelsListPage {
 
 type CursorRow = Pick<Model, "dateAdded" | "likes" | "name">;
 
-const sortValueFromRow = (sort: Sort, row: CursorRow) => {
+const sortValueFromRow = (sort: SortList, row: CursorRow) => {
   switch (sort) {
     case "popular":
       return row.likes;

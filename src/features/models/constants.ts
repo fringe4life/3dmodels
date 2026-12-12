@@ -36,3 +36,18 @@ export const MODELS_ERROR_LIST: UnsuccessfulStateListItemProps[] = [
 ];
 
 export const DEFAULT_TITLE = "3D Models";
+
+export const SORT_VALUES = ["alphabetic", "popular", "recent"] as const;
+
+export const DEFAULT_SORT = "alphabetic" as const;
+
+export const SORT_LABELS = {
+  alphabetic: "A-Z",
+  popular: "Popular",
+  recent: "Recent",
+} as const satisfies Record<SortList, string>;
+
+export type SortList = (typeof SORT_VALUES)[number];
+
+/** Cards in the home page ranked row: two files of two at tablet and desktop. */
+export const MOST_LIKED_LIMIT = 4;

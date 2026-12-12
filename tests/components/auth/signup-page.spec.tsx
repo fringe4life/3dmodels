@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 /** Email/password form uses `signUpAction`; mock so tests don't hit real auth/DB. */
-vi.mock("@/features/auth/actions/sign-up-action", () => ({
+vi.mock("@/features/auth/actions/sign-up", () => ({
   signUpAction: vi.fn(async () => ({
     serverError: "Unable to create account",
   })),

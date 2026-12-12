@@ -1,9 +1,8 @@
 import { count, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
-import type { CategorySlug } from "@/db/brands";
-import { toCategorySlug } from "@/db/brands";
 import { categories, models } from "@/db/schema/models";
+import type { CategorySlug } from "@/db/types";
 import { tryCatch } from "@/utils/try-catch";
 
 interface CategoryWithCount {
@@ -46,9 +45,5 @@ export const getCategoriesWithCounts = async (): Promise<
     throw new Error("Failed to load categories with counts");
   }
 
-  return data.map(({ modelCount, name, slug }) => ({
-    modelCount,
-    name,
-    slug: toCategorySlug(slug),
-  }));
+  return data.map(({ modelCount, name, slug }) => ({ modelCount, name, slug }));
 };

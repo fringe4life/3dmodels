@@ -1,7 +1,10 @@
 import "../../setup/test-globals";
 import { describe, expect, it, spyOn } from "bun:test";
 import { APIError } from "better-auth/api";
-import { DEFAULT_SERVER_ERROR_MESSAGE } from "next-safe-action";
+import {
+  DEFAULT_SERVER_ERROR_MESSAGE,
+  returnServerError,
+} from "next-safe-action";
 import { array, instance, object, string } from "valibot";
 import { actionClient, formDataInput } from "../../../src/lib/safe-action";
 
@@ -99,6 +102,24 @@ describe("handleServerError", () => {
 
       expect(result.serverError).toBe(DEFAULT_SERVER_ERROR_MESSAGE);
       expect(errorSpy).toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("delivers a returnServerError value verbatim without logging it", async () => {
+    const errorSpy = spyOn(console, "error").mockImplementation(
+      () => undefined,
+    );
+    try {
+      const expectedErrorAction = actionClient.action(() =>
+        returnServerError("Provider returned no redirect URL"),
+      );
+
+      const result = await expectedErrorAction();
+
+      expect(result.serverError).toBe("Provider returned no redirect URL");
+      expect(errorSpy).not.toHaveBeenCalled();
     } finally {
       errorSpy.mockRestore();
     }

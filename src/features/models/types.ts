@@ -1,5 +1,5 @@
-import type { CategorySlug, ModelId } from "@/db/brands";
 import type { Model } from "@/db/schema/models";
+import type { CategorySlug, ModelId } from "@/db/types";
 import type { HasLiked } from "@/features/models/likes/types";
 import type { DirectionState, Limit } from "@/lib/pagination/types";
 import type { Prettify } from "@/types";

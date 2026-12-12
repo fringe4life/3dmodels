@@ -8,8 +8,8 @@ Read this before changing listing query state, `generateMetadata`, `src/app/site
 
 Listing routes carry `query`, `sort`, `cursor`, `direction` and `limit` as search params. Two URLs that render the same slice must not compete, so every listing page declares `alternates.canonical` built from the parsed state — never from the incoming URL.
 
-- `src/features/models/listing/listing-canonical.ts` — `canonicalPathForListing(pathname, searchParams)` parses with `createLoader(searchParamsParsers)` and serializes with `listingHref`.
-- `src/features/models/listing/listing-serialize.ts` — one `createSerializer` shared by canonicals and the shell/results writes, so a canonical cannot disagree with a link the app rendered.
+- `src/features/models/utils/listing-canonical.ts` — `canonicalPathForListing(pathname, searchParams)` parses with `createLoader(searchParamsParsers)` and serializes with `listingHref`.
+- `src/features/models/utils/listing-serialize.ts` — one `createSerializer` shared by canonicals and the shell/results writes, so a canonical cannot disagree with a link the app rendered.
 - `src/lib/listing-url.ts` — `processListingUrlSearchParams` drops an orphan `direction` when `cursor` is absent and sorts keys for stable URLs.
 
 nuqs v2 sets `clearOnDefault` on by default, so a canonical omits a default `sort` (A-Z), `limit`, `cursor` / `direction`, and an empty `query`. Defaults are _not_ in the URL: do not normalize them back in, and do not hand-build a canonical string. A canonical that differs from the serialized href is a bug.

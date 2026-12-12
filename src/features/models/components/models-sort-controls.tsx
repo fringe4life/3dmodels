@@ -4,20 +4,20 @@ import { visuallyHidden, wrap } from "@styled-system/patterns";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { SeedSortLinks } from "@/components/scripts/seed-sort-links";
-import { listingHref } from "@/features/models/listing/listing-serialize";
-import { isSortList, toSort } from "@/features/models/sort/brands";
-import { SortOption } from "@/features/models/sort/components/sort-option";
-import type { SortList } from "@/features/models/sort/constants";
+import type { SortList } from "@/features/models/constants";
 import {
   DEFAULT_SORT,
   SORT_LABELS,
   SORT_VALUES,
-} from "@/features/models/sort/constants";
+} from "@/features/models/constants";
+import { isSortList } from "@/features/models/utils/is-sort-list";
+import { listingHref } from "@/features/models/utils/listing-serialize";
 import {
   useLocationSearch,
   useSyncSearchParamValue,
 } from "@/hooks/use-sync-search-param";
 import { resetPager } from "@/lib/listing-url";
+import { SortOption } from "./sort-option";
 
 const ModelsSortControls = () => {
   const pathname = usePathname();
@@ -25,7 +25,7 @@ const ModelsSortControls = () => {
   const [sort, setSort] = useState<SortList>(DEFAULT_SORT);
 
   const syncSort = (value: string | null) => {
-    setSort(value && isSortList(value) ? toSort(value) : DEFAULT_SORT);
+    setSort(value && isSortList(value) ? value : DEFAULT_SORT);
   };
 
   useSyncSearchParamValue("sort", syncSort);
@@ -48,7 +48,7 @@ const ModelsSortControls = () => {
           href={listingHref(base, { sort: value, ...resetPager })}
           key={value}
           label={SORT_LABELS[value]}
-          selected={toSort(value) === sort}
+          selected={value === sort}
           value={value}
         />
       ))}

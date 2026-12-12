@@ -4,6 +4,7 @@ import { cache } from "react";
 import { db } from "@/db";
 import type { Model } from "@/db/schema/models";
 import { categories, models } from "@/db/schema/models";
+import type { ModelSlug } from "@/db/types";
 import type { Prettify } from "@/types";
 import { tryCatch } from "@/utils/try-catch";
 
@@ -18,7 +19,7 @@ type ModelDetail = Prettify<
 >;
 
 export const getModelBySlug = cache(
-  async (slug: string): Promise<ModelDetail> => {
+  async (slug: ModelSlug): Promise<ModelDetail> => {
     "use cache";
 
     cacheTag("models", `model-${slug}`);
