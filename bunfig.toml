@@ -28,5 +28,9 @@ minimumReleaseAgeExcludes = [
 ]
 
 [test]
+# `bun test` keeps one module registry for the whole run, so a component spec's
+# `vi.mock` leaks into a later spec that wants the real module (#343).
+# Isolation is CLI-only: 1.4.5 ignores `isolate`/`parallel` in this file
+# (verified), so the flags live in the `test*` scripts instead.
 preload = ["./tests/setup/varlock-test-env.ts", "varlock/auto-load", "./tests/setup/test-preload.ts"]
 pathIgnorePatterns = ["tests/e2e/**"]

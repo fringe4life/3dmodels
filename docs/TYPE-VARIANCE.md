@@ -137,4 +137,4 @@ pick("a", "b"); // T is "a", so "b" fails as TS2345 rather than widening T
 
 - Valibot's variance pass: [issue #1663](https://github.com/fabian-hiller/valibot/issues/1663), and the annotated interfaces in `node_modules/valibot/dist/index.d.mts`.
 - TypeScript release notes: [4.7 variance annotations](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-7.html), [5.0 `const` type parameters](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html), [5.4 `NoInfer`](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-4.html).
-- Branded ids are the other place a type parameter carries a claim the compiler checks: [ADR 0006](./adr/0006-a-brand-arrives-by-parse-or-a-named-mint.md).
+- Branded ids are the other place a type parameter carries a claim the compiler checks: [ADR 0009](./adr/0009-a-brand-enters-by-a-guard.md).

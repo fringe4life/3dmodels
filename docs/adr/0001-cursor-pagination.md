@@ -1,3 +1,7 @@
+---
+status: accepted
+---
+
 # Cursor pagination with uuidv7 ModelId
 
 Listings used offset `page`. Offset scans grow with catalog size and a limit change had to reset the page. We paginate with an exclusive keyset on `(sortCol, ModelId)`, URL `cursor` + `direction` + `limit`, and keep `ModelSlug` as the public path so detail URLs stay `/3d-models/{slug}`.
@@ -18,3 +22,5 @@ Total `COUNT(*)` is dropped; next/prev flags come from `limit+1` and whether a c
 - Old `?page=` bookmarks land on the first slice.
 - `db:seed` deletes models and likes then reinserts; auth tables stay. Migrate does not.
 - **`sort=popular` is a live feed.** Cursor is ModelId only; the next slice rereads live `likes`. When likes change between requests, a model can skip or appear twice. That is accepted (low-stakes browsing, not a duplicate-free export). Frozen `(likes, id)` tokens, HMAC, OFFSET, and rank snapshots were considered and declined.
+
+**Revisit when:** browsing needs a duplicate-free export or a stable shareable rank — the point at which the skip/duplicate window stops being acceptable and a frozen token earns its complexity.

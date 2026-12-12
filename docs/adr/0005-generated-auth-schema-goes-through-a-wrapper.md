@@ -1,3 +1,7 @@
+---
+status: accepted
+---
+
 # A generated file that needs a hand-maintained invariant is produced through a wrapper
 
 `src/db/schema/auth.ts` is written by `bun run auth:generate` — `auth@1.7.4 generate --output ./src/db/schema/auth.ts --yes` — and it must carry something the generator cannot emit: `$type<UserId>()` on `user.id`, `session.userId` and `account.userId`, so a user id is a branded `UserId` rather than a plain `string`. Those lines, and the `import type { UserId } from "../types"` they need, were hand-added in `5fa2249` — then as `User` and from `../brands`, renamed in [#323](https://github.com/fringe4life/3dmodels/issues/323) — while `CONTRIBUTING.md` said "never hand-edit the schema". The next regeneration would have removed them without a warning.
@@ -31,3 +35,5 @@ The rule applies when a generated file must hold something the generator cannot 
 - The wrapper drops the `authRelations` part the generator also emits. Relations are one hand-written `defineRelations` call in `src/db/schema/relations.ts`, where the app tables (`models`, `likes`, `categories`) join the same graph; the generated part repeats the auth entries beside them. Adopting it means composing relation parts in that file, which is a change to how the DB client is built, not to this wrapper.
 - `CONTRIBUTING.md` points at the wrapper instead of saying "never hand-edit", which was true of the intent and false of the code.
 - The same shape is available for any future generated file that needs an invariant: wrap the command, anchor the patch, fail on drift, pin it with a test.
+
+**Revisit when:** Better Auth's generator emits the brand or the timestamp defaults itself, or the CLI grows a schema hook — either makes the patch step a wrapper over nothing.

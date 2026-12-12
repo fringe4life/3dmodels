@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 /**
- * Front-door gate (#288): README.md stays a front door, not an implementation log.
+ * Front-door gate (#288): README.md and CONTRIBUTING.md stay front doors, not
+ * implementation logs.
  *
  * Asserts:
  * 1. README.md is within its line cap.
- * 2. Bot-owned marker blocks are absent or present exactly once, in order.
- * 3. The version banner inside `readme-version` equals package.json `version`.
- * 4. Every relative link in README.md and CONTRIBUTING.md resolves.
+ * 2. CONTRIBUTING.md is within its line and character caps, so setup detail
+ *    moves into the doc that owns it instead of growing the front door.
+ * 3. Bot-owned marker blocks are absent or present exactly once, in order.
+ * 4. The version banner inside `readme-version` equals package.json `version`.
+ * 5. Every relative link in README.md and CONTRIBUTING.md resolves.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -14,7 +17,9 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const lineCap = 150;
+const contributingCaps = { chars: 3200, lines: 40 };
 const frontDoorFiles = ["README.md", "CONTRIBUTING.md"];
+const trailingNewline = /\n$/u;
 const markers = [
   { name: "readme-version", order: 0 },
   { name: "readme-tree", order: 1 },
@@ -24,12 +29,29 @@ const failures = [];
 const notes = [];
 
 const readme = read("README.md");
-const readmeLines = readme.replace(/\n$/u, "").split("\n").length;
+const readmeSize = sizeOf("README.md");
+const readmeLines = readmeSize.lines;
 
 if (readmeLines > lineCap) {
   failures.push(
     `README.md is ${readmeLines} lines; the cap is ${lineCap}. Move the detail into docs/ instead of growing the front door.`,
   );
+}
+
+const contributingSize = sizeOf("CONTRIBUTING.md");
+
+if (contributingSize) {
+  if (contributingSize.lines > contributingCaps.lines) {
+    failures.push(
+      `CONTRIBUTING.md is ${contributingSize.lines} lines; the cap is ${contributingCaps.lines}. Move the detail into the doc that owns it — DESIGN.md, docs/VARLOCK.md, an ADR under docs/adr/, or .github/workflows/README.md — and leave a pointer behind.`,
+    );
+  }
+
+  if (contributingSize.chars > contributingCaps.chars) {
+    failures.push(
+      `CONTRIBUTING.md is ${contributingSize.chars} characters; the cap is ${contributingCaps.chars}. Same rule: move the detail into its owning doc and keep the pointer.`,
+    );
+  }
 }
 
 const found = [];
@@ -123,7 +145,7 @@ for (const file of frontDoorFiles) {
   }
 }
 
-const summary = `README.md ${readmeLines}/${lineCap} lines`;
+const summary = `README.md ${readmeLines}/${lineCap} lines, CONTRIBUTING.md ${contributingSize?.lines ?? 0}/${contributingCaps.lines} lines`;
 
 if (failures.length > 0) {
   console.error(`README checks failed (${summary}):`);
@@ -141,6 +163,20 @@ console.log(`README checks passed (${summary}).`);
 
 function read(file) {
   return readFileSync(resolve(root, file), "utf8");
+}
+
+/** Line and character count, or null when the file is absent. */
+function sizeOf(file) {
+  if (!existsSync(resolve(root, file))) {
+    return null;
+  }
+
+  const text = read(file);
+
+  return {
+    chars: text.length,
+    lines: text.replace(trailingNewline, "").split("\n").length,
+  };
 }
 
 function count(haystack, needle) {

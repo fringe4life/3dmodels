@@ -1,23 +1,29 @@
-# A brand arrives by parse, or by a mint that names its guarantee
+---
+status: superseded
+superseded-by: 0009
+---
 
-Three casts to a brand remain in `src/`, and they are two different things wearing the same shape. `toModelSlug(slug)` asserts a value `slugify` produced; `toUserId(id)` asserts a value nothing checked. Both read as one line, both satisfy `tsc`, and neither leaves a trace of which it is. Two others asserted nothing worth asserting — `toModelId` and `toSort` — and are gone. This is the record of which is which, what makes each one sound, and the rule a new entry has to follow.
+# A brand arrives by parse; a cast is not a receipt
 
-The database layer is in scope and deliberately not in question: a `.$type<UserId>()` column trusts the value it is handed because the write path validated it before the insert. Branding a column is an assumption about entry, and entry is where verification belongs.
+A brand has no runtime presence. The type exists only in the compiler, so a value that arrives through `value as Brand` is a claim about a check nobody can see, written in the one place a reviewer is least likely to look. Three such casts stood in `src/db/utils/` — `toCategorySlug`, `toModelSlug`, `toUserId` — and each one put an unchecked string into a column that everything downstream trusts. They are gone. Every brand now enters through a validator, and the two boundaries whose values arrive unvalidated — a session, a seed draft — parse at that boundary.
+
+The database layer is in scope and deliberately not in question: a `.$type<UserId>()` column types the driver's output because the write path validated it before the insert. That annotation is compile-time only and is sound exactly when the write path is branded, so a table a vendor writes directly needs a read boundary that earns the brand back. That is why `parseUserId` exists and the auth columns stay annotated.
 
 ## The inventory
 
-| Site                                            | Brand          | Asserted from                     | What makes it hold                                                                                 | Kind                                |
-| ----------------------------------------------- | -------------- | --------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `db/utils/category-slug.ts` `toCategorySlug`    | `CategorySlug` | `Category["slug"]`                | The parameter type is the ten-literal union; no other value compiles                               | type-level bridge, no runtime claim |
-| `db/utils/model-slug.ts` `toModelSlug`          | `ModelSlug`    | `slugify()` output, database rows | `slugify` under `MODEL_SLUGIFY_OPTIONS` is the definition of the value (#326)                      | package contract                    |
-| `db/utils/model-id.ts` `createId`               | `ModelId`      | `uuidv7()`                        | RFC 9562 generator; `modelIdSchema` accepts nothing that is not a v7 uuid                          | parse                               |
-| `db/utils/user-id.ts` `toUserId`                | `UserId`       | `session.user.id`                 | Nothing verifies it. Better Auth owns the shape                                                    | **assertion, deliberate**           |
-| `db/schema/{models,likes,auth}.ts` `.$type<>()` | all four       | Drizzle driver output             | The write path validated the value                                                                 | trusted column                      |
-| `db/seed.ts` `toModelSlug(rest.slug)`           | `ModelSlug`    | seed drafts                       | Each draft is `slugify(name, MODEL_SLUGIFY_OPTIONS)`; pinned by `tests/unit/db/model-slug.spec.ts` | package contract                    |
+| Site                                                                     | Brand                       | Comes from                    | What proves it                                          | On failure                              |
+| ------------------------------------------------------------------------ | --------------------------- | ----------------------------- | ------------------------------------------------------- | --------------------------------------- |
+| `db/utils/parse-model-id.ts` `parseModelId`                              | `ModelId`                   | a cursor, a route segment     | `modelIdSchema` — a regex over `UUID_V7_REGEX`          | `undefined`; the caller shows no cursor |
+| `db/utils/model-slug.ts` `parseModelSlugOrThrow`                         | `ModelSlug`                 | seed drafts, `slugify` output | `modelSlugSchema` — a regex pinned to `slugify` by test | throws; the seed stops                  |
+| `db/utils/category-slug.ts` `isCategorySlug`, `parseCategorySlugOrThrow` | `CategorySlug`              | a route segment; `CATEGORIES` | `categorySlugSchema` — `picklist` over the tuple        | `notFound()`; the seed stops            |
+| `db/utils/user-id.ts` `parseUserId`                                      | `UserId`                    | `session.user.id`             | `userIdSchema` — an id is present                       | reads as unauthenticated                |
+| `db/utils/model-id.ts` `createId`                                        | `ModelId`                   | `uuidv7()`                    | parsed by `parseModelId` before it leaves               | throws into `handleServerError`         |
+| `db/schema/{models,likes,auth}.ts` `.$type<>()`                          | all four                    | the Drizzle driver            | the write path was branded                              | none — compile-time only                |
+| `db/seed.ts`                                                             | `ModelSlug`, `CategorySlug` | data we wrote                 | parsed before the insert                                | throws                                  |
 
-`src/features/models/sort.ts` was a sixth and does not survive this. `Sort` branded the three `SORT_VALUES`, and `toSort(value as Sort)` minted it from a `SortList` that nuqs had already narrowed with `parseAsStringLiteral`. The brand added no vocabulary — `SortList` is a closed union, so a plain `string` could never reach it — while costing three casts, a `biome-ignore` in `get-models-list.ts` for switch cases the branded type confused, and a runtime Valibot import in `models-sort-controls.tsx`, which is a client component. It is now `SortList` everywhere, `isSortList` lives in `features/models/utils/is-sort-list.ts`, and the sort brand no longer drags Valibot into that client component. Valibot still arrives there by a different path — `listingHref` → `searchParamsParsers` → `parseModelId` — which is a bundle-boundary fix of its own, not this brand's.
+Three shapes of guard, chosen by the caller rather than by the brand: a predicate when the caller branches, a parse returning `undefined` when it has a fallback, and a parse that throws when failure is a bug in our own data. #352 collapses the shared `safeParse` behind them; it does not change which shape a seam wants.
 
-## What a brand schema has to be able to do
+## A schema that carries a brand must be able to fail
 
 `modelSlugSchema` was `string()` with a brand attached: it accepted `""`, `"../etc"`, `"Cool-Model"` and every other string. A schema that cannot fail is a type annotation that skipped its review. It now carries `MODEL_SLUG_REGEX` — the charset `slugify` can emit under `MODEL_SLUGIFY_OPTIONS` — and that regex is the whole guard:
 
@@ -25,38 +31,36 @@ The database layer is in scope and deliberately not in question: a `.$type<UserI
 safeParse(modelSlugSchema, slug).success;
 ```
 
-The `slugify` call that used to sit beside it was redundant. Input `-` becomes a space and back again (the replacement is turned into whitespace before `\s+` is collapsed), `strict` drops everything outside `[A-Za-z0-9\s]`, and `lower` lowercases, so the strings slugify leaves untouched are exactly `[a-z0-9]+(-[a-z0-9]+)*`. Measured over 90k exhaustive short strings and 200k random ones, the regex and idempotency agreed in both directions every time. A looser regex would admit a slug the generator cannot produce; a stricter one would 404 a model that exists. `tests/unit/db/model-slug.spec.ts` pins that equality against `slugify` itself, so changing the options fails a test rather than drifting the guard.
+The `slugify` call that used to sit beside it was redundant. Input `-` becomes a space and back again, `strict` drops everything outside `[A-Za-z0-9\s]`, and `lower` lowercases, so the strings slugify leaves untouched are exactly `[a-z0-9]+(-[a-z0-9]+)*`. Measured over 90k exhaustive short strings and 200k random ones, the regex and idempotency agreed in both directions every time. `tests/unit/db/model-slug.spec.ts` pins that equality against `slugify` itself, so changing the options fails a test rather than drifting the guard.
 
-The other schemas fail on something real — `modelIdSchema` on `UUID_V7_REGEX`, `categorySlugSchema` on `picklist(CATEGORY_SLUGS)` — except `userIdSchema`, which fails on nothing and is the one hole below.
+## What `UserId` can and cannot prove
+
+Better Auth generates user ids as 32 characters of `[A-Za-z0-9]`, but that is an internal default: `advanced.database.generateId` and any future patch can change it. A regex over it would turn an upgrade into a mass sign-out, at the one boundary with no fallback — so `userIdSchema` proves existence and says so.
+
+That is a receipt, not a formality. It fails on the one value that is definitely wrong, and the boundary reports failure in its own lane: no session, no authenticated state. Nothing reaches a branded column on the strength of a cast.
 
 ## Rules
 
-1. **A brand enters a value in `src/db/utils/`, through a mint or a guard.** Mints are `toXxx` (assertive, doc comment names the source), guards are `isXxx` (predicate) or `parseXxx` (returns `undefined`). No route, DAL, action or component casts to a brand; it calls a guard.
-2. **A schema that carries a brand must be able to fail.** `string()` plus `brand()` verifies nothing and is only acceptable where the value has no published shape — today that is `UserId` alone, and its doc comment says so.
-3. **Prefer the parse where the source is checkable.** `createId` parses `uuidv7()` rather than casting it; a cursor, a route segment and a form field are parsed or guarded already, never cast.
-4. **A closed literal union does not need a brand.** The union already excludes `string`, so the brand buys nothing and the cast it needs is ceremony. `CategorySlug` keeps its brand only because it is a vocabulary type threaded through columns and parameters; note that `toCategorySlug(alreadyBranded)` compiles, so that brand does not police a lost one.
-5. **A package's output may be minted without re-verification, and the doc comment names the package.** `slugify` output is minted by `toModelSlug`; the guard proves the mint's predicate statically instead of running `slugify` on every call.
-6. **`server-only` follows the import graph, not the brand.** `model-slug.ts` no longer imports `slugify` — one `safeParse` replaced it — so it carries no `server-only` marker and the guard is client-safe. `slugify` enters the graph only where slugs are generated.
-
-## The one open hole: `UserId`
-
-Better Auth generates user ids as 32 characters of `[A-Za-z0-9]` (`@better-auth/core`'s `generateId()`), but that is an internal default: `advanced.database.generateId` and any future patch can change it. A regex over it would turn a Better Auth upgrade into a sign-in outage.
-
-The fix is not a stronger schema. It is the session boundary: if `getSession`'s inferred user carried `UserId`, only Better Auth could produce the type and `toUserId` would disappear. It cannot today — Better Auth's `$Infer.Session` ignores the column's `$type` brand (#323) — so `toUserId` stays, with the guarantee recorded here instead of implied by a cast.
+1. **A brand enters a value only through a validator.** No cast to a brand, anywhere. Guards live in `src/db/utils/`: `isXxx` (predicate), `parseXxx` (returns `undefined`), `parseXxxOrThrow` (failure is a bug). A `toXxx` that returns its argument is the thing this ADR removes.
+2. **A schema that carries a brand must be able to fail.** `string()` plus `brand()` is only acceptable with the strongest predicate the source allows — today that is emptiness for `UserId` — and the doc comment names the vendor that withholds the shape.
+3. **Parse where the source is checkable; a generator parses its own output.** `createId` parses `uuidv7()` rather than asserting it, and `parseUserId` parses the session rather than trusting it.
+4. **A closed literal union is carried by the union, not by a brand.** `CategorySlug` remains a vocabulary name threaded through columns and parameters, but it arrives by `picklist` like everything else — the brand is not what keeps the ten literals out of a `string`.
+5. **A package's output is parsed, not minted by assertion.** The doc comment names the package, and the guard proves the package's contract instead of restating it. `slugify` output is checked by regex rather than by re-running `slugify` per row.
+6. **`server-only` follows the import graph, not the brand** — and ADR-0008 says which dependency makes the marker necessary. `createId` is server-only because it holds the generator; the guards beside it are universal.
 
 ## Considered Options
 
-- **Cast at each call site instead of in a mint.** The same assertions, now scattered, with nowhere to state the guarantee and no single place to read the inventory.
-- **Verify every mint with a regex, including `toUserId`.** Pins an internal Better Auth format; a patch bump fails authentication for every user at the one boundary with no fallback.
-- **Ban brand casts with a Biome rule.** `noRestrictedTypes` restricts a type's use, not a cast to it, so it would flag every legitimate `UserId` annotation. Not expressible as a lint rule in Biome 2.
-- **Leave the rules in prose beside each mint.** Repeated at every mint, and wrong the first time one moves. `CONTRIBUTING.md` already lost that argument once (ADR-0005).
+- **Keep assertive mints inside `src/db/utils/`.** The previous rule. It confines the cast to one directory but does not make it a check: the value crosses every other module branded, and the directory reads as permission to cast. A cast in a file called `user-id.ts` is indistinguishable from a cast in a route.
+- **Verify every mint with a regex, including `parseUserId`.** Pins an internal Better Auth format, and a patch bump signs every user out at once.
+- **Drop the `UserId` brand and let the columns hold `string`.** Then nothing separates an author id from any other id, and the session boundary stops being typed at all. The problem was the cast, not the name.
+- **Omit the id and put it back** — `const { id, ...rest }` and recombine. The value is the same one, so a recombine needs the same receipt; omission changes the shape of the code, not the evidence.
+- **Ban brand casts with a Biome rule.** `noRestrictedTypes` restricts a type's use, not a cast to it, so it would flag every legitimate `UserId` annotation. Not expressible as a lint rule in Biome 2; #327's allowlist test is.
 
 ## Consequences
 
-- `createId` can throw. It cannot in practice — `UUID_V7_REGEX` is RFC 9562 and `uuidv7()` is the generator — and if it ever did, the throw lands in `handleServerError` like any other failed write.
-- `toModelSlug` stays a cast: verifying it per call would run `slugify` over trusted database rows on every read. Its doc comment names the two sources, and `tests/unit/db/model-slug.spec.ts` pins the seed drafts.
-- `isModelSlug` is one `safeParse`, and `model-slug.ts` is no longer `server-only`: the guard can run in a client component, and `slugify` reaches a bundle only through the seed data that generates slugs.
-- The regex is tied to `MODEL_SLUGIFY_OPTIONS` by test rather than by a runtime call. An option that rewrites characters — a different `replacement`, a locale, dropping `strict` — fails `model-slug.spec.ts` instead of changing which URLs resolve.
-- `Sort` is gone; a new brand over a closed union should cite rule 4 rather than repeat it.
-- Adding a brand means adding a row to the inventory table; a PR that adds a cast outside `src/db/utils/` is reviewed against this ADR (`Applies: docs/adr/0006-a-brand-arrives-by-parse-or-a-named-mint.md`). The allowlist is to be pinned by a test that fails on a fourth cast (#327).
-- `UserId` is the only brand with no verification. Closing it is session-typing work, not a change to `db/utils/user-id.ts`.
+- Adding a brand means a schema, a guard, and the boundary that calls it — not a cast.
+- #327's allowlist becomes a zero-cast assertion: a source-reading test finds nothing to allow, so the first `as Brand` to appear fails.
+- `.$type<>()` rows stay. They are compile-time and sound only under rule 1, which is why the vendor-written table is the one with a read boundary.
+- The seed now regex-checks 52 slugs and ten category slugs per run, and throws on a bad draft instead of inserting it.
+- `get-user.ts` no longer narrows with a truthiness test; the parse owns that lane, so a session with no usable id is unauthenticated rather than partially built.
+- Adding a brand whose source has no published shape means deciding what _can_ be checked and recording the limit, not reaching for a cast.

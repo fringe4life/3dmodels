@@ -5,6 +5,16 @@
 # CONTRIBUTING.md. Locally the same command is `bun run readme:check`, wired
 # into lint-staged for commits that touch either file.
 #
+# The same job runs `scripts/docs/check-adr.mjs` (#316): every ADR carries a
+# `status`, and a superseded one points at the accepted ADR that replaced it —
+# `bun run adr:check`, wired into lint-staged for docs/adr/.
+#
+# And `scripts/features/check-structure.mjs` (#305): the feature blueprint's
+# naming rules, executed — slot versus sub-feature, the queries/dal viewer
+# line, shared code reaching into a feature, and the action error lane.
+# `bun run features:check`, wired into lint-staged for the trees it constrains.
+# It uses node builtins only, so this job still installs no dependencies.
+#
 # No `paths` filter, on purpose. A path-skipped run reports nothing, so if this
 # job is required on `main` a skipped PR blocks instead of passing. The job is
 # cheap enough (no install, node builtins only) to run on every PR into `main`.
@@ -45,7 +55,15 @@ jobs:
           # Keep in step with bun-deps.yml and static.yml.
           bun-version: "1.4.4"
 
-      # No dependency install: the script imports node builtins only. Same
-      # command as the lint-staged hook, so local and CI cannot drift.
+      # No dependency install: the scripts import node builtins only. Same
+      # commands as the lint-staged hooks, so local and CI cannot drift.
       - name: README shape, markers and links
         run: bun run readme:check
+
+      # Issue #316: a superseded decision must not read as current.
+      - name: ADR status frontmatter
+        run: bun run adr:check
+
+      # Issue #305: the feature blueprint's rules, executed rather than written.
+      - name: Feature structure
+        run: bun run features:check
