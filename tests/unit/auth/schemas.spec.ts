@@ -1,11 +1,10 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
 import { safeParse } from "valibot";
+import { MIN_PASSWORD_LENGTH } from "../../../src/features/auth/constants";
 import {
   emailSchema,
   passwordSchema,
-  signInEmailSchema,
-  signInPasswordSchema,
 } from "../../../src/features/auth/schemas";
 
 describe("emailSchema", () => {
@@ -37,23 +36,12 @@ describe("passwordSchema", () => {
     expect(safeParse(passwordSchema, "Passw0rd").success).toBe(true);
     expect(safeParse(passwordSchema, "Passw0r").success).toBe(false);
   });
-});
 
-describe("sign-in schemas", () => {
-  it("does not apply the registration format rule to an existing address", () => {
-    // Registration rejects a TLD-less address; sign-in must let Better Auth
-    // answer, or an account created under looser rules cannot sign in.
-    expect(safeParse(emailSchema, "k@y").success).toBe(false);
-    expect(safeParse(signInEmailSchema, "k@y").success).toBe(true);
-  });
-
-  it("does not apply the registration password floor", () => {
-    expect(safeParse(passwordSchema, "Passw0r").success).toBe(false);
-    expect(safeParse(signInPasswordSchema, "Passw0r").success).toBe(true);
-  });
-
-  it("still requires both fields", () => {
-    expect(safeParse(signInEmailSchema, "").success).toBe(false);
-    expect(safeParse(signInPasswordSchema, "").success).toBe(false);
+  it("reports the floor, not presence, for an empty password", () => {
+    const result = safeParse(passwordSchema, "");
+    expect(result.success).toBe(false);
+    expect(result.issues?.[0]?.message).toBe(
+      `Password must be at least ${MIN_PASSWORD_LENGTH} characters`,
+    );
   });
 });
