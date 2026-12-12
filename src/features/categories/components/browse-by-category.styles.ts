@@ -330,6 +330,9 @@ export const railFadeLayerClassName = css({
  * while the rail can still move towards the start, the end fade only while there
  * is more to the right. Reaching an end retires that side and the other takes
  * over, with no script and nothing to keep in sync.
+ *
+ * These have to be real elements: a pseudo-element asking about its own
+ * originating element's scroll state does not track.
  */
 export const railFadeClassName = css({
   blockSize: "full",

@@ -20,6 +20,20 @@ Check the target with `gh repo view --json nameWithOwner` and confirm it with th
 
 **Agent note:** `gh` must run outside the Cursor sandbox (`required_permissions: ["all"]`); sandboxed calls see an invalid token / Forbidden.
 
+## Issue body shape
+
+Sections, in this order:
+
+- `## Problem` — what is wrong, with measured numbers where possible.
+- `## Change` — per file or per setting, with the reason each rule exists.
+- `## Result` — a before/after table.
+- `## Verification` — the commands actually run.
+
+Open questions or followups go last, and a workaround that has to survive until then names the
+issue that removes it. Labels are `bug` or `enhancement` plus one time estimate, and the issue is
+assigned to whoever is doing it. Work that lands after its parent is noted with a comment on the
+parent naming the new issue.
+
 ## Pull requests as a triage surface
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
