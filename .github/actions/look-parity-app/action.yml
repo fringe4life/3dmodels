@@ -4,6 +4,10 @@
 # Playwright image does not trust, so bun and GitHub release downloads inside the
 # image fail with a self-signed chain. Only the browser runs in the image.
 #
+# Bun is the runtime for every step here: the callers provision Bun and nothing
+# else, `build` and `start` select it with `--bun`, and the Playwright CLI check
+# below is invoked with `--bun` too (#334). Nothing in this action needs Node.
+#
 # Run steps only, no inner `uses:`. A local action's own action references sit
 # outside actions.lock, so checkout and setup-bun stay in the calling workflows
 # where the lockfile covers them.
@@ -34,7 +38,7 @@ runs:
         docker pull "$LOOK_PARITY_IMAGE"
 
         mapfile -t browsers < <(
-          ./node_modules/.bin/playwright install --dry-run 2>/dev/null |
+          bun --bun ./node_modules/.bin/playwright install --dry-run 2>/dev/null |
             grep -o 'ms-playwright/chromium[a-z_]*-[0-9][0-9]*' |
             sed 's#.*/##' | sort -u
         )

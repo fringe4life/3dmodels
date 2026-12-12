@@ -54,13 +54,11 @@ jobs:
           # The cutover commit is the thing under test, not main.
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
 
-      # `.bin/next` is a node shim, so the analyzer runs on the runner's Node
-      # whatever bun is doing. Pin the version the app is built for rather than
-      # inheriting the image default.
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version: "22"
-
+      # Bun is the whole toolchain here. `next:analyze` is `bun --bun next
+      # analyze`, and the export below runs the CLI with `--bun` as well, so
+      # neither step needs Node: a bare `next` would put the analyzer on the
+      # runner's Node instead, which is a different runtime from the one the
+      # scripts select (#334).
       - uses: oven-sh/setup-bun@v2.2.0
         with:
           bun-version: "1.4.4"
@@ -74,10 +72,13 @@ jobs:
       - name: Snapshot the bundle graph
         run: bun run next:analyze -- --output --snapshot ve-cutover
 
+      # `--bun` keeps the replay on the snapshot's runtime. No config is loaded
+      # here — the export reads the saved graph and nothing else — so this needs
+      # neither Node nor `varlock run`.
       - name: Export the graph as JSON Lines
         run: |
           mkdir -p .tmp/analyze
-          bun varlock run -- next analyze export --snapshot ve-cutover \
+          bun --bun next analyze export --snapshot ve-cutover \
             > .tmp/analyze/ve-cutover.jsonl
           test -s .tmp/analyze/ve-cutover.jsonl
 

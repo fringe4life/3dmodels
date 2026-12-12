@@ -72,7 +72,7 @@ What each one proves:
 - **Perf certify** — the [#273](https://github.com/fringe4life/3dmodels/issues/273) table, zero tolerance, evaluated by `compare.mjs --fail-on` from the thresholds in `scripts/perf/lighthouse/thresholds.mjs`. Two paired captures of 5 runs per route on one host; the certificate goes to the run summary and a `perf-certify` artifact. It posts no comment, so the job adds no write scope.
 - **VE cutover** — `next analyze` client rows must show zero `styled-system/` or `@pandacss` parts on the three locked routes, plus the hygiene asserts. `scripts/cutover/ve-cutover.mjs` prints the table both layers produce.
 
-`perf:certify` needs a candidate URL: a dispatch input, or the repository variable `PERF_CERTIFY_CANDIDATE` for label runs (`PERF_CERTIFY_BASELINE` overrides the Panda production default). Both `perf:certify` and `VE cutover` pin Node 22 through `actions/setup-node`, because `lighthouse@13` needs >= 22.19 and the analyzer runs on the Node shim rather than on bun; the runner image's default Node is older than both.
+`perf:certify` needs a candidate URL: a dispatch input, or the repository variable `PERF_CERTIFY_CANDIDATE` for label runs (`PERF_CERTIFY_BASELINE` overrides the Panda production default). It is the only workflow that pins Node 22 through `actions/setup-node`: `lighthouse@13` needs >= 22.19 and the harness spawns it with `process.execPath`, while the runner image's default Node is older. `VE cutover` and both look-parity workflows provision Bun only — the analyzer snapshot, the snapshot export and the production server all run on it ([#334](https://github.com/fringe4life/3dmodels/issues/334)).
 
 ### Required-check wiring (human Settings — agents cannot click)
 
