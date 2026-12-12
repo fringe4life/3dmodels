@@ -40,8 +40,10 @@ database id:
   <parent>` (`gh` 2.94+). Older `gh`: `gh api --method POST
   repos/fringe4life/3dmodels/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>`. Without
   sub-issues, put `Part of #<parent>` at the top of the child body.
-- **Read them back**: `gh api repos/fringe4life/3dmodels/issues/<n>/sub_issues`.
-  `gh issue view --json subIssues` errors on this `gh`, so do not reach for it.
+- **Read them back**: `gh api --paginate repos/fringe4life/3dmodels/issues/<n>/sub_issues`.
+  `--paginate` is load-bearing: the endpoint pages at 30, so a parent with more children than that
+  would otherwise read as if the later ones did not exist. `gh issue view --json subIssues` errors
+  on this `gh`, so do not reach for it.
 - **Blocking**: `gh issue edit <child> --add-blocked-by <blocker>` (`gh` 2.94+). Older `gh`: `gh api
   --method POST repos/fringe4life/3dmodels/issues/<child>/dependencies/blocked_by -F
   issue_id=<blocker-db-id>`, where the database id is `gh api

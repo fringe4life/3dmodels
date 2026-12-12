@@ -5,7 +5,7 @@ Guidance for Qodo's review agents only. Coding agents read `AGENTS.md` and the f
 ## Out of scope: where a file lives
 
 Qodo cannot read the blueprint that defines `src/features` — it is a Kody package skill,
-`@fringe4life/3dmodels-feature-blueprint`, loaded with `search()` — so any placement judgment made
+`@fringe4life/3dmodels#skills/feature-blueprint/SKILL.md`, loaded with `search()` — so any placement judgment made
 here is a guess about a document the reviewer cannot open. Do not raise findings about:
 
 - which slot a file belongs in under `src/features/<feature>/`, or whether it belongs in

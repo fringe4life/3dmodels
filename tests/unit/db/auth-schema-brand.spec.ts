@@ -435,6 +435,13 @@ describe("regenerate", () => {
  * committed output, not a summary of it.
  */
 const SUBSECOND_DEFAULT = "unixepoch('subsecond')";
+/**
+ * The whole expression, not just `unixepoch`: `unixepoch` returns seconds, so a
+ * regression that drops the `* 1000` instead of the default leaves the count
+ * above correct while every timestamp lands in 1970.
+ */
+const TIMESTAMP_DEFAULT_SQL =
+  "sql`(cast(unixepoch('subsecond') * 1000 as integer))`";
 const ANNOTATED_ON_UPDATE = "$onUpdate(() => /* @__PURE__ */ new Date())";
 const SUBSECOND_DEFAULTS = 6;
 const ON_UPDATE_COLUMNS = 4;
@@ -446,6 +453,12 @@ const occurrences = (source: string, needle: string) =>
 describe("generator timestamp defaults", () => {
   it("keeps the subsecond default on every timestamp column", () => {
     expect(occurrences(COMMITTED, SUBSECOND_DEFAULT)).toBe(SUBSECOND_DEFAULTS);
+  });
+
+  it("keeps the seconds-to-milliseconds cast", () => {
+    expect(occurrences(COMMITTED, TIMESTAMP_DEFAULT_SQL)).toBe(
+      SUBSECOND_DEFAULTS,
+    );
   });
 
   it("annotates every $onUpdate as pure", () => {
