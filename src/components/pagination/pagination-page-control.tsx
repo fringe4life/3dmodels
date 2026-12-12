@@ -4,16 +4,15 @@ import Link from "next/link";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 import { arrowRecipe } from "@/components/arrow-recipe";
 import { buttonRecipe } from "@/components/button-recipe";
-import type { HasNextPage, HasPreviousPage } from "@/lib/pagination/types";
+import type { PaginationMetadata } from "@/lib/pagination/types";
 import type { Prettify } from "@/types";
 import { PaginationButton } from "./pagination-button";
 
 type PaginationPageControlProps = Prettify<
-  HasNextPage &
-    HasPreviousPage & {
-      nextHref: Route | null;
-      previousHref: Route | null;
-    }
+  PaginationMetadata & {
+    nextHref: Route | null;
+    previousHref: Route | null;
+  }
 >;
 
 const pagerLinkClassName = cx(
