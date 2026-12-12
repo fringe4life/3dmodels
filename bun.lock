@@ -62,6 +62,7 @@
       },
     },
   },
+  "trustedDependencies": [],
   "overrides": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "@next/env": "npm:@varlock/nextjs-integration",

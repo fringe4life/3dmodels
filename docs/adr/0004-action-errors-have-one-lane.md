@@ -1,3 +1,7 @@
+---
+status: accepted
+---
+
 # Actions throw; `handleServerError` is the only error lane
 
 next-safe-action offers two ways for an action to report failure, and they do not meet. **Throwing** sends the error to `handleServerError` in `src/lib/safe-action.ts`, which is the only place that logs and the only place that decides what text is safe to show: a 4xx `APIError` with a message passes through, anything else is logged and replaced with `DEFAULT_SERVER_ERROR_MESSAGE`. **`returnServerError(msg)`** throws an internal error whose digest carries `msg` verbatim to `result.serverError`; it never reaches `handleServerError`, so it is an early return that bypasses the lane rather than a handler of its own.
@@ -19,3 +23,5 @@ An action therefore owns no error handling. It authenticates, calls a `dal/` fun
 - `biome.json` blocks `@/utils/try-catch` under `src/features/**/actions/**` and `src/lib/**/*-action.ts`, so the rule fails a check rather than surviving in prose. `tests/unit/lib/safe-action.spec.ts` pins the `returnServerError` bypass and the leak behaviour.
 - `actionClient` has exactly two legitimate uses: a write that **establishes** a session (sign-in, sign-up, GitHub start) and a write that ends one **idempotently** (sign-out, whose `react-doctor/server-auth-actions` override in `doctor.config.ts` now records the reason).
 - `get-user.ts` keeps its `tryCatch`. That a database outage reads as "signed out" is a deliberate read fallback, and a separate question from this decision.
+
+**Revisit when:** next-safe-action exposes one hook that both logs and maps an unexpected failure, or an action needs to mutate and return domain data in the same response — either would split the single lane this decision depends on.

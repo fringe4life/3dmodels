@@ -38,9 +38,13 @@ Review the lockfile diff: a changed commit SHA means different code will run.
 
 `README.md` is a front door with a 150-line cap ([#288](https://github.com/fringe4life/3dmodels/issues/288)); implementation detail belongs in `docs/`, `DESIGN.md` or `CONTRIBUTING.md`.
 
-`readme.yml` runs `scripts/docs/check-readme.mjs` on every PR into `main` and on `main` pushes. It asserts the line cap, that each bot-owned marker block (`readme-version`, `readme-tree`) appears at most once and in order, that the version banner equals the root `package.json` `version` when that block exists, and that every relative link in `README.md` / `CONTRIBUTING.md` resolves. A marker block that has not been seeded yet is reported as a note, not a failure.
+`readme.yml` runs `scripts/docs/check-readme.mjs` on every PR into `main` and on `main` pushes. It asserts the line cap, that each bot-owned marker block (`readme-version`, `readme-tree`) appears at most once and in order, that the version banner equals the root `package.json` `version` when that block exists, that every relative link in `README.md` / `CONTRIBUTING.md` resolves, and that `CONTRIBUTING.md` stays within its line and character caps — detail that outgrows it belongs in `DESIGN.md`, `docs/VARLOCK.md`, an ADR or a workflow doc, with a pointer left behind. A marker block that has not been seeded yet is reported as a note, not a failure.
 
 No `paths` filter, deliberately: a path-skipped run reports nothing, so if this job is added to the `main` ruleset as required, a skipped PR would block instead of pass. Locally the same command runs from lint-staged on commits that stage either file.
+
+The same job also runs `scripts/docs/check-adr.mjs` ([#316](https://github.com/fringe4life/3dmodels/issues/316)): every `docs/adr/NNNN-*.md` carries a `status` of proposed, accepted, deprecated or superseded, and a superseded ADR names a `superseded-by` that resolves to an accepted ADR. Locally: `bun run adr:check`, from lint-staged when `docs/adr/*.md` is staged.
+
+And `scripts/features/check-structure.mjs` ([#305](https://github.com/fringe4life/3dmodels/issues/305)): the feature blueprint's naming rules, executed instead of asserted in prose. Every directory under `src/features/<feature>/` must be a slot or a sub-feature that owns `actions/` or `dal/`; no `queries/` module may import `@/lib/auth`, `next/headers` or `next/server`; no `src/components` or `src/lib` module may import `@/features/**`; no action may import `@/utils/try-catch`. Each failure names the path and the rule. Locally: `bun run features:check`, from lint-staged when the constrained trees are staged. The slot list lives in that script, which is why the blueprint no longer lists folders.
 
 ## Other hardening (not Policies)
 
