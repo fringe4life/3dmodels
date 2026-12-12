@@ -25,6 +25,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | Categories: slug set, labels, brand             | `docs/adr/0007-categories-stay-a-code-constant.md`           | adding a category, or moving where labels come from                                |
 | Where an agent fact belongs                     | `docs/agents/agent-memory.md`                                | learning anything a later session is expected to know                              |
 | Push, PR, merge, approvals, arguing a direction | `docs/agents/collaboration.md`                               | before pushing, merging, writing to GitHub, or implementing a stated direction     |
+| Feature structure, PR handoff                   | `.agents/skills/`                                            | building a feature, or driving a PR to merge                                       |
 
 ## Agent skills
 
@@ -39,10 +40,6 @@ Default five-role triage vocabulary. See `docs/agents/triage-labels.md`.
 ### Domain docs
 
 Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
-
-### Kody packages
-
-Two skills are authored on Kody rather than here: `@fringe4life/3dmodels-feature-blueprint` teaches how a feature is built, and `@fringe4life/see-pr-through` owns the PR handoff. Load them with Kody `search()`. Edit the package and then mirror it into `.agents/skills/`, never the other way round — the repo copy only exists so hosts that scan that folder discover the pointer.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 
