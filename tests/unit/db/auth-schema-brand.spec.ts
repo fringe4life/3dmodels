@@ -421,3 +421,41 @@ describe("regenerate", () => {
     expect(changed).toBe(false);
   });
 });
+
+/**
+ * The generator's timestamp defaults (#344). `bun x auth generate` emits a
+ * `unixepoch('subsecond')` default and a pure-annotated `$onUpdate` per
+ * timestamp column. The same CLI reached by bin path
+ * (`bun ./node_modules/.bin/auth generate`) silently drops both and still
+ * exits 0, and the resulting schema compiles, so `bun run type` stays green
+ * everywhere a `UserId` is not the expected type. These counts are what fail
+ * instead.
+ *
+ * A column an upgrade adds moves a number, deliberately: this is a pin on the
+ * committed output, not a summary of it.
+ */
+const SUBSECOND_DEFAULT = "unixepoch('subsecond')";
+const ANNOTATED_ON_UPDATE = "$onUpdate(() => /* @__PURE__ */ new Date())";
+const SUBSECOND_DEFAULTS = 6;
+const ON_UPDATE_COLUMNS = 4;
+const PLAIN_DATE_DEFAULT = ".default(new Date(";
+
+const occurrences = (source: string, needle: string) =>
+  source.split(needle).length - 1;
+
+describe("generator timestamp defaults", () => {
+  it("keeps the subsecond default on every timestamp column", () => {
+    expect(occurrences(COMMITTED, SUBSECOND_DEFAULT)).toBe(SUBSECOND_DEFAULTS);
+  });
+
+  it("annotates every $onUpdate as pure", () => {
+    // Both counts, so a plain `new Date()` replacing an annotated one fails
+    // rather than passing a total that still looks right.
+    expect(occurrences(COMMITTED, ANNOTATED_ON_UPDATE)).toBe(ON_UPDATE_COLUMNS);
+    expect(occurrences(COMMITTED, "$onUpdate(")).toBe(ON_UPDATE_COLUMNS);
+  });
+
+  it("never falls back to a plain clock read for a default", () => {
+    expect(occurrences(COMMITTED, PLAIN_DATE_DEFAULT)).toBe(0);
+  });
+});
