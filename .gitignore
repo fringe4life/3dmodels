@@ -5,7 +5,15 @@ node_modules
 .next
 .vercel
 .fallow
-.agents
+# Agent skills: the pointer stubs are tracked, and the bodies live on Kody —
+# the package is the source of truth. `references/` is where a skill mirrors its
+# body down, so the folder stays out of git by pattern instead of forcing every
+# skill to be re-included by name (#353). Installed vendor skills are the other
+# exception.
+.agents/*
+!.agents/skills/
+.agents/skills/fallow/
+.agents/skills/*/references/
 fallow-viz.html
 
 # TypeScript

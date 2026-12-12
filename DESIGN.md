@@ -12,10 +12,20 @@ Applies to anything that ships CSS or client-side browser behaviour: `theme/`, `
 
 ## Panda config
 
-`panda.config.ts` holds the assembly and the compiler switches; read them there rather than from a copy here. Two consequences matter when you debug styles:
+`panda.config.ts` holds the assembly and the compiler switches; read them there rather than from a copy here. Three consequences matter when you debug styles:
 
 - Names are hashed, so a class or CSS variable read from DevTools will not match the source spelling. Search for the `css()` call, not the hashed string.
 - Unused tokens and keyframes are optimized out, so a keyframe only survives if something references it. A one-off scroll or view-timeline animation belongs in a local `keyframes()` call; a shared one belongs in `theme/keyframes.ts`.
+- A change under `theme/` or to `panda.config.ts` is **not** picked up by a running dev server: the postcss driver keeps evaluating a stale bundled config, so new tokens never appear and a page can throw from code that was already deleted. Run `bunx panda build`, delete `.next`, then restart. A value that has to resolve at bundle time stays a plain literal — a helper module under `theme/` that builds it is what breaks the reload.
+
+## Panda behaviour that bites
+
+Four that fail silently, with no error to catch:
+
+- **Container conditions are min-width.** `@<containerName>/<sizeKey>` compiles to `@container <name> (min-inline-size: …)` — the wide state. A threshold named for a stacked layout applies that stack at desktop widths.
+- **A container cannot query itself.** An element that sets `containerType` needs a wrapper for the container and a child carrying the grid that uses the condition.
+- **Off-scale spacing becomes raw px, not a token.** A number missing from the preset scale is emitted as a pixel value and no token is created. Use an exact token, or a length string (`"4.75rem"`) when the value is deliberately bespoke.
+- **Atomic classes tie on specificity.** A base class and a conditional class that set the same property are both `(0,1,0)`, so whichever rule the generated sheet places later wins; a `@media (prefers-reduced-motion: reduce)` block inside the same `css()` call therefore does not reliably switch off a `_finePointer` animation. Make the non-default branch absent instead (`finePointerMotion` in `theme/conditions.ts`), or raise specificity with a parent plus descendant selector. Never rely on source order, and never reach for `!important`.
 
 ## Browser floor
 
