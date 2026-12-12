@@ -3,40 +3,46 @@ import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it, vi } from "bun:test";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { AuthButtons } from "../../../src/components/navbar/auth-buttons";
-import { signOutAction } from "../../../src/lib/auth/sign-out-action";
+
+type SignOut = NonNullable<ComponentProps<typeof AuthButtons>["signOut"]>;
+
+/**
+ * Injected, never `vi.mock`ed: Bun's `vi.mock`/`mock.module` replaces a module
+ * for the whole test process, so a stub registered here would shadow
+ * `signOutAction` in every later file and make a unit spec pass alone and fail
+ * in the suite (#343). The accept is the seam: the component takes the action
+ * as a prop, which is the only shape lint can enforce.
+ */
+const signOutMock = vi.fn(async () => ({}));
+
+const signOut = signOutMock as unknown as SignOut;
 
 afterEach(() => {
   cleanup();
+  signOutMock.mockClear();
 });
-
-/** Navbar sign-out uses `signOutAction`, not `authClient.signOut`. */
-vi.mock("@/lib/auth/sign-out-action", () => ({
-  signOutAction: vi.fn(async () => ({})),
-}));
 
 const renderAuthButtons = () => {
   render(
-    <AuthButtons transitionName="navbar-sign-out-desktop">
+    <AuthButtons signOut={signOut} transitionName="navbar-sign-out-desktop">
       <span>User avatar</span>
     </AuthButtons>,
   );
 };
 
 describe("AuthButtons sign out", () => {
-  it("calls signOutAction when the sign-out control is submitted", async () => {
+  it("calls the action when the sign-out control is submitted", async () => {
     const user = userEvent.setup();
     renderAuthButtons();
 
     await user.click(screen.getByRole("button", { name: /sign out/iu }));
-    expect(signOutAction).toHaveBeenCalledTimes(1);
+    expect(signOutMock).toHaveBeenCalledTimes(1);
   });
 
-  it("surfaces signOutAction serverError to the user", async () => {
-    const mockedSignOutAction = signOutAction as unknown as {
-      mockResolvedValueOnce: (value: { serverError: string }) => void;
-    };
-    mockedSignOutAction.mockResolvedValueOnce({
+  it("surfaces the action's serverError to the user", async () => {
+    signOutMock.mockResolvedValueOnce({
       serverError: "Sign out failed",
     });
 
