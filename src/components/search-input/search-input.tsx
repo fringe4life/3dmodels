@@ -53,6 +53,7 @@ const SearchInput = () => {
             className={square({
               animationDuration: "slow",
               animationIterationCount: "infinite",
+              animationTimingFunction: "linear",
               animationName: "spin",
               color: "text.muted",
               fontSize: "sm",

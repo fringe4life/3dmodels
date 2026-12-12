@@ -1,8 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
 import { db } from "@/db";
-import type { CategorySlug } from "@/db/brands";
 import type { DbCategory } from "@/db/schema/models";
+import type { CategorySlug } from "@/db/types";
 import type { Maybe } from "@/types";
 import { tryCatch } from "@/utils/try-catch";
 

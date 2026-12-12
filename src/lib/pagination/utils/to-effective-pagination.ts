@@ -1,4 +1,4 @@
-import { DEFAULT_CURSOR, DEFAULT_DIRECTION } from "@/lib/pagination/constants";
+import { DEFAULT_DIRECTION } from "@/lib/pagination/constants";
 import type { PaginationType } from "@/lib/pagination/types";
 
 type ToEffectivePaginationParams = PaginationType & {
@@ -13,7 +13,6 @@ const toEffectivePagination = ({
 }: ToEffectivePaginationParams): PaginationType => {
   if (!(cursor && cursorRowExists)) {
     return {
-      cursor: DEFAULT_CURSOR,
       direction: DEFAULT_DIRECTION,
       limit,
     };

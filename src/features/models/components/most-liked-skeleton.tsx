@@ -1,8 +1,8 @@
 import { css } from "@styled-system/css";
 import { token } from "@styled-system/tokens";
 import { Skeleton } from "@/components/skeleton";
+import { MOST_LIKED_LIMIT } from "@/features/models/constants";
 import { HeartButtonSkeleton } from "@/features/models/likes/components/heart-button-skeleton";
-import { MOST_LIKED_LIMIT } from "@/features/models/queries/get-most-liked-models";
 import {
   cardContainerClassName,
   cardSurfaceClassName,

@@ -75,6 +75,7 @@ updates:
           - "@varlock/nextjs-integration"
           - drizzle-kit
           - fallow
+          - fallow-type-aware
           - happy-dom
           - husky
           - lint-staged

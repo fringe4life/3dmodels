@@ -1,14 +1,14 @@
 import { EMPTY_LIST_LENGTH } from "@/constants";
 import type {
-  PaginationMetadata,
+  PaginationMetadataObject,
   ToPaginationParams,
 } from "@/lib/pagination/types";
 import type { Prettify } from "@/types";
 
-type ToPaginationResult<T> = Prettify<{
-  items: T[];
-  metadata: PaginationMetadata;
-}>;
+/** A page: items plus the same metadata every success payload carries. */
+type ToPaginationResult<out T> = Prettify<
+  PaginationMetadataObject & { items: T[] }
+>;
 
 const toPagination = <T>({
   items,
@@ -41,7 +41,7 @@ const toPagination = <T>({
 
 const isEmptyCatalog = <T>(
   result: ToPaginationResult<T>,
-  cursor: string,
+  cursor: string | undefined,
 ): boolean => result.items.length === EMPTY_LIST_LENGTH && !cursor;
 
 export { isEmptyCatalog, toPagination };

@@ -12,8 +12,8 @@
 import type { Route } from "next";
 import type { SearchParams } from "nuqs/server";
 import { createLoader } from "nuqs/server";
-import { listingHref } from "@/features/models/listing/listing-serialize";
-import { searchParamsParsers } from "@/features/models/listing-search-params";
+import { searchParamsParsers } from "@/features/models/search-params";
+import { listingHref } from "@/features/models/utils/listing-serialize";
 
 const loadListingCanonicalSearchParams = createLoader(searchParamsParsers);
 

@@ -2,8 +2,9 @@ import { css } from "@styled-system/css";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next/types";
 import { Suspend } from "@/components/suspend";
-import { ModelBackLink } from "@/features/models/back-link/model-back-link";
-import { ModelBackLinkSkeleton } from "@/features/models/back-link/model-back-link-skeleton";
+import { isModelSlug } from "@/db/utils/model-slug";
+import { ModelBackLink } from "@/features/models/components/model-back-link";
+import { ModelBackLinkSkeleton } from "@/features/models/components/model-back-link-skeleton";
 import { ModelDetail } from "@/features/models/components/model-detail";
 import { MODEL_NOT_FOUND } from "@/features/models/constants";
 import { toggleLike } from "@/features/models/likes/actions/toggle-like";
@@ -12,7 +13,6 @@ import { getAllModelSlugs } from "@/features/models/queries/get-all-model-slugs"
 import { getModelBySlug } from "@/features/models/queries/get-model-by-slug";
 import { PLACEHOLDER_IMAGE_SRC } from "@/lib/placeholder-image";
 
-// fallow-ignore-next-line
 export const instant = false;
 
 export const generateStaticParams = async () => await getAllModelSlugs();
@@ -21,6 +21,11 @@ export const generateMetadata = async ({
   params,
 }: PageProps<"/3d-models/[slug]">): Promise<Metadata> => {
   const { slug } = await params;
+
+  if (!isModelSlug(slug)) {
+    return MODEL_NOT_FOUND;
+  }
+
   const model = await getModelBySlug(slug);
 
   if (!model) {
@@ -52,6 +57,11 @@ const ModelDetailPage = async ({
   searchParams,
 }: PageProps<"/3d-models/[slug]">) => {
   const { slug } = await params;
+
+  // A route segment is untrusted: narrow it before it becomes a `ModelSlug`.
+  if (!isModelSlug(slug)) {
+    notFound();
+  }
 
   const model = await getModelBySlug(slug);
 

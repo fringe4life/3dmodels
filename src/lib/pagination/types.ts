@@ -5,14 +5,15 @@ export type Direction = "forward" | "backward";
 
 export type SortDirection = "asc" | "desc";
 
-export interface HasNextPage {
+interface HasNextPage {
   hasNextPage: boolean;
 }
 
-export interface HasPreviousPage {
+interface HasPreviousPage {
   hasPreviousPage: boolean;
 }
 
+/** The flags a page carries. Composed, never spelled out by a consumer. */
 export type PaginationMetadata = Prettify<HasNextPage & HasPreviousPage>;
 
 export interface PaginationMetadataObject {
@@ -25,8 +26,13 @@ export interface Limit {
 
 export type LimitItem = (typeof LIMITS)[number];
 
-export interface Cursor {
-  cursor: string;
+/**
+ * A cursor may or may not be set, and the kit does not know its type: a feature
+ * brands its own cursor (ADR-0001). Absent is `undefined` — there is no
+ * sentinel string that could be mistaken for a position.
+ */
+interface Cursor {
+  cursor?: string;
 }
 
 export interface DirectionState {
@@ -45,7 +51,8 @@ export interface PaginatedResultEmpty {
   type: "empty";
 }
 
-export type PaginatedResultSuccess<T> = Prettify<
+/** `out`: `items` is the only use of `T`. See `docs/TYPE-VARIANCE.md`. */
+export type PaginatedResultSuccess<out T> = Prettify<
   PaginationMetadataObject & {
     items: T[];
     type: "success";
@@ -57,16 +64,12 @@ export type PaginatedResult<T> =
   | PaginatedResultEmpty
   | PaginatedResultSuccess<T>;
 
-interface ListObject<T> {
+interface ListObject<out T> {
   items: List<T>;
 }
 
 export type RawPaginatedResult<T> = ListObject<T>;
 
-export interface Id {
-  id: string;
-}
-
-export type ToPaginationParams<T> = Prettify<
+export type ToPaginationParams<out T> = Prettify<
   ListObject<T> & Limit & Cursor & Partial<DirectionState>
 >;

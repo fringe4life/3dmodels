@@ -1,6 +1,8 @@
 "use server";
 
+import { returnValidationErrors } from "next-safe-action";
 import { maxLength, minLength, object, pipe, string } from "valibot";
+import { isModelSlug } from "@/db/utils/model-slug";
 import { toggleLikeForModel } from "@/features/models/likes/dal/toggle-like";
 import { authActionClient, formDataInput } from "@/lib/safe-action";
 import { invalidateAllModels } from "@/utils/cache-invalidation";
@@ -22,6 +24,14 @@ const likeSchema = object({
 const toggleLike = authActionClient
   .inputSchema(formDataInput(likeSchema))
   .stateAction(async ({ ctx: { user }, parsedInput: { slug } }) => {
+    // The hidden input is client-supplied, so it cannot be cast: it has to pass
+    // the same guard the detail route uses before it can become a `ModelSlug`.
+    if (!isModelSlug(slug)) {
+      returnValidationErrors(likeSchema, {
+        slug: { _errors: ["Unknown model"] },
+      });
+    }
+
     const result = await toggleLikeForModel(user.id, slug);
     invalidateAllModels();
     return result;

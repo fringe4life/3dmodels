@@ -32,6 +32,28 @@ _Avoid_: page, offset page
 Do not use for listings. The old 0-based offset index.
 _Avoid_: page index, page number
 
+## Structure
+
+**Feature**:
+A top-level product domain under `src/features/` — `models`, `categories`, `auth`. Owns any subset of **Slots**, including none.
+_Avoid_: module, domain folder, area
+
+**Sub-feature**:
+A domain nested inside a **Feature** that owns `actions/` or `dal/`. `models/likes` is the only one.
+_Avoid_: sub-module, child feature, section
+
+**Slot**:
+A folder in a **Feature** named for the kind of file it holds: `components`, `queries`, `dal`, `actions`, `hooks`, `utils`. Every folder inside a **Feature** is a **Slot** or a **Sub-feature**; a capability that fits in one slot is files in that slot, not a folder.
+_Avoid_: layer, bucket, zone
+
+**Query**:
+A read in `queries/` that returns the same rows for every visitor, cached with `"use cache"` or `"use cache: remote"`. It cannot learn who is looking. Rationale: ADR-0003.
+_Avoid_: fetch, getter, repository
+
+**DAL**:
+The `dal/` **Slot**: the only layer that learns who is looking. Reads per request, composes **Query** output with viewer state, returns the DTO a page renders. Rationale: ADR-0003.
+_Avoid_: service, repository, data layer
+
 ## Design
 
 **Baseline**:

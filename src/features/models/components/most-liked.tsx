@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { sectionHeadingClassName } from "@/components/section-heading";
 import { SectionLink } from "@/components/section-link";
-import { toListingRoute } from "@/features/models/listing/listing-path";
+import { toListingRoute } from "@/features/models/utils/listing-path";
 import { headerClassName, sectionClassName } from "./most-liked.styles";
 import { MostLikedList } from "./most-liked-list";
 import { MostLikedSkeleton } from "./most-liked-skeleton";

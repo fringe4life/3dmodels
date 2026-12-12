@@ -1,15 +1,16 @@
 import { describe, expect, it } from "bun:test";
-import { listingPaginationHrefs } from "../../../src/features/models/listing/listing-pagination-hrefs";
-import { listingHref } from "../../../src/features/models/listing/listing-serialize";
-import { DEFAULT_SORT } from "../../../src/features/models/sort/constants";
+import type { ModelId } from "../../../src/db/types";
+import { parseModelId } from "../../../src/db/utils/model-id";
+import { DEFAULT_SORT } from "../../../src/features/models/constants";
+import { listingPaginationHrefs } from "../../../src/features/models/utils/listing-pagination-hrefs";
+import { listingHref } from "../../../src/features/models/utils/listing-serialize";
 import {
-  DEFAULT_CURSOR,
   DEFAULT_DIRECTION,
   DEFAULT_LIMIT,
 } from "../../../src/lib/pagination/constants";
 
 const baseValues = {
-  cursor: DEFAULT_CURSOR,
+  cursor: null,
   direction: DEFAULT_DIRECTION,
   limit: DEFAULT_LIMIT,
   query: "",
@@ -21,7 +22,7 @@ describe("listingHref", () => {
     const href = listingHref(
       "/3d-models?cursor=01900000-0000-7000-8000-000000000001&direction=backward&query=dragon",
       {
-        cursor: DEFAULT_CURSOR,
+        cursor: null,
         direction: DEFAULT_DIRECTION,
         query: "dragon",
       },
@@ -35,7 +36,7 @@ describe("listingHref", () => {
       listingHref(
         "/3d-models?query=dragon&cursor=01900000-0000-7000-8000-000000000001",
         {
-          cursor: DEFAULT_CURSOR,
+          cursor: null,
           direction: DEFAULT_DIRECTION,
           sort: "popular",
         },
@@ -44,9 +45,20 @@ describe("listingHref", () => {
   });
 });
 
+/** Ids are `ModelId`s (ADR-0006: parsed, never cast), including in fixtures. */
+const modelId = (value: string): ModelId => {
+  const parsed = parseModelId(value);
+
+  if (!parsed) {
+    throw new Error(`fixture is not a UUID v7: ${value}`);
+  }
+
+  return parsed;
+};
+
 describe("listingPaginationHrefs", () => {
-  const firstId = "01900000-0000-7000-8000-000000000001";
-  const lastId = "01900000-0000-7000-8000-000000000002";
+  const firstId = modelId("01900000-0000-7000-8000-000000000001");
+  const lastId = modelId("01900000-0000-7000-8000-000000000002");
 
   it("builds next and previous hrefs from item ids", () => {
     const hrefs = listingPaginationHrefs({

@@ -17,7 +17,8 @@ import {
 import { useSyncInputToSearchParam } from "@/hooks/use-sync-search-param";
 import { processListingUrlSearchParams, resetPager } from "@/lib/listing-url";
 import {
-  cursorPaginationParsers,
+  cursorParser,
+  directionParser,
   queryParser,
 } from "@/lib/pagination/search-params";
 
@@ -28,7 +29,8 @@ type TransitionType = "search-clear" | "search-debounce" | "search-submit";
 /** Client write path: merge onto location.search so sort/limit survive (shared with listingHref cleanup). */
 const serializeSearchWrite = createSerializer(
   {
-    ...cursorPaginationParsers,
+    ...cursorParser,
+    ...directionParser,
     ...queryParser,
   },
   {

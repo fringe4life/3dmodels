@@ -1,4 +1,4 @@
-import { signUpAction } from "@/features/auth/actions/sign-up-action";
+import { signUpAction } from "@/features/auth/actions/sign-up";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { AuthFooterLink } from "@/features/auth/components/auth-footer-link";
 import type { AuthFormField } from "@/features/auth/components/auth-form";

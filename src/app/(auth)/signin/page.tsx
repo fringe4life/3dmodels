@@ -1,5 +1,5 @@
 import { css } from "@styled-system/css";
-import { signInAction } from "@/features/auth/actions/sign-in-action";
+import { signInAction } from "@/features/auth/actions/sign-in";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { AuthFooterLink } from "@/features/auth/components/auth-footer-link";
 import type { AuthFormField } from "@/features/auth/components/auth-form";

@@ -1,7 +1,7 @@
 import { css } from "@styled-system/css";
 import type { Route } from "next";
 import Link from "next/link";
-import type { LIMITS } from "@/lib/pagination/constants";
+import type { LimitItem } from "@/lib/pagination/types";
 
 const limitControlClass = css({
   _focusVisible: {
@@ -43,11 +43,11 @@ const limitOptionClass = css({
 
 interface LimitOption {
   href: Route;
-  value: (typeof LIMITS)[number];
+  value: LimitItem;
 }
 
 interface PaginationLimitControlProps {
-  currentLimit: (typeof LIMITS)[number];
+  currentLimit: LimitItem;
   options: LimitOption[];
 }
 
@@ -71,5 +71,5 @@ const PaginationLimitControl = ({
   </nav>
 );
 
-export type { LimitOption, PaginationLimitControlProps };
+export type { LimitOption };
 export { PaginationLimitControl };

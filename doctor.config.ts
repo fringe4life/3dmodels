@@ -22,14 +22,9 @@ export default {
       },
 
       {
-        files: [
-          "src/features/auth/actions/sign-in-action.ts",
-          "src/features/auth/actions/sign-up-action.ts",
-        ],
-        rules: ["react-doctor/nextjs-no-redirect-in-try-catch"],
-      },
-      {
         files: ["src/lib/auth/sign-out-action.ts"],
+        // Idempotent on purpose: actionClient, not authActionClient, because
+        // /sign-out succeeds without a session. See ADR-0004.
         rules: ["react-doctor/server-auth-actions"],
       },
     ],

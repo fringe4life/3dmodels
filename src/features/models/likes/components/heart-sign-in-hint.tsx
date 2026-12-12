@@ -1,3 +1,4 @@
+import type { ModelSlug } from "@/db/types";
 import { sanitiseName } from "@/utils/sanitise-name";
 import {
   heartAnchorStyle,
@@ -5,7 +6,7 @@ import {
 } from "./heart-button-recipe";
 
 interface HeartSignInHintProps {
-  slug: string;
+  slug: ModelSlug;
 }
 
 const HEART_SIGN_IN_HINT = "Sign in to like this model";

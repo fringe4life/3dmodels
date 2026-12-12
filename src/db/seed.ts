@@ -2,12 +2,13 @@
 import { sql } from "drizzle-orm";
 import { EMPTY_LIST_LENGTH } from "@/constants";
 import { db } from "@/db";
-import { toCategorySlug } from "@/db/brands";
 import { CATEGORIES } from "@/db/categories";
 import type { NewLike } from "@/db/schema/likes";
 import { likes } from "@/db/schema/likes";
 import { categories, models } from "@/db/schema/models";
 import { modelsData } from "@/db/seed-data/models";
+import { toCategorySlug } from "@/db/utils/category-slug";
+import { toModelSlug } from "@/db/utils/model-slug";
 
 async function seed() {
   try {
@@ -48,6 +49,7 @@ async function seed() {
       return {
         ...rest,
         categorySlug: toCategorySlug(categorySlug),
+        slug: toModelSlug(rest.slug),
         userId: randomUser.id,
       };
     });

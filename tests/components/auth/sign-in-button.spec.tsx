@@ -3,7 +3,7 @@ import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it, vi } from "bun:test";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { signInGithubAction } from "../../../src/features/auth/actions/sign-in-github-action";
+import { signInGithubAction } from "../../../src/features/auth/actions/sign-in-github";
 import { SignInButton } from "../../../src/features/auth/components/sign-in-button";
 
 afterEach(() => {
@@ -12,7 +12,7 @@ afterEach(() => {
 
 const successResult = {};
 
-vi.mock("@/features/auth/actions/sign-in-github-action", () => ({
+vi.mock("@/features/auth/actions/sign-in-github", () => ({
   signInGithubAction: vi.fn(async () => successResult),
 }));
 

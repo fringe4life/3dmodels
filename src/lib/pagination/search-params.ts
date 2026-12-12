@@ -1,12 +1,9 @@
 import {
-  createParser,
   parseAsNumberLiteral,
   parseAsString,
   parseAsStringLiteral,
 } from "nuqs/server";
-import { parseModelId } from "@/db/brands";
 import {
-  DEFAULT_CURSOR,
   DEFAULT_DIRECTION,
   DEFAULT_LIMIT,
   DIRECTIONS,
@@ -22,17 +19,18 @@ export const limitParser = {
   limit: parseAsNumberLiteral(LIMITS).withDefault(DEFAULT_LIMIT),
 };
 
-const parseAsListingCursor = createParser<string>({
-  parse: (value): string | null => {
-    if (value === DEFAULT_CURSOR) {
-      return DEFAULT_CURSOR;
-    }
-    return parseModelId(value) ?? null;
-  },
-  serialize: (value) => value,
-}).withDefault(DEFAULT_CURSOR);
-
-export const cursorPaginationParsers = {
-  cursor: parseAsListingCursor,
+export const directionParser = {
   direction: parseAsStringLiteral(DIRECTIONS).withDefault(DEFAULT_DIRECTION),
+};
+
+/**
+ * Opaque cursor, for writers that only reset the pager. A feature that reads a
+ * cursor narrows this to its own brand rather than teaching the kit the type.
+ *
+ * No default on purpose: nuqs models "absent" as `null`, so resetting the pager
+ * writes `null` and the key leaves the URL, with no empty-string stand-in that
+ * could be mistaken for a cursor.
+ */
+export const cursorParser = {
+  cursor: parseAsString,
 };

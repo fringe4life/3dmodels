@@ -1,6 +1,7 @@
 import { integer, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
-import { user } from "./auth";
-import { models } from "./models";
+import { user } from "@/db/schema/auth";
+import { models } from "@/db/schema/models";
+import type { ModelSlug, UserId } from "@/db/types";
 
 export const likes = sqliteTable(
   "likes",
@@ -10,9 +11,11 @@ export const likes = sqliteTable(
       .$defaultFn(() => new Date()),
     id: integer("id").primaryKey({ autoIncrement: true }),
     modelSlug: text("model_slug")
+      .$type<ModelSlug>()
       .notNull()
       .references(() => models.slug, { onDelete: "cascade" }),
     userId: text("user_id")
+      .$type<UserId>()
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
   },

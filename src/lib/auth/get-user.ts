@@ -2,6 +2,7 @@ import { navigation } from "next/cache";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
+import { toUserId } from "@/db/utils/user-id";
 import { auth } from "@/lib/auth";
 import type {
   AuthenticatedState,
@@ -29,7 +30,7 @@ const getUser = cache(async (): Promise<UserAuthState> => {
 
   return {
     isAuthenticated: true,
-    user: session.user,
+    user: { ...session.user, id: toUserId(session.user.id) },
   } satisfies AuthenticatedState;
 });
 

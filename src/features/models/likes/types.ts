@@ -1,3 +1,4 @@
+import type { ModelSlug } from "@/db/types";
 import type { Prettify } from "@/types";
 import type { toggleLike } from "./actions/toggle-like";
 
@@ -12,7 +13,7 @@ export interface Likes {
 export type HeartButtonAdditionalProps = Prettify<
   Likes & {
     disableTransition?: boolean;
-    slug: string;
+    slug: ModelSlug;
     toggleAction: typeof toggleLike;
   }
 >;

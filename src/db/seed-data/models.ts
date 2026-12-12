@@ -5,8 +5,10 @@ import { MODEL_SLUGIFY_OPTIONS } from "@/lib/slugify";
 import type { Prettify } from "@/types";
 
 type SeedModel = Prettify<
-  Omit<Model, "userId" | "likes" | "categorySlug" | "id"> & {
+  Omit<Model, "userId" | "likes" | "categorySlug" | "id" | "slug"> & {
     categorySlug: Category["slug"];
+    /** Derived from `name` by `slugify`; minted into a `ModelSlug` at the insert in `db/seed.ts`. */
+    slug: string;
   }
 >;
 

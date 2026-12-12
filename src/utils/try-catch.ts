@@ -1,8 +1,9 @@
-interface Success<T> {
+/** `out`: the payload only leaves the type. See `docs/TYPE-VARIANCE.md`. */
+interface Success<out T> {
   data: T;
   error: null;
 }
-interface Failure<E = unknown> {
+interface Failure<out E = unknown> {
   data: null;
   error: E;
 }

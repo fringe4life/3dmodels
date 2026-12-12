@@ -1,12 +1,12 @@
 import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
-import { isCategorySlug } from "@/db/brands";
+import { isCategorySlug } from "@/db/utils/category-slug";
 import { CategoriesBlockTransition } from "@/features/categories/components/categories-block-transition";
 import { CATEGORY_NOT_FOUND } from "@/features/categories/constants";
 import { getAllCategorySlugs } from "@/features/categories/queries/get-all-category-slugs";
 import { getCategoryBySlug } from "@/features/categories/queries/get-category-by-slug";
 import { ModelsView } from "@/features/models/components/models-view";
-import { canonicalPathForListing } from "@/features/models/listing/listing-canonical";
+import { canonicalPathForListing } from "@/features/models/utils/listing-canonical";
 
 export const generateStaticParams = async () => await getAllCategorySlugs();
 

@@ -1,11 +1,11 @@
 import type { Route } from "next";
 import type { SearchParams } from "nuqs/server";
 import { createLoader, createSerializer, parseAsString } from "nuqs/server";
-import { isModelSlug } from "@/db/is-model-slug";
+import { isModelSlug } from "@/db/utils/model-slug";
 import {
   DEFAULT_LISTING_HREF,
   toListingRoute,
-} from "@/features/models/listing/listing-path";
+} from "@/features/models/utils/listing-path";
 
 /** Detail-page query key carrying the listing path (+ search) to restore. */
 const fromSearchParamsParsers = {
@@ -26,8 +26,8 @@ const MODEL_DETAIL_PATH = /^\/3d-models\/(?<slug>[^/]+)$/u;
  */
 const isModelDetailRoute = (href: string): href is Route => {
   try {
-    const url = new URL(href, "http://local.invalid");
-    if (url.origin !== "http://local.invalid") {
+    const url = new URL(href, "https://local.invalid");
+    if (url.origin !== "https://local.invalid") {
       return false;
     }
 

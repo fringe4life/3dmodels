@@ -1,11 +1,16 @@
 import type { Route } from "next";
 import type { LimitOption } from "@/components/pagination/pagination-limit-control";
-import type { ListingSearchValues } from "@/features/models/listing/listing-serialize";
-import { listingHref } from "@/features/models/listing/listing-serialize";
+import type { ModelId } from "@/db/types";
+import type { ListingSearchValues } from "@/features/models/utils/listing-serialize";
+import { listingHref } from "@/features/models/utils/listing-serialize";
 import { LIMITS } from "@/lib/pagination/constants";
-import type { Id } from "@/lib/pagination/types";
 
-interface ListingPaginationHrefsParams<T extends Id> {
+/** A page item whose id is the cursor (ADR-0001). */
+interface CursorItem {
+  id: ModelId;
+}
+
+interface ListingPaginationHrefsParams<T extends CursorItem> {
   base: Route;
   hasNextPage: boolean;
   hasPreviousPage: boolean;
@@ -20,7 +25,7 @@ interface ListingPaginationHrefs {
   previousHref: Route | null;
 }
 
-const listingPaginationHrefs = <T extends Id>({
+const listingPaginationHrefs = <T extends CursorItem>({
   base,
   hasNextPage,
   hasPreviousPage,

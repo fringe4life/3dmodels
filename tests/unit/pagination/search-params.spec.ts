@@ -5,10 +5,12 @@ import {
   testParseThenSerialize,
   testSerializeThenParse,
 } from "nuqs/testing";
-import { searchParamsCache } from "../../../src/features/models/listing-search-params";
-import { sortParser } from "../../../src/features/models/sort/sort-search-params";
 import {
   cursorPaginationParsers,
+  searchParamsCache,
+  sortParser,
+} from "../../../src/features/models/search-params";
+import {
   limitParser,
   queryParser,
 } from "../../../src/lib/pagination/search-params";
@@ -30,9 +32,6 @@ describe("listing search param parsers", () => {
         SAMPLE_CURSOR,
       ),
     ).toBe(true);
-    expect(testParseThenSerialize(cursorPaginationParsers.cursor, "")).toBe(
-      true,
-    );
   });
 
   it("keeps direction parse/serialize bijective", () => {
@@ -64,6 +63,9 @@ describe("listing search param parsers", () => {
     expect(() => testParseThenSerialize(limitParser.limit, "7")).toThrow();
     expect(() => testParseThenSerialize(sortParser.sort, "nope")).toThrow();
     expect(() =>
+      testParseThenSerialize(cursorPaginationParsers.cursor, ""),
+    ).toThrow();
+    expect(() =>
       testParseThenSerialize(cursorPaginationParsers.direction, "sideways"),
     ).toThrow();
     expect(() =>
@@ -81,7 +83,7 @@ describe("listing search param parsers", () => {
 describe("searchParamsCache.parse", () => {
   it("fills listing defaults when keys are missing", () => {
     expect(searchParamsCache.parse({})).toEqual({
-      cursor: "",
+      cursor: null,
       direction: "forward",
       limit: 10,
       query: "",
@@ -116,7 +118,7 @@ describe("searchParamsCache.parse", () => {
         sort: "nope",
       }),
     ).toEqual({
-      cursor: "",
+      cursor: null,
       direction: "forward",
       limit: 10,
       query: "",

@@ -4,7 +4,7 @@
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+`next dev` restores this block if you remove it. Commit it with your changes to keep the working tree clean.
 
 <!-- END:nextjs-agent-rules -->
 
@@ -17,8 +17,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | Canonicals, sitemap, robots                     | `docs/SEO.md`                                                | touching listing query state, `generateMetadata`, or the sitemap and robots routes |
 | Listing URL shape, cursor paging                | `docs/adr/0001-cursor-pagination.md`                         | changing `query`, `sort`, `cursor`, `direction` or `limit`                         |
 | Auth, OAuth, sessions                           | `src/lib/auth`, `src/app/api/[[...slugs]]`                   | touching Better Auth or session code; Better Auth's own docs are authoritative     |
+| Action error handling, `tryCatch` scope         | `docs/adr/0004-action-errors-have-one-lane.md`               | changing how an action reports failure                                             |
+| Brands, mints, guards, brand casts              | `docs/adr/0006-a-brand-arrives-by-parse-or-a-named-mint.md`  | adding a branded id or slug, or a `toXxx` / `isXxx`                                |
 | Environment, secrets                            | `docs/VARLOCK.md`                                            | touching `.env.schema`, Varlock or CI env                                          |
 | Cache tags, invalidation, `sort=popular`        | `src/utils/cache-invalidation.ts`, `src/features/models/dal` | changing a `cacheTag` / `cacheLife` or the invalidation path                       |
+| `in` / `out` on a generic                       | `docs/TYPE-VARIANCE.md`                                      | annotating a generic, or reading `TS2636` / `TS2637`                               |
 
 ## Agent skills
 
@@ -33,3 +36,11 @@ Default five-role triage vocabulary. See `docs/agents/triage-labels.md`.
 ### Domain docs
 
 Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

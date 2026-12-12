@@ -2,14 +2,15 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { likes } from "@/db/schema/likes";
 import { models } from "@/db/schema/models";
+import type { ModelSlug, UserId } from "@/db/types";
 import type { Prettify } from "@/types";
 import type { HasLiked, Likes } from "../types";
 
 type ToggleLikeResult = Prettify<Likes & HasLiked>;
 
 export const toggleLikeForModel = async (
-  userId: string,
-  slug: string,
+  userId: UserId,
+  slug: ModelSlug,
 ): Promise<ToggleLikeResult> =>
   db.transaction(async (tx) => {
     const [removed] = await tx

@@ -1,25 +1,24 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import type { ModelId } from "../brands";
-import type { Category } from "../categories";
-import { CATEGORIES } from "../categories";
-import { createId, UUID_V7_LENGTH } from "../create-id";
-import { user } from "./auth";
-
-const categorySlugValues = CATEGORIES.map((category) => category.slug) as [
-  Category["slug"],
-  ...Category["slug"][],
-];
+import { CATEGORY_SLUGS } from "@/db/categories";
+import { UUID_V7_LENGTH } from "@/db/constants";
+import { user } from "@/db/schema/auth";
+import type { CategorySlug, ModelId, ModelSlug, UserId } from "@/db/types";
+import { createId } from "@/db/utils/model-id";
 
 export const categories = sqliteTable("categories", {
   displayName: text("display_name").notNull(),
   id: integer("id").primaryKey({ autoIncrement: true }),
-  slug: text("slug", { enum: categorySlugValues }).notNull().unique(),
+  slug: text("slug", { enum: CATEGORY_SLUGS })
+    .$type<CategorySlug>()
+    .notNull()
+    .unique(),
 });
 
 export const models = sqliteTable(
   "models",
   {
-    categorySlug: text("category_slug", { enum: categorySlugValues })
+    categorySlug: text("category_slug", { enum: CATEGORY_SLUGS })
+      .$type<CategorySlug>()
       .notNull()
       .references(() => categories.slug),
     dateAdded: integer("date_added", { mode: "timestamp_ms" })
@@ -33,8 +32,9 @@ export const models = sqliteTable(
     image: text("image").notNull(),
     likes: integer("likes").notNull().default(0),
     name: text("name").notNull().unique(),
-    slug: text("slug").notNull().unique(),
+    slug: text("slug").$type<ModelSlug>().notNull().unique(),
     userId: text("user_id")
+      .$type<UserId>()
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
   },

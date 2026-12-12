@@ -1,4 +1,4 @@
-import { getLikedSlugsForUser } from "@/features/models/likes/queries/like-status";
+import { getLikedSlugsForUser } from "@/features/models/likes/dal/like-status";
 import { withLikeStatuses } from "@/features/models/likes/with-like-status";
 import { getMostLikedModels } from "@/features/models/queries/get-most-liked-models";
 import type { ModelWithLikeStatus } from "@/features/models/types";

@@ -4,7 +4,7 @@ import { ViewTransition } from "react";
 import { HasAuthSuspense } from "@/lib/auth/has-auth";
 import { sanitiseName } from "@/utils/sanitise-name";
 import { DEFAULT_HAS_LIKED } from "../constants";
-import { getHasLikedStatus } from "../queries/like-status";
+import { getHasLikedStatus } from "../dal/like-status";
 import type { HeartButtonAdditionalProps } from "../types";
 import { HeartButtonClient } from "./heart-button-client";
 import { HeartButtonSkeleton } from "./heart-button-skeleton";
