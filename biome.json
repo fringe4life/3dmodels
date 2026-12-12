@@ -63,6 +63,26 @@
           }
         }
       }
+    },
+    {
+      "includes": ["tests/components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/lib/**", "**/src/lib/**"],
+                    "message": "A component spec must not reach into src/lib (#343). Bun's `vi.mock`/`mock.module` replaces a module for the whole test process, so stubbing e.g. `@/lib/auth/sign-out-action` here makes a unit spec that wants the real module pass alone and fail in the full run. Inject the action as a prop instead — `AuthButtons` takes `signOut` for exactly this."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "files": {

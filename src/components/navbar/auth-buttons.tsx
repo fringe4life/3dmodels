@@ -10,11 +10,22 @@ import { signOutAction } from "@/lib/auth/sign-out-action";
 import type { Children } from "@/types";
 
 type AuthButtonsProps = Children & {
+  /**
+   * The action the form submits, defaulting to the real server action. A
+   * component spec passes its own stub: Bun's `vi.mock`/`mock.module` replaces
+   * a module for the whole test process, so stubbing `signOutAction` here would
+   * shadow it in every later file (#343).
+   */
+  signOut?: typeof signOutAction;
   transitionName: string;
 };
 
-const AuthButtons = ({ children, transitionName }: AuthButtonsProps) => {
-  const { formAction, isPending, result } = useStateAction(signOutAction);
+const AuthButtons = ({
+  children,
+  signOut = signOutAction,
+  transitionName,
+}: AuthButtonsProps) => {
+  const { formAction, isPending, result } = useStateAction(signOut);
 
   return (
     <div className={hstack({ gap: 2 })}>
