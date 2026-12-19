@@ -1,4 +1,3 @@
-import { viewTransition } from "@styled-system/css";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,20 +10,18 @@ import { PLACEHOLDER_IMAGE_SRC } from "@/lib/placeholder-image";
 import type { Prettify } from "@/types";
 import { sanitiseName } from "@/utils/sanitise-name";
 import type { ModelWithLikeStatus } from "../types";
+import * as card from "./card-parts.css";
 import {
   MODEL_CARD_IMAGE_SIZES,
-  modelCardCategory,
   modelCardContainer,
   modelCardDescription,
-  modelCardImage,
-  modelCardLikeRow,
-  modelCardLinkOverlay,
+  modelCardEnter,
+  modelCardExit,
   modelCardMedia,
   modelCardMeta,
   modelCardSurface,
   modelCardTitle,
-  modelCardTitleLink,
-} from "./model-card.styles";
+} from "./model-card.css";
 
 type ModelCardProps = Prettify<
   IsAuthenticated & {
@@ -33,26 +30,6 @@ type ModelCardProps = Prettify<
     priority?: boolean;
   }
 >;
-
-const modelCardEnter = viewTransition({
-  new: {
-    _only: {
-      "--slide-distance": "-20px",
-      animationDuration: "slow",
-      animationName: "fade-in, slide-in",
-    },
-  },
-});
-
-const modelCardExit = viewTransition({
-  old: {
-    _only: {
-      "--slide-distance": "20px",
-      animationDuration: "slow",
-      animationName: "fade-out, slide-out",
-    },
-  },
-});
 
 const ModelCard = ({
   href,
@@ -78,7 +55,7 @@ const ModelCard = ({
             <div className={modelCardMedia}>
               <Image
                 alt={name}
-                className={modelCardImage}
+                className={card.image}
                 fill
                 priority={priority}
                 sizes={MODEL_CARD_IMAGE_SIZES}
@@ -89,18 +66,18 @@ const ModelCard = ({
 
           <ViewTransition name={`model-title-${transitionSlug}`}>
             <h2 className={modelCardTitle}>
-              <Link className={modelCardTitleLink} href={href}>
+              <Link className={card.titleLink} href={href}>
                 {name}
-                <span className={modelCardLinkOverlay} />
+                <span className={card.linkOverlay} />
               </Link>
             </h2>
           </ViewTransition>
           <p className={modelCardDescription}>{description}</p>
           <div className={modelCardMeta}>
-            <div className={modelCardCategory}>
+            <div className={card.category}>
               <Pill>{categoryDisplayName}</Pill>
             </div>
-            <div className={modelCardLikeRow}>
+            <div className={card.likeRow}>
               <HeartButtonClient
                 hasLiked={hasLiked}
                 isAuthenticated={isAuthenticated}

@@ -2,7 +2,7 @@ import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it } from "bun:test";
 import { cleanup, render, screen } from "@testing-library/react";
 import { ModelCard } from "../../../src/features/models/components/model-card";
-import { MODEL_CARD_IMAGE_SIZES } from "../../../src/features/models/components/model-card.styles";
+import { MODEL_CARD_IMAGE_SIZES } from "../../../src/features/models/components/model-card.css";
 
 const model = {
   categoryDisplayName: "Toys & Games",

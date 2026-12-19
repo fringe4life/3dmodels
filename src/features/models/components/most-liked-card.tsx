@@ -9,21 +9,17 @@ import { modelDetailHref } from "@/features/models/utils/back-link-from-search-p
 import type { IsAuthenticated } from "@/lib/auth/types";
 import { PLACEHOLDER_IMAGE_SRC } from "@/lib/placeholder-image";
 import type { Prettify } from "@/types";
+import * as card from "./card-parts.css";
 import {
   cardContainerClassName,
   cardSurfaceClassName,
-  categoryClassName,
   copyClassName,
   descriptionClassName,
-  imageClassName,
-  likeRowClassName,
-  linkOverlayClassName,
   MOST_LIKED_IMAGE_SIZES,
   mediaClassName,
   metaClassName,
   titleClassName,
-  titleLinkClassName,
-} from "./most-liked.styles";
+} from "./most-liked.css";
 
 type MostLikedCardProps = Prettify<
   IsAuthenticated & {
@@ -55,7 +51,7 @@ const MostLikedCard = ({
       <div className={mediaClassName}>
         <Image
           alt={name}
-          className={imageClassName}
+          className={card.image}
           fill
           sizes={MOST_LIKED_IMAGE_SIZES}
           src={image || PLACEHOLDER_IMAGE_SRC}
@@ -64,19 +60,19 @@ const MostLikedCard = ({
       <div className={copyClassName}>
         <h3 className={titleClassName}>
           <Link
-            className={titleLinkClassName}
+            className={card.titleLink}
             href={modelDetailHref(slug, returnTo)}
           >
             {name}
-            <span className={linkOverlayClassName} />
+            <span className={card.linkOverlay} />
           </Link>
         </h3>
         <p className={descriptionClassName}>{description}</p>
         <div className={metaClassName}>
-          <div className={categoryClassName}>
+          <div className={card.category}>
             <Pill>{categoryDisplayName}</Pill>
           </div>
-          <div className={likeRowClassName}>
+          <div className={card.likeRow}>
             <HeartButtonClient
               hasLiked={hasLiked}
               isAuthenticated={isAuthenticated}
