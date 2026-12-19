@@ -20,6 +20,7 @@ globalStyle("code, kbd, pre, samp", {
 });
 // Preserve the names used by unported views.
 const animations = {
+  spin: { to: { transform: "rotate(360deg)" } },
   "fade-in": {
     from: {
       filter: "blur(2px)",
