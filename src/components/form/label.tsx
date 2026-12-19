@@ -1,21 +1,13 @@
-import { css, cx } from "@styled-system/css";
+import * as styles from "./form.css";
 
 const Label = ({
   children,
   htmlFor,
-  className,
+  className = "",
   ...props
 }: React.LabelHTMLAttributes<HTMLLabelElement>) => (
   <label
-    className={cx(
-      css({
-        color: "text.secondary",
-        display: "block",
-        fontSize: "sm",
-        fontWeight: "medium",
-      }),
-      className,
-    )}
+    className={`${styles.label} ${className}`}
     htmlFor={htmlFor}
     {...props}
   >

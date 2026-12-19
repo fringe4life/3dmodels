@@ -1,10 +1,10 @@
-import { css } from "@styled-system/css";
 import type {
   FlattenedValidationErrors,
   InferSafeActionFnResult,
 } from "next-safe-action";
 import { ViewTransition } from "react";
 import { EMPTY_LIST_LENGTH } from "@/constants";
+import * as styles from "./form.css";
 
 interface FlattenedFieldErrorProbe {
   _: { _errors?: string[] };
@@ -30,17 +30,19 @@ type ActionFieldErrorsOf<TAction extends SafeActionFnLike> =
 
 interface FieldErrorProps {
   fieldErrors?: ActionFieldErrors;
+  id?: string;
   name: string;
 }
 
-const FieldError = ({ fieldErrors, name }: FieldErrorProps) => {
+const FieldError = ({ fieldErrors, id, name }: FieldErrorProps) => {
   const fieldError = fieldErrors?.[name];
   let fieldErrorElement: React.ReactNode = null;
   if (fieldError && fieldError.length > EMPTY_LIST_LENGTH) {
     fieldErrorElement = (
       <span
-        className={css({ color: "error", flex: "1", fontSize: "sm" })}
+        className={styles.fieldError}
         data-testid={`field-error-${name}`}
+        id={id}
         role="alert"
       >
         {fieldError[0]}
