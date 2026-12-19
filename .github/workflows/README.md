@@ -78,9 +78,9 @@ What each one proves:
 
 `perf:certify` needs a candidate URL: a dispatch input, or the repository variable `PERF_CERTIFY_CANDIDATE` for label runs (`PERF_CERTIFY_BASELINE` overrides the Panda production default). It is the only workflow that pins Node 22 through `actions/setup-node`: `lighthouse@13` needs >= 22.19 and the harness spawns it with `process.execPath`, while the runner image's default Node is older. `VE cutover` and both look-parity workflows provision Bun only — the analyzer snapshot, the snapshot export and the production server all run on it ([#334](https://github.com/fringe4life/3dmodels/issues/334)).
 
-### Required-check wiring (human Settings — agents cannot click)
+### Required-check wiring
 
-1. **Migration branch**: a ruleset for `migrate/vanilla-extract` requiring `Static / checks` and `Look parity / screenshots`.
+1. **Migration branch**: `migrate/vanilla-extract` started from [green Panda main at `3ac0265`](https://github.com/fringe4life/3dmodels/actions/runs/50490109979). Its [ruleset](https://github.com/fringe4life/3dmodels/rules/29983537) requires `Static / checks` and `Look parity / screenshots` and blocks force pushes and deletion. GitHub stores the job names `checks` and `screenshots` with GitHub Actions as the source. On a PR into this branch, verify that `checks` ran under Static; the README workflow also calls its job `checks` but only targets `main`.
 2. **Final PR into `main`**: `Look parity / screenshots`, `Perf certify / certify` and `VE cutover / cutover` green before it leaves draft. Look parity is the always-running Turbopack build; the other two are label-triggered, so put their run URLs on the PR.
 3. **Cutover PR**: widen `Static`'s triggers to every PR into `main`, and update the `main` ruleset to require `Static / checks` only.
 4. **Post-merge follow-up**: delete `ve-cutover.yml` and its script, drop `Look parity / screenshots` from any required set, and retire look parity with the redesign.
