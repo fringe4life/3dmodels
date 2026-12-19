@@ -60,24 +60,20 @@ Settings rows are **not** proven by this file — confirm in the linked UI.
 
 ## Migration sync (#381)
 
-On a push to `main`, [Sync migration](./sync-migration.yml) compares `migrate/vanilla-extract...main`. One open PR uses this repository's `main` as its head, so later pushes update it automatically. An empty diff opens nothing and closes an existing Actions bot sync if a revert emptied it. The job never checks out code, pushes or merges.
-
-Before enabling it, the owner must allow GitHub Actions to create PRs under [Actions → General](https://github.com/fringe4life/3dmodels/settings/actions). Keep the default token read-only. If GitHub requests approval on the bot PR, a writer must select **Approve workflows to run**. Verify `Static / checks` and `Look parity / screenshots` ran and passed. Use a **merge commit** to preserve ancestry; see the [session and conflict policy](../../.agents/skills/sync-migrate-vanilla-extract/SKILL.md).
-
-Only `@fringe4life` merges the final PR into `main`. Delete `sync-migration.yml` and regenerate `actions.lock` in that PR. After cutover, verify the workflow is gone and restore the previous PR creation setting if nothing else needs it.
+`sync-migration.yml` is deleted in the cutover PR so a merge into `main` cannot open a reverse sync. Restore the previous Actions "allow GitHub Actions to create PRs" setting if nothing else needs it.
 
 ## Migration gate set (#275)
 
 Static, Fallow and the shared [look-parity app action](../actions/look-parity-app/action.yml) install without code generation. Both comparison and golden generation use that action. The cutover checker rejects Panda codegen in workflows and composite actions ([#298](https://github.com/fringe4life/3dmodels/issues/298), option 2); the screenshot gate stays in place.
 
-The Panda → vanilla-extract port ([#263](https://github.com/fringe4life/3dmodels/issues/263)) adds gates that live on the migration branch. Nothing here is required on `main` until the cutover PR widens it.
+The Panda → vanilla-extract port ([#263](https://github.com/fringe4life/3dmodels/issues/263)) widens Static on this cutover. Look parity stays until the redesign. VE cutover is one-shot.
 
-| Check                       | Workflow           | Triggers                                                                     | Blocks                                                        |
-| --------------------------- | ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `Static / checks`           | `static.yml`       | push to `migrate/vanilla-extract`; PRs whose head **or** base is that branch | every push / sync PR on the branch, and the final PR          |
-| `Look parity / screenshots` | `look-parity.yml`  | already on both branches                                                     | every push / sync PR on the branch; the final PR into `main`  |
-| `Perf certify / certify`    | `perf-certify.yml` | `perf:certify` label, or dispatch                                            | optional diagnostic; does **not** block the port              |
-| `VE cutover / cutover`      | `ve-cutover.yml`   | `ve-cutover` label, or dispatch                                              | the final PR into `main`; deleted in the post-merge follow-up |
+| Check                       | Workflow           | Triggers                                              | Blocks                                                           |
+| --------------------------- | ------------------ | ----------------------------------------------------- | ---------------------------------------------------------------- |
+| `Static / checks`           | `static.yml`       | every pull_request; push to `migrate/vanilla-extract` | this PR; every later PR into `main` once the ruleset requires it |
+| `Look parity / screenshots` | `look-parity.yml`  | already on both branches                              | every push / sync PR on the branch; the final PR into `main`     |
+| `Perf certify / certify`    | `perf-certify.yml` | `perf:certify` label, or dispatch                     | optional diagnostic; does **not** block the port                 |
+| `VE cutover / cutover`      | `ve-cutover.yml`   | `ve-cutover` label, or dispatch                       | the final PR into `main`; deleted in the post-merge follow-up    |
 
 What each one proves:
 
@@ -94,10 +90,10 @@ It is the only workflow that pins Node 22 through `actions/setup-node`: `lightho
 
 1. **Migration branch**: `migrate/vanilla-extract` started from [green Panda main at `3ac0265`](https://github.com/fringe4life/3dmodels/actions/runs/50490109979). Its [ruleset](https://github.com/fringe4life/3dmodels/rules/29983537) requires `Static / checks` and `Look parity / screenshots` and blocks force pushes and deletion. GitHub stores the job names `checks` and `screenshots` with GitHub Actions as the source. On a PR into this branch, verify that `checks` ran under Static; the README workflow also calls its job `checks` but only targets `main`.
 2. **Final PR into `main`**: `Look parity / screenshots` and `VE cutover / cutover` green before it leaves draft. Look parity is the always-running Turbopack build; put the cutover run URL on the PR. Lighthouse certify is optional.
-3. **Cutover PR**: widen `Static`'s triggers to every PR into `main`, and update the `main` ruleset to require `Static / checks` only.
+3. **Cutover PR**: `Static / checks` already runs on every pull_request. The owner adds it as a required check on the `main` ruleset (`27070976`).
 4. **Post-merge follow-up**: delete `ve-cutover.yml` and its script, drop `Look parity / screenshots` from any required set, and retire look parity with the redesign.
 
-Trigger detail, before wiring: `Static` listens to every `pull_request` and filters in the job, because GitHub applies `pull_request.branches` to the **base** branch only. A skipped job reports success, which is why `Static / checks` must be required on `migrate/vanilla-extract` only — on any other PR it is a skip, not a check.
+A skipped required check reports success, so Static no longer uses a job-level `if`.
 
 ## Egress firewall
 

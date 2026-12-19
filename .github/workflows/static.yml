@@ -8,19 +8,14 @@
 # React Doctor, Fallow, e2e and Lighthouse each keep their own workflow, so this
 # stays the single static lane.
 #
-# Trigger nuance from #275: GitHub filters `pull_request.branches` on the BASE
-# branch only, so "head or base is the migration branch" is not expressible as
-# an event filter. The job-level `if` does that job. A skipped job reports
-# success, which is harmless because `Static / checks` is only required on
-# `migrate/vanilla-extract` — see the required-check wiring in README.md.
+# Cutover (#312): run on every pull_request. A skipped job reports success, so
+# a job-level `if` cannot be a required check on `main`. Push stays on the
+# migration branch until that branch is retired.
 #
 # Readable tags + actions.lock pin commits (incl. nested). See README.md.
 name: Static
 
 on:
-  # Unfiltered on purpose: a sync PR runs `main` -> `migrate/vanilla-extract`
-  # (base is the migration branch) and the final PR runs the other way (head
-  # is). One event, both directions, filtered in the job.
   pull_request:
     types: [ opened, synchronize, reopened, ready_for_review ]
   push:
@@ -41,10 +36,6 @@ env:
 
 jobs:
   checks:
-    if: >
-      github.event_name == 'push' ||
-      github.head_ref == 'migrate/vanilla-extract' ||
-      github.base_ref == 'migrate/vanilla-extract'
     runs-on: ubuntu-24.04-firewall
     # Install, lint, typegen + tsc, then the suite. Same ceiling
     # as Look parity, which also builds.
