@@ -30,8 +30,8 @@ locked for perf runs. `playwright.config.ts` ignores `**/look-parity/**`, so
 The app ships system font stacks, no webfonts (ADR 0002), so the same markup
 paints differently on mac, Fedora and Ubuntu. Goldens are captured **only**
 inside the pinned Playwright image from `.github/workflows/look-parity.yml`
-(`mcr.microsoft.com/playwright:v1.65.1-noble`, matching `@playwright/test`
-1.65.1). A local capture is not a baseline — do not commit one.
+which must match `@playwright/test`. A local capture is not a baseline — do
+not commit one.
 
 Regenerate after a deliberate visual change — always on Actions, never on a
 developer machine:
@@ -89,7 +89,7 @@ docker run --rm --network host --ipc=host \
   -v "$PWD":/work -w /work \
   --user "$(id -u):$(id -g)" -e HOME=/tmp/home \
   -e LOOK_PARITY_BASE_URL=http://127.0.0.1:3000 \
-  mcr.microsoft.com/playwright:v1.65.1-noble \
+  "$(awk '$1 == "LOOK_PARITY_IMAGE:" {print $2}' .github/workflows/look-parity.yml)" \
   bash -lc 'mkdir -p /tmp/home && ./node_modules/.bin/playwright test -c playwright.look-parity.config.ts'
 ```
 

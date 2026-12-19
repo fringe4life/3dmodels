@@ -6,6 +6,18 @@
 .fallow
 .fallowrc.json
 .env.local
+.tmp
+.vercel
+.kombai
+.kombai-review
+.agents
+
+artifacts
+playwright-report
+test-results
+fallow-viz.html
+styled-system
+dist
 
 lint-staged.config.ts
 execute-drop.sql
