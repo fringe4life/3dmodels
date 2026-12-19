@@ -51,9 +51,6 @@
   "overrides": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "@next/env": "npm:@varlock/nextjs-integration",
-    "@vercel/routing-utils": {
-      "path-to-regexp": "6.3.0"
-    },
     "body-parser": "2.4.0",
     "brace-expansion": "5.0.12",
     "fast-uri": "3.1.9",
@@ -72,7 +69,6 @@
     "@libsql/client": "0.18.0",
     "@oddbird/css-anchor-positioning": "0.10.2",
     "@varlock/bitwarden-plugin": "2.0.4",
-    "@vercel/config": "0.16.0",
     "babel-plugin-react-compiler": "1.0.0",
     "better-auth": "1.7.30",
     "drizzle-orm": "1.0.0-rc.6",
