@@ -7,7 +7,7 @@ import {
   MarketingHeroImage,
   MarketingHeroImagePreload,
 } from "@/components/marketing/marketing-hero-image";
-import { sectionHeadingClassName } from "@/components/section-heading";
+import { sectionHeadingClassName } from "@/components/section-heading.css";
 import { SectionLink } from "@/components/section-link";
 import { BrowseByCategory } from "@/features/categories/components/browse-by-category";
 import { MostLiked } from "@/features/models/components/most-liked";

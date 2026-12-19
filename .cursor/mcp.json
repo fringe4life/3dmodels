@@ -8,10 +8,6 @@
       "command": "bunx",
       "args": ["fallow-mcp"]
     },
-    "panda": {
-      "command": "bunx",
-      "args": ["panda-mcp"]
-    },
     "varlock": {
       "url": "https://docs.mcp.varlock.dev/mcp"
     }

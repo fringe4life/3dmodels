@@ -22,12 +22,9 @@ description: Install, seed, build and start the app for the look-parity workflow
 runs:
   using: composite
   steps:
-    # Panda's `styled-system/*` output is gitignored; generate it before build.
     - name: Install dependencies
       shell: bash
-      run: |
-        bun install --frozen-lockfile --ignore-scripts
-        bun ./node_modules/@pandacss/dev/bin.js build
+      run: bun install --frozen-lockfile --ignore-scripts
 
     # Docker runs the image by digest, so a stale digest behind a correct-looking
     # tag would silently capture with older browsers. Ask the installed Playwright

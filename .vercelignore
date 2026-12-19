@@ -16,7 +16,6 @@ artifacts
 playwright-report
 test-results
 fallow-viz.html
-styled-system
 dist
 
 lint-staged.config.ts

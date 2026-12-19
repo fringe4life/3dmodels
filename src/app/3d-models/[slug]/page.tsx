@@ -1,4 +1,3 @@
-import { css } from "@styled-system/css";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next/types";
 import { Suspend } from "@/components/suspend";
@@ -12,6 +11,7 @@ import { HeartButtonServer } from "@/features/models/likes/components/heart-butt
 import { getAllModelSlugs } from "@/features/models/queries/get-all-model-slugs";
 import { getModelBySlug } from "@/features/models/queries/get-model-by-slug";
 import { PLACEHOLDER_IMAGE_SRC } from "@/lib/placeholder-image";
+import { backLinkSlot } from "./page.css";
 
 export const instant = false;
 
@@ -73,12 +73,7 @@ const ModelDetailPage = async ({
     <ModelDetail
       {...model}
       header={
-        <div
-          className={css({
-            blockSize: 8,
-            marginBlockEnd: 4,
-          })}
-        >
+        <div className={backLinkSlot}>
           <Suspend fallback={<ModelBackLinkSkeleton />} name="model-back-link">
             <ModelBackLink searchParams={searchParams} />
           </Suspend>

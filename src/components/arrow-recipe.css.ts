@@ -51,7 +51,7 @@ export const arrowRecipe = recipe({
     },
     size: {
       lg: { width: vars.sizes[4], height: vars.sizes[4] },
-      // Match the link's responsive type size, as react-icons did under Panda.
+      // Match the link's responsive type size, as react-icons did.
       md: { width: "1em", height: "1em" },
       sm: { width: vars.sizes[3], height: vars.sizes[3] },
     },
