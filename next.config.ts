@@ -1,3 +1,4 @@
+import { createVanillaExtractPlugin } from "@vanilla-extract/next-plugin";
 import { varlockNextConfigPlugin } from "@varlock/nextjs-integration/plugin";
 import type { NextConfig } from "next";
 
@@ -80,4 +81,9 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
 };
 
-export default varlockNextConfigPlugin()(nextConfig);
+const withVanillaExtract = createVanillaExtractPlugin({
+  unstable_turbopack: { mode: "auto" },
+});
+
+// Varlock returns a config function; vanilla-extract spreads a config object.
+export default varlockNextConfigPlugin()(withVanillaExtract(nextConfig));

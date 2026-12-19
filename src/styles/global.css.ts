@@ -1,6 +1,25 @@
-import { defineKeyframes } from "@pandacss/dev";
+import { globalKeyframes, globalStyle } from "@vanilla-extract/css";
+import { vars } from "./theme.css";
 
-export const keyframes = defineKeyframes({
+globalStyle("html", {
+  "@layer": {
+    base: {
+      containerType: "scroll-state",
+      fontFamily: vars.fonts.sans,
+      scrollBehavior: "smooth",
+      scrollbarGutter: "stable",
+      scrollbarWidth: "thin",
+    },
+  },
+});
+globalStyle("h1, h2, h3, h4, h5, h6", {
+  "@layer": { base: { fontFamily: vars.fonts.display } },
+});
+globalStyle("code, kbd, pre, samp", {
+  "@layer": { base: { fontFamily: vars.fonts.mono } },
+});
+// Preserve the names used by unported views.
+const animations = {
   "fade-in": {
     from: {
       filter: "blur(2px)",
@@ -58,4 +77,7 @@ export const keyframes = defineKeyframes({
       translate: "0 var(--slide-distance-y)",
     },
   },
-});
+} as const;
+for (const [name, frames] of Object.entries(animations)) {
+  globalKeyframes(name, frames);
+}

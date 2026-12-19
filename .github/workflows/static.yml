@@ -86,11 +86,6 @@ jobs:
           bun run auth:generate
           git diff --exit-code -- src/db/schema/auth.ts
 
-      # `bun run test` is also where the Sprinkles contract test will land: it
-      # asserts the locked #272 property allowlist and condition names, so a
-      # later config edit cannot widen the Sprinkles surface silently. It is NOT
-      # in this PR, so token and recipe enforcement parity with Panda is
-      # unverified until it ships with the vanilla-extract config on the
-      # migration branch (there is nothing on `main` for it to assert).
+      # Includes the frozen #272 Sprinkles property and condition contract.
       - name: Unit and component tests
         run: bun run test

@@ -88,10 +88,7 @@ const modelCardSurface = cx(
     shadow: "md",
     transitionDuration: "normal",
     transitionProperty: "translate",
-    transitionTimingFunction: {
-      _supportsLinear: "glide",
-      base: "ease-in-out",
-    },
+    transitionTimingFunction: "glide",
   }),
   hoverShadow({ shadow: "xl" }),
 );

@@ -12,8 +12,6 @@ export const conditions = defineConditions({
       "@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
     notFound: "&:where([data-not-found='true'])",
     notSupportsHover: "@media (hover: none)",
-    notSupportsLinear:
-      "@supports not (animation-timing-function: linear(0, 1))",
     notSupportsScroll: "@supports not (animation-timeline: scroll())",
     progress: "&:where([data-progress='true'])",
     scrollableEnd: "@container scroll-state(scrollable: inline-end)",
@@ -26,7 +24,6 @@ export const conditions = defineConditions({
     // `finePointerMotion` above.
     scrollerRail:
       "@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce)",
-    supportsLinear: "@supports (animation-timing-function: linear(0, 1))",
     supportsScroll: "@supports (animation-timeline: scroll())",
   },
 });

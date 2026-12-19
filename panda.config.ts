@@ -3,8 +3,6 @@ import presetBase from "@pandacss/preset-base";
 import pandaPreset from "@pandacss/preset-panda";
 import { typographyPreset } from "@pandacss/preset-typography";
 import { conditions } from "./theme/conditions";
-import { globalCss } from "./theme/global-styles";
-import { keyframes } from "./theme/keyframes";
 import { patterns } from "./theme/patterns";
 import { positionTry } from "./theme/position-try";
 import { semanticTokens } from "./theme/semantic-tokens";
@@ -14,7 +12,6 @@ import { utilities } from "./theme/utilities";
 export default defineConfig({
   conditions,
   exclude: [],
-  globalCss,
   hash: true,
   include: [
     "./src/components/**/*.{ts,tsx,js,jsx}",
@@ -30,7 +27,7 @@ export default defineConfig({
   },
   outdir: "styled-system",
   patterns,
-  preflight: true,
+  preflight: false,
   presets: [presetBase, pandaPreset, typographyPreset()],
   // Font families are `theme.extend.tokens.fonts` (`theme/tokens.ts`). The app
   // ships no webfonts, so first paint already uses the final face.
@@ -72,7 +69,6 @@ export default defineConfig({
         "story-split": "48rem",
         "vision-split": "45rem",
       },
-      keyframes,
       positionTry,
       tokens,
     },
