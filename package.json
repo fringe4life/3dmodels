@@ -6,7 +6,7 @@
   "scripts": {
     "adr:check": "bun scripts/docs/check-adr.mjs",
     "auth:generate": "varlock run -- bun scripts/auth/generate.mjs",
-    "build": "bun ./node_modules/next/dist/bin/next build",
+    "build": "bun --bun next build",
     "build:debug": "bun run build --debug-prerender",
     "check": "ultracite check",
     "cutover:check": "bun scripts/cutover/ve-cutover.mjs",
@@ -27,7 +27,7 @@
     "env:typegen": "varlock codegen",
     "features:check": "bun scripts/features/check-structure.mjs",
     "fix": "ultracite fix",
-    "next:analyze": "bun ./node_modules/next/dist/bin/next analyze",
+    "next:analyze": "bun --bun next analyze",
     "next:upgrade": "bun --bun run next upgrade",
     "perf:lighthouse": "node scripts/perf/lighthouse/run.mjs",
     "perf:lighthouse:certify": "node scripts/perf/lighthouse/compare.mjs --fail-on",
