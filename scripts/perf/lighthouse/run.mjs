@@ -13,6 +13,12 @@ import { basename, delimiter, dirname, join } from "node:path";
 
 import { chromium } from "@playwright/test";
 
+import {
+  isRevision,
+  PANDA,
+  recheckProduction,
+  resolveDeployment,
+} from "./deployment.mjs";
 import { resolveLabelDir, resolveReportPath } from "./report-path.mjs";
 import {
   DEFAULT_BASE_URL,
@@ -163,11 +169,34 @@ const runOnce = ({ cli, chrome, outDir, route, run, url }) => {
   write(`  ${route.label} run ${run}/${route.runs} done in ${seconds}s`);
 };
 
-const main = () => {
-  const flags = parseFlags(process.argv.slice(2));
-  const baseUrl = normaliseBaseUrl(
+const captureTarget = async (flags, token) => {
+  const target = normaliseBaseUrl(
     flags.get("base") ?? process.env.PERF_BASE_URL ?? DEFAULT_BASE_URL,
   );
+  if (process.env.GITHUB_ACTIONS && !flags.has("base")) {
+    const revision = process.env.PERF_REVISION;
+    if (!(process.env.PERF_BASE_URL && isRevision(revision))) {
+      throw new Error("Missing verified deployment pair output");
+    }
+    return { baseUrl: target, revision };
+  }
+  if (!token) {
+    return { baseUrl: target, revision: null };
+  }
+  const deployment = await resolveDeployment(target, token);
+  if (
+    deployment.baseUrl === DEFAULT_BASE_URL &&
+    deployment.revision !== PANDA
+  ) {
+    throw new Error(
+      `baseline: observed ${deployment.revision}, expected ${PANDA}`,
+    );
+  }
+  return deployment;
+};
+
+const main = async () => {
+  const flags = parseFlags(process.argv.slice(2));
   const label = flags.get("label") ?? "panda";
   const runs = Number(flags.get("runs") ?? DEFAULT_RUNS);
   if (!Number.isInteger(runs) || runs < 1) {
@@ -181,6 +210,9 @@ const main = () => {
   );
   const chrome = resolveChrome(flags.get("chrome"));
   const cli = lighthouseCli();
+  const token = process.env.VERCEL_TOKEN;
+  delete process.env.VERCEL_TOKEN;
+  const { baseUrl, revision, host } = await captureTarget(flags, token);
 
   // One directory per capture: a rerun writes a new one, an earlier baseline is
   // never overwritten, and two concurrent runs cannot share a directory. Name it
@@ -215,7 +247,14 @@ const main = () => {
       }
     }
 
-    const { markdown, summary, warnings } = summarise(captureDir, baseUrl);
+    if (host && baseUrl === DEFAULT_BASE_URL) {
+      await recheckProduction(host, token);
+    }
+    const { markdown, summary, warnings } = summarise(
+      captureDir,
+      baseUrl,
+      revision,
+    );
     for (const warning of warnings) {
       write(`warning: ${warning}`);
     }
@@ -244,7 +283,7 @@ const main = () => {
 };
 
 try {
-  main();
+  await main();
 } catch (error) {
   process.stderr.write(`${error.message}\n`);
   process.exitCode = 1;

@@ -24,4 +24,4 @@ Two gates live outside the hook: `fallow audit` ([config](./.fallowrc.json)) bef
 
 ## Where the detail lives
 
-Slots and Query versus DAL: [`GLOSSARY.md`](./GLOSSARY.md). Styling and the browser floor: [`DESIGN.md`](./DESIGN.md). Branded ids, categories, the auth-schema wrapper, the action error lane, cache scope and cursor paging: [`docs/adr/`](./docs/adr). Deploy settings: [`vercel.ts`](./vercel.ts).
+Slots and Query versus DAL: [`GLOSSARY.md`](./GLOSSARY.md). Styling and the browser floor: [`DESIGN.md`](./DESIGN.md). Branded ids, categories, the auth-schema wrapper, the action error lane, cache scope and cursor paging: [`docs/adr/`](./docs/adr). Deploy settings: [`vercel.json`](./vercel.json).

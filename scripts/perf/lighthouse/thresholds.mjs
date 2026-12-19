@@ -4,9 +4,9 @@
 // This file is the only place the bars live: `compare.mjs --fail-on` reads
 // them, so a threshold cannot drift between the certificate and the prose.
 //
-// Every gate is per route and has zero tolerance — a miss on any one blocks
-// the final PR into `main`. Advisory readings never block; they exist so a
-// follow-up gets filed instead of the number going missing.
+// Every gate is per route and has zero tolerance when `--fail-on` runs.
+// That certificate is optional; it does not block the cutover PR. Advisory
+// readings never fail the compare; they exist so a follow-up gets filed.
 
 const KB = 1024;
 
