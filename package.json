@@ -6,7 +6,7 @@
   "scripts": {
     "adr:check": "bun scripts/docs/check-adr.mjs",
     "auth:generate": "varlock run -- bun scripts/auth/generate.mjs",
-    "build": "bun --bun next build",
+    "build": "next build",
     "build:debug": "bun run build --debug-prerender",
     "check": "ultracite check",
     "cutover:check": "bun scripts/cutover/ve-cutover.mjs",
