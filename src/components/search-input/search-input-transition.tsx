@@ -1,34 +1,6 @@
-import { viewTransition } from "@styled-system/css";
 import { ViewTransition } from "react";
 import type { Children } from "@/types";
-
-const searchSpinnerQuick = viewTransition({
-  group: {
-    animationDuration: "fast",
-  },
-  new: {
-    animationName: "fade-in",
-    animationTimingFunction: "inDramatic",
-  },
-  old: {
-    animationName: "fade-out",
-    animationTimingFunction: "outDramatic",
-  },
-});
-
-const searchSpinnerStandard = viewTransition({
-  group: {
-    animationDuration: "slow",
-  },
-  new: {
-    animationName: "fade-in",
-    animationTimingFunction: "inDramatic",
-  },
-  old: {
-    animationName: "fade-out",
-    animationTimingFunction: "outDramatic",
-  },
-});
+import { searchSpinnerQuick, searchSpinnerStandard } from "./search-input.css";
 
 const SearchInputTransition = ({ children }: Children) => (
   <ViewTransition
