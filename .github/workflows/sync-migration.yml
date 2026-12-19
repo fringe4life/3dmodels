@@ -28,18 +28,23 @@ jobs:
           set -euo pipefail
           base=migrate/vanilla-extract
           repo="repos/$GITHUB_REPOSITORY"
-          changed=$(gh api "$repo/compare/migrate%2Fvanilla-extract...main" \
+          existing=$(gh api -X GET "$repo/pulls" -f state=open \
+            -f head="$GITHUB_REPOSITORY_OWNER:main" -f base="$base" \
+            --jq '.[0] | select(. != null) | [.number, .user.login] | @tsv')
+          read -r number author <<< "$existing"
+          changed=$(gh api "$repo/compare/${base//\//%2F}...main" \
             --jq '.ahead_by > 0 and (.files | length) > 0')
           if [[ $changed == false ]]; then
+            # A revert can empty a previously opened sync. Leave human PRs alone.
+            if [[ $author == 'github-actions[bot]' ]]; then
+              gh api -X PATCH "$repo/pulls/$number" -f state=closed --jq .html_url
+            fi
             echo "No main changes to sync."
             exit 0
           fi
 
-          existing=$(gh api -X GET "$repo/pulls" -f state=open \
-            -f head="$GITHUB_REPOSITORY_OWNER:main" -f base="$base" \
-            --jq '.[0].html_url // empty')
-          if [[ -n $existing ]]; then
-            echo "The main branch already updates $existing"
+          if [[ -n $number ]]; then
+            echo "The main branch already updates PR #$number."
             exit 0
           fi
 

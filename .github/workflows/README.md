@@ -60,7 +60,7 @@ Settings rows are **not** proven by this file — confirm in the linked UI.
 
 ## Migration sync (#381)
 
-On a push to `main`, [Sync migration](./sync-migration.yml) compares `migrate/vanilla-extract...main`. It skips empty diffs. One open PR uses this repository's `main` as its head, so later pushes update it automatically. The job never checks out code, pushes or merges.
+On a push to `main`, [Sync migration](./sync-migration.yml) compares `migrate/vanilla-extract...main`. One open PR uses this repository's `main` as its head, so later pushes update it automatically. An empty diff opens nothing and closes an existing Actions bot sync if a revert emptied it. The job never checks out code, pushes or merges.
 
 Before enabling it, the owner must allow GitHub Actions to create PRs under [Actions → General](https://github.com/fringe4life/3dmodels/settings/actions). Keep the default token read-only. If GitHub requests approval on the bot PR, a writer must select **Approve workflows to run**. Verify `Static / checks` and `Look parity / screenshots` ran and passed. Use a **merge commit** to preserve ancestry; see the [session and conflict policy](../../.agents/skills/sync-migrate-vanilla-extract/SKILL.md).
 
@@ -114,7 +114,7 @@ Job-level `write` scopes that remain after hardening:
 | CodeQL            | `security-events: write` | Upload SARIF to the security tab                                         |
 | Zizmor            | `security-events: write` | `advanced-security: true` SARIF upload                                   |
 | Dependency review | `pull-requests: write`   | `comment-summary-in-pr: always`                                          |
-| Sync migration    | `pull-requests: write`   | Open the main-to-migration PR only on pushes to `main`                   |
+| Sync migration    | `pull-requests: write`   | Open the sync PR or close an empty bot sync on pushes to `main`          |
 | React Doctor      | `issues: write`          | Sticky PR summary comment only (`review-comments` / `commit-status` off) |
 
 Trimmed in #226 follow-up: CodeQL no longer requests `packages: read` / `actions: read` (public repo; no private CodeQL packs).
