@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// `ve-cutover`: the one-shot gate that proves the Panda runtime is gone.
+// `ve-cutover`: local proof that the Panda runtime is gone. Not a CI gate.
 //
-// Decision: GitHub issue #275. Two layers, run in this order by the workflow:
+// Decision: GitHub issue #275. Two layers:
 //
 //   1. Runtime  — `next analyze` client rows. Every locked route must have
 //      zero `[client-fs]` parts sourced from `styled-system/` or `@pandacss`.
@@ -11,11 +11,10 @@
 //      CI no longer runs Panda codegen, and no source or config file
 //      still references `@pandacss`.
 //
-// Usage (the workflow pipes the analyze export in):
-//   bun scripts/cutover/ve-cutover.mjs --graph .tmp/analyze/ve-cutover.jsonl
-//
-// This workflow and script are a cutover instrument, not a permanent gate;
-// both are deleted in the post-merge follow-up (#275).
+// Usage:
+//   bun run next:analyze -- --output --snapshot ve-cutover
+//   bun --bun next analyze export --snapshot ve-cutover > .tmp/analyze/ve-cutover.jsonl
+//   bun run cutover:check -- --graph .tmp/analyze/ve-cutover.jsonl
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";

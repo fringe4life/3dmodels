@@ -65,11 +65,9 @@ Lighthouse versions and names any route present on only one side.
 
 ## Cutover certificate
 
-The port merges on **Look parity** plus **VE cutover** (`next analyze` client
-graph and Panda hygiene). It does **not** wait on a Vercel preview or this
-Lighthouse table: the hosted compare is blocked on Vercel's Bun/Turbopack
-loader spawn, and dropping Panda's CSS-in-JS runtime plus a smaller analyze
-graph is the JS/CSS proof.
+The port merges on **Look parity**. Bundle size is a local `next analyze` of
+the client graph plus `bun run cutover:check`. It does **not** wait on a
+Vercel preview or this Lighthouse table.
 
 The [#273](https://github.com/fringe4life/3dmodels/issues/273) bars still live in
 `scripts/perf/lighthouse/thresholds.mjs` for an optional later capture:

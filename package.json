@@ -27,7 +27,7 @@
     "env:typegen": "varlock codegen",
     "features:check": "bun scripts/features/check-structure.mjs",
     "fix": "ultracite fix",
-    "next:analyze": "bun --bun next analyze",
+    "next:analyze": "next analyze",
     "next:upgrade": "bun --bun run next upgrade",
     "perf:lighthouse": "node scripts/perf/lighthouse/run.mjs",
     "perf:lighthouse:certify": "node scripts/perf/lighthouse/compare.mjs --fail-on",
