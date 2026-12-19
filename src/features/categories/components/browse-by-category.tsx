@@ -1,46 +1,12 @@
-import { css, cx } from "@styled-system/css";
 import type { Route } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Suspense } from "react";
 import { FaPause, FaPlay } from "react-icons/fa6";
 import { sectionHeadingClassName } from "@/components/section-heading";
 import { SectionLink } from "@/components/section-link";
 import { getCategoriesWithCounts } from "@/features/categories/queries/get-categories-with-counts";
-import {
-  bandClassName,
-  beltClassName,
-  captionLineClassName,
-  captionTrackClassName,
-  captionWindowClassName,
-  controlsClassName,
-  duplicateClassName,
-  edgeBlurClassName,
-  edgeBlurEndClassName,
-  edgeBlurStartClassName,
-  gateClassName,
-  gateMotion,
-  gatePlateDelay,
-  gateRuleClassName,
-  gateRuleEndClassName,
-  gateRuleStartClassName,
-  gateTickClassName,
-  headerClassName,
-  pauseControlClassName,
-  pauseGlyphClassName,
-  pauseInputClassName,
-  pauseStatePauseClassName,
-  pauseStatePlayClassName,
-  plateClassName,
-  plateCountClassName,
-  railFadeClassName,
-  railFadeEndClassName,
-  railFadeLayerClassName,
-  railFadeStartClassName,
-  sectionClassName,
-  vignetteClassName,
-  windowClassName,
-} from "./browse-by-category.styles";
+import * as styles from "./browse-by-category.css";
 
 const PAUSE_INPUT_ID = "pause-categories";
 const ALL_MODELS_HREF = "/3d-models" satisfies Route;
@@ -55,7 +21,7 @@ interface Plate {
 const plateBody = (plate: Plate) => (
   <>
     <span>{plate.label}</span>
-    <span className={plateCountClassName}>{plate.count} models</span>
+    <span className={styles.plateCountClassName}>{plate.count} models</span>
   </>
 );
 
@@ -63,24 +29,19 @@ const CategoryPlate = ({
   duplicate,
   index,
   plate,
-  plateCount,
 }: {
   duplicate: boolean;
   index: number;
   plate: Plate;
-  plateCount: number;
 }) => {
-  const delay = { animationDelay: gatePlateDelay(index, plateCount) };
-
   // Loop copies are paint-only: never links, never focusable. Pointer hits the
   // real list when a plate is in the aperture; ARIA never sees the copies.
   if (duplicate) {
     return (
       <span
         aria-hidden="true"
-        className={plateClassName}
+        className={styles.plateClasses[index]}
         data-gate-run=""
-        style={delay}
       >
         {plateBody(plate)}
       </span>
@@ -89,11 +50,10 @@ const CategoryPlate = ({
 
   return (
     <Link
-      className={plateClassName}
+      className={styles.plateClasses[index]}
       data-gate-run=""
       href={plate.href}
       prefetch
-      style={delay}
     >
       {plateBody(plate)}
     </Link>
@@ -118,7 +78,6 @@ const BeltCopy = ({
       index={index}
       key={`${duplicate ? "copy" : "list"}-${plate.slug}`}
       plate={plate}
-      plateCount={plates.length}
     />
   ));
 
@@ -129,7 +88,7 @@ const BeltCopy = ({
   return (
     <div
       aria-hidden="true"
-      className={duplicateClassName}
+      className={styles.duplicateClassName}
       data-category-duplicate=""
     >
       {items}
@@ -138,27 +97,27 @@ const BeltCopy = ({
 };
 
 const CategoryHeader = () => (
-  <div className={headerClassName}>
+  <div className={styles.headerClassName}>
     <h2 className={sectionHeadingClassName} id="browse-categories-heading">
       Browse by category
     </h2>
-    <div className={controlsClassName}>
+    <div className={styles.controlsClassName}>
       <input
-        className={pauseInputClassName}
+        className={styles.pauseInputClassName}
         id={PAUSE_INPUT_ID}
         type="checkbox"
       />
       <label
-        className={pauseControlClassName}
+        className={styles.pauseControlClassName}
         data-pause-control=""
         htmlFor={PAUSE_INPUT_ID}
       >
-        <span className={pauseStatePauseClassName} data-pause="pause">
-          <FaPause aria-hidden="true" className={pauseGlyphClassName} />
+        <span className={styles.pauseStatePauseClassName} data-pause="pause">
+          <FaPause aria-hidden="true" className={styles.pauseGlyphClassName} />
           Pause
         </span>
-        <span className={pauseStatePlayClassName} data-pause="play">
-          <FaPlay aria-hidden="true" className={pauseGlyphClassName} />
+        <span className={styles.pauseStatePlayClassName} data-pause="play">
+          <FaPlay aria-hidden="true" className={styles.pauseGlyphClassName} />
           Play
         </span>
       </label>
@@ -172,16 +131,11 @@ const BrowseByCategorySkeleton = () => (
   <section
     aria-busy="true"
     aria-labelledby="browse-categories-heading"
-    className={sectionClassName}
+    className={styles.sectionClassName}
   >
     <CategoryHeader />
-    <div className={bandClassName}>
-      <div
-        className={cx(
-          windowClassName,
-          css({ backgroundColor: "bg.muted", opacity: 0.45 }),
-        )}
-      />
+    <div className={styles.bandClassName}>
+      <div className={styles.skeletonWindow} />
     </div>
   </section>
 );
@@ -194,10 +148,14 @@ const CategoryBand = ({ plates }: { plates: Plate[] }) => {
     : plates;
 
   return (
-    <div className={bandClassName}>
-      <div className={windowClassName} data-category-window="">
-        <div className={vignetteClassName} />
-        <div className={beltClassName} data-category-belt="" data-gate-run="">
+    <div className={styles.bandClassName}>
+      <div className={styles.windowClassName} data-category-window="">
+        <div className={styles.vignetteClassName} />
+        <div
+          className={styles.beltClassName}
+          data-category-belt=""
+          data-gate-run=""
+        >
           {/* Belt and both shoulders: a copy before and after the real list, so
               the row is filled on both sides at every phase of the loop. */}
           <BeltCopy duplicate plates={plates} />
@@ -205,40 +163,31 @@ const CategoryBand = ({ plates }: { plates: Plate[] }) => {
           <BeltCopy duplicate plates={plates} />
           {/* Edge fades: each one reads the scroller's own state, so it appears
               only while there is still more of the row in that direction. */}
-          <div aria-hidden="true" className={railFadeLayerClassName}>
-            <span className={cx(railFadeClassName, railFadeStartClassName)} />
-            <span className={cx(railFadeClassName, railFadeEndClassName)} />
+          <div aria-hidden="true" className={styles.railFadeLayerClassName}>
+            <span className={styles.railFadeStartClassName} />
+            <span className={styles.railFadeEndClassName} />
           </div>
         </div>
-        <div className={cx(edgeBlurClassName, edgeBlurStartClassName)} />
-        <div className={cx(edgeBlurClassName, edgeBlurEndClassName)} />
+        <div className={styles.edgeBlurStartClassName} />
+        <div className={styles.edgeBlurEndClassName} />
       </div>
 
-      <div aria-hidden="true" className={gateClassName}>
-        <span className={cx(gateRuleClassName, gateRuleStartClassName)} />
-        <span className={cx(gateRuleClassName, gateRuleEndClassName)} />
-        <span
-          className={gateTickClassName}
-          style={{ insetBlockStart: 0, insetInlineStart: 0 }}
-        />
-        <span
-          className={gateTickClassName}
-          style={{ insetBlockStart: 0, insetInlineEnd: 0 }}
-        />
-        <span
-          className={gateTickClassName}
-          style={{ insetBlockEnd: 0, insetInlineStart: 0 }}
-        />
-        <span
-          className={gateTickClassName}
-          style={{ insetBlockEnd: 0, insetInlineEnd: 0 }}
-        />
+      <div aria-hidden="true" className={styles.gateClassName}>
+        <span className={styles.gateRuleStartClassName} />
+        <span className={styles.gateRuleEndClassName} />
+        <span className={styles.tickStartStart} />
+        <span className={styles.tickStartEnd} />
+        <span className={styles.tickEndStart} />
+        <span className={styles.tickEndEnd} />
       </div>
 
-      <div aria-hidden="true" className={captionWindowClassName}>
-        <div className={captionTrackClassName} data-gate-run="">
+      <div aria-hidden="true" className={styles.captionWindowClassName}>
+        <div className={styles.captionTrackClassName} data-gate-run="">
           {captionLines.map((plate) => (
-            <div className={captionLineClassName} key={`caption-${plate.slug}`}>
+            <div
+              className={styles.captionLineClassName}
+              key={`caption-${plate.slug}`}
+            >
               {plate.label} · {plate.count} models
             </div>
           ))}
@@ -274,8 +223,8 @@ const BrowseByCategoryContent = async () => {
   return (
     <section
       aria-labelledby="browse-categories-heading"
-      className={sectionClassName}
-      style={gateMotion(plates.length)}
+      className={styles.sectionClassName}
+      style={{ "--gate-steps": plates.length } as CSSProperties}
     >
       <CategoryHeader />
       <CategoryBand plates={plates} />
