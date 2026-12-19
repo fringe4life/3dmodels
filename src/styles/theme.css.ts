@@ -27,6 +27,8 @@ export const vars = createGlobalTheme(":root", {
       "color-mix(in oklab, oklch(63.7% 0.237 25.331) 50%, transparent)",
     "like.pending":
       "color-mix(in oklab, oklch(63.7% 0.237 25.331) 75%, transparent)",
+    "neutral.300": "oklch(87% 0 0)",
+    "neutral.900": "oklch(20.5% 0 0)",
     "text.inverse": "white",
     "text.muted": "oklch(55.1% 0.027 264.364)",
     "text.placeholder": "oklch(70.7% 0.022 261.325)",
