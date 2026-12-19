@@ -55,6 +55,19 @@ test("preflight checks the deployed pair, not checkout metadata or aliases", asy
   await expect(
     verifyPair({ ...env, BASELINE_URL: env.CANDIDATE_URL }, request),
   ).rejects.toThrow(`baseline: observed ${head}, expected ${panda}`);
+  await expect(
+    verifyPair(env, (url, options) => {
+      if (options?.method === "HEAD") {
+        return new Response(null, { status: 200 });
+      }
+      return Response.json({
+        projectId: "prj_QaLf7qbgmMSpT1RXbk2XDYc5bfQc",
+        readyState: "READY",
+        url: "ve.vercel.app.evil.example",
+        meta: { githubCommitSha: head },
+      });
+    }),
+  ).rejects.toThrow("not a ready 3dmodels deployment");
 });
 
 const capture = (root, baseline, runs = 5) => {

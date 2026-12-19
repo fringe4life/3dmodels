@@ -10,6 +10,22 @@ const HOST = /^[a-z0-9-]+\.vercel\.app$/u;
 export const isRevision = (value) =>
   typeof value === "string" && SHA.test(value);
 
+const deploymentOrigin = (host) => {
+  const matched = HOST.exec(host)?.[0];
+  if (!matched) {
+    throw new Error(`${host} is not a ready 3dmodels deployment`);
+  }
+  const origin = new URL(`https://${matched}`);
+  if (
+    origin.protocol !== "https:" ||
+    origin.hostname !== matched ||
+    origin.port
+  ) {
+    throw new Error(`${host} is not a ready 3dmodels deployment`);
+  }
+  return origin.origin;
+};
+
 // Production allows logged-out audits while its deployment hostname requires SSO.
 export const resolveDeployment = async (base, token, request = fetch) => {
   const url = new URL(base);
@@ -31,19 +47,18 @@ export const resolveDeployment = async (base, token, request = fetch) => {
   const deployment = await response.json();
   if (
     (deployment.projectId ?? deployment.project?.id) !== PROJECT ||
-    deployment.readyState !== "READY" ||
-    !HOST.test(deployment.url)
+    deployment.readyState !== "READY"
   ) {
     throw new Error(`${url.hostname} is not a ready 3dmodels deployment`);
   }
+  const origin = deploymentOrigin(deployment.url);
   const revision =
     deployment.gitSource?.sha ?? deployment.meta?.githubCommitSha;
   if (!isRevision(revision)) {
     throw new Error(`Missing deployment revision for ${url.hostname}`);
   }
-  const baseUrl =
-    url.origin === DEFAULT_BASE_URL ? url.origin : `https://${deployment.url}`;
-  return { baseUrl, revision, host: deployment.url };
+  const baseUrl = url.origin === DEFAULT_BASE_URL ? DEFAULT_BASE_URL : origin;
+  return { baseUrl, revision, host: new URL(origin).hostname };
 };
 
 export const recheckProduction = async (host, token, request = fetch) => {
