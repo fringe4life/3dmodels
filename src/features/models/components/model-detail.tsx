@@ -1,4 +1,3 @@
-import { cx } from "@styled-system/css";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ViewTransition } from "react";
@@ -11,7 +10,6 @@ import type { getModelBySlug } from "../queries/get-model-by-slug";
 import {
   MODEL_DETAIL_IMAGE_SIZES,
   modelDetailCategory,
-  modelDetailContainer,
   modelDetailContent,
   modelDetailDate,
   modelDetailDescription,
@@ -21,7 +19,7 @@ import {
   modelDetailMedia,
   modelDetailSurface,
   modelDetailTitle,
-} from "./model-detail.styles";
+} from "./model-detail.css";
 
 type ModelDetailProps = Prettify<
   NonNullable<Awaited<ReturnType<typeof getModelBySlug>>> &
@@ -44,7 +42,7 @@ const ModelDetail = ({
   const transitionSlug = sanitiseName(slug);
 
   return (
-    <div className={cx(modelDetailContainer, modelDetailFrame)}>
+    <div className={modelDetailFrame}>
       {header}
       <article className={modelDetailSurface}>
         <ViewTransition name={`model-image-${transitionSlug}`}>

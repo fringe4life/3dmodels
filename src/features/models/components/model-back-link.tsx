@@ -1,4 +1,3 @@
-import { cx } from "@styled-system/css";
 import type { Route } from "next";
 import Link from "next/link";
 import type { SearchParams } from "nuqs/server";
@@ -16,10 +15,11 @@ const ModelBackLink = async ({ searchParams }: ModelBackLinkProps) => {
 
   return (
     <Link
-      className={cx(
-        "group",
-        buttonRecipe({ density: "compact", size: "sm", variant: "ghost" }),
-      )}
+      className={`group ${buttonRecipe({
+        density: "compact",
+        size: "sm",
+        variant: "ghost",
+      })}`}
       href={href}
       // Runtime prefetch: listing searchParams aren't in App Shell under partialPrefetching
       prefetch
