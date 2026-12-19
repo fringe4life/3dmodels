@@ -28,8 +28,8 @@ const landedPath = (report, baseUrl) => {
   try {
     const landed = new URL(url);
     if (
-      baseUrl !== "unknown" &&
-      (landed.origin !== new URL(baseUrl).origin || landed.search)
+      landed.search ||
+      (baseUrl !== "unknown" && landed.origin !== new URL(baseUrl).origin)
     ) {
       return null;
     }

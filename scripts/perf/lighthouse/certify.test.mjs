@@ -102,7 +102,7 @@ test("certificates require per-metric evidence and both deployment revisions", (
           `--certificate=${artifact}`,
           ...flags,
         ],
-        { encoding: "utf8" },
+        { encoding: "utf8", env: { ...process.env, CANDIDATE_SHA: head } },
       );
     const full = compare(candidate);
     expect(full.status).toBe(0);
@@ -130,6 +130,14 @@ test("certificates require per-metric evidence and both deployment revisions", (
       "Client JS (candidate): measured in 1 of 5",
     );
     summary.routes.home.rawResources.script.count = 5;
+    summary.routes.home.metrics.CLS = undefined;
+    summary.revision = panda;
+    writeFileSync(candidate, JSON.stringify(summary));
+    const missing = compare(candidate);
+    expect(missing.stdout).toContain("5/5 vs 0/5");
+    expect(missing.stdout).toContain(
+      `candidate: observed ${panda}, expected ${head}`,
+    );
     summary.revision = undefined;
     writeFileSync(candidate, JSON.stringify(summary));
     const unknown = compare(candidate);
@@ -140,4 +148,4 @@ test("certificates require per-metric evidence and both deployment revisions", (
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
-});
+}, 30_000);

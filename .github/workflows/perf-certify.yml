@@ -57,6 +57,7 @@ jobs:
       # A dispatch input wins; otherwise the repository variables carry the pair
       # so a label run needs no parameters.
       CANDIDATE_URL: ${{ inputs.candidate || vars.PERF_CERTIFY_CANDIDATE }}
+      CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       BASELINE_URL: ${{ inputs.baseline || vars.PERF_CERTIFY_BASELINE || 'https://3dmodels-l60u3vpez-coinnichs-projects.vercel.app' }}
       RUNS: ${{ inputs.runs || '5' }}
     steps:
@@ -100,7 +101,6 @@ jobs:
       - name: Verify deployment revisions and logged-out access
         id: pair
         env:
-          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: node scripts/perf/lighthouse/deployment.mjs >> "$GITHUB_OUTPUT"
 

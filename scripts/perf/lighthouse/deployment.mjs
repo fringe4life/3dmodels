@@ -2,7 +2,7 @@ import { pathToFileURL } from "node:url";
 
 const PROJECT = "prj_QaLf7qbgmMSpT1RXbk2XDYc5bfQc";
 const TEAM = "team_cA8Yd6zuV3WBhKB18qbvfEq7";
-const PANDA = "5f220bbd6836ed3652af3c83b07e98f8560cb8df";
+export const PANDA = "5f220bbd6836ed3652af3c83b07e98f8560cb8df";
 const SHA = /^[a-f0-9]{40}$/u;
 const HOST = /^[a-z0-9-]+\.vercel\.app$/u;
 export const isRevision = (value) =>

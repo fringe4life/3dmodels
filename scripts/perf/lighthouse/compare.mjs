@@ -24,7 +24,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 
-import { isRevision } from "./deployment.mjs";
+import { isRevision, PANDA } from "./deployment.mjs";
 import { resolveReportPath } from "./report-path.mjs";
 import { LOCKED_ROUTES } from "./routes.mjs";
 import {
@@ -224,9 +224,14 @@ const evaluateGate = ({ gate, before, after, allowShort }) => {
     ["baseline", from, before],
     ["candidate", to, after],
   ]) {
-    const count = metric?.count;
+    const count = metric ? metric.count : 0;
     const name = `${before.label} ${gate.label} (${side})`;
-    if (!Number.isInteger(count) || count < minimum || count > route.runs) {
+    if (
+      !Number.isInteger(count) ||
+      count < minimum ||
+      !Number.isInteger(route.runs) ||
+      count > route.runs
+    ) {
       return {
         failure: `${name}: measured in ${count ?? "unknown"} of ${route.runs} runs; needs ${minimum}`,
         verdict: "n/a",
@@ -286,8 +291,10 @@ const gateTable = ({ baseline, candidate, gates, allowShort }) => {
 
     for (const gate of gates) {
       const result = evaluateGate({ after, before, gate, allowShort });
-      const coverage = (route) =>
-        `${gate.metric(route)?.count ?? "?"}/${route.runs}`;
+      const coverage = (route) => {
+        const metric = gate.metric(route);
+        return `${metric ? (metric.count ?? "?") : 0}/${route.runs}`;
+      };
       rows.push({
         ...result,
         gate,
@@ -401,6 +408,9 @@ const advisoryTable = (baseline, candidate) =>
     return `| ${label} \`${shown}\` | ${cells.join(" | ")} |`;
   });
 
+const captureLine = (side, summary) =>
+  `- ${side}: ${summary.baseUrl || "unknown target"} (${summary.revision ?? "unknown"}) at ${summary.generatedAt}, ${summary.runsPerRoute ?? "unknown"} runs per route`;
+
 /**
  * Evaluate the #273 table and render the certificate #275 posts on #264.
  *
@@ -430,12 +440,16 @@ const certify = ({
     ...gateFailures,
   ];
   const notes = allowShort ? runNotes(baseline, candidate) : [];
-  for (const [side, summary] of [
-    ["baseline", baseline],
-    ["candidate", candidate],
+  for (const [side, summary, expected] of [
+    ["baseline", baseline, PANDA],
+    ["candidate", candidate, process.env.CANDIDATE_SHA],
   ]) {
     if (!isRevision(summary.revision)) {
       failures.push(`${side}: missing or invalid deployment revision`);
+    } else if (expected && summary.revision !== expected) {
+      failures.push(
+        `${side}: observed ${summary.revision}, expected ${expected}`,
+      );
     }
   }
   const verdict = failures.length === 0 ? "PASS" : "FAIL";
@@ -443,8 +457,8 @@ const certify = ({
   const header = [
     `### perf:certify — ${allowShort ? "DIAGNOSTIC (not a certificate)" : verdict}`,
     "",
-    `- Baseline: ${baseline.baseUrl || "unknown target"} (${baseline.revision ?? "unknown"}) at ${baseline.generatedAt}, ${runs.baseline ?? "unknown"} runs per route`,
-    `- Candidate: ${candidate.baseUrl || "unknown target"} (${candidate.revision ?? "unknown"}) at ${candidate.generatedAt}, ${runs.candidate ?? "unknown"} runs per route`,
+    captureLine("Baseline", baseline),
+    captureLine("Candidate", candidate),
     `- Basis: ${basis}`,
     `- Lighthouse ${versionsOf(baseline).join(", ") || "unknown"}`,
     `- Gates: ${gates.map((gate) => gate.id).join(", ")}`,

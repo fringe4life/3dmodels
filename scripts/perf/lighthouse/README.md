@@ -83,11 +83,14 @@ as advisory: a miss merges and files a linked follow-up. Build wall time is the
 fourth advisory in #273 and is read from the build job, not from Lighthouse.
 
 ```bash
-bun run perf:lighthouse:certify -- \
+CANDIDATE_SHA=<full-pr-head-sha> bun run perf:lighthouse:certify -- \
   .tmp/lighthouse/panda/<capture>/summary.json \
   .tmp/lighthouse/ve/<capture>/summary.json \
   --certificate=.tmp/lighthouse/certificate.md
 ```
+
+The comparison enforces Panda `5f220bb`. Set `CANDIDATE_SHA` to check a
+specific PR head locally; CI always supplies it.
 
 Flags are `--key` or `--key=value`:
 
