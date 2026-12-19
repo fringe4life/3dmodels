@@ -1,0 +1,49 @@
+name: Sync migration
+
+on:
+  push:
+    branches: [ main ]
+
+permissions: {}
+
+# Read live refs after the previous run finishes, even for back-to-back pushes.
+concurrency:
+  group: sync-vanilla-extract
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'fringe4life/3dmodels'
+    runs-on: ubuntu-24.04-firewall
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Open one main-to-migration PR when there are changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=migrate/vanilla-extract
+          repo="repos/$GITHUB_REPOSITORY"
+          changed=$(gh api "$repo/compare/migrate%2Fvanilla-extract...main" \
+            --jq '.ahead_by > 0 and (.files | length) > 0')
+          if [[ $changed == false ]]; then
+            echo "No main changes to sync."
+            exit 0
+          fi
+
+          existing=$(gh api -X GET "$repo/pulls" -f state=open \
+            -f head="$GITHUB_REPOSITORY_OWNER:main" -f base="$base" \
+            --jq '.[0].html_url // empty')
+          if [[ -n $existing ]]; then
+            echo "The main branch already updates $existing"
+            exit 0
+          fi
+
+          gh api -X POST "$repo/pulls" -f head=main -f base="$base" \
+            -f title='chore: sync main into the vanilla-extract migration' \
+            -f body='Review incoming main changes. Approve workflow runs if prompted. Require Static / checks and Look parity / screenshots, then use a merge commit to preserve ancestry. Do not squash or rebase. See #381.' \
+            --jq .html_url
