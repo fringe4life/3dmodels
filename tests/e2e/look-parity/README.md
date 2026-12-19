@@ -82,7 +82,8 @@ export TURSO_DATABASE_URL=file:./.tmp/look-parity/catalog.sqlite
 export TZ=UTC
 
 bun scripts/look-parity/seed-fixture.ts
-bun run build
+# Keep the runner's node command available to Turbopack's child loaders.
+bun ./node_modules/next/dist/bin/next build
 bun run start   # in another terminal
 
 docker run --rm --network host --ipc=host \

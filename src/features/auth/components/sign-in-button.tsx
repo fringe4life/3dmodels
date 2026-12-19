@@ -21,7 +21,6 @@ const SignInButton = () => {
               css({
                 _disabled: { cursor: "progress", opacity: "0.75" },
                 fontWeight: "semibold",
-                gap: 1,
                 inlineSize: "full",
               }),
             )}

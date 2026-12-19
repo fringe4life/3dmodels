@@ -23,7 +23,7 @@ const SectionLink = ({ children, className = "", href }: SectionLinkProps) => (
       className={arrowRecipe({
         direction: "right",
         distance: "compact",
-        size: "sm",
+        size: "md",
       })}
     />
   </Link>
