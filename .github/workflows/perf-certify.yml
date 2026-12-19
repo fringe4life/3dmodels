@@ -58,7 +58,7 @@ jobs:
       # so a label run needs no parameters.
       CANDIDATE_URL: ${{ inputs.candidate || vars.PERF_CERTIFY_CANDIDATE }}
       CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      BASELINE_URL: ${{ inputs.baseline || vars.PERF_CERTIFY_BASELINE || 'https://3dmodels-l60u3vpez-coinnichs-projects.vercel.app' }}
+      BASELINE_URL: ${{ inputs.baseline || vars.PERF_CERTIFY_BASELINE || 'https://3dmodels-ecru.vercel.app' }}
       RUNS: ${{ inputs.runs || '5' }}
     steps:
       - uses: actions/checkout@v7.0.1
@@ -113,6 +113,13 @@ jobs:
           PERF_BASE_URL: ${{ steps.pair.outputs.baseline_url }}
           PERF_REVISION: ${{ steps.pair.outputs.baseline_revision }}
         run: bun run perf:lighthouse --label panda --runs "$RUNS"
+
+      - name: Confirm production still serves the same Panda deployment
+        if: steps.pair.outputs.production_host != ''
+        env:
+          PRODUCTION_HOST: ${{ steps.pair.outputs.production_host }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/perf/lighthouse/deployment.mjs --recheck
 
       - name: Capture candidate (vanilla-extract)
         env:

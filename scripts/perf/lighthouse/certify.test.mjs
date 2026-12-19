@@ -9,15 +9,15 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 
-import { verifyPair } from "./deployment.mjs";
+import { recheckProduction, verifyPair } from "./deployment.mjs";
 import { REPORTS_ROOT } from "./report-path.mjs";
 import { LOCKED_ROUTES } from "./routes.mjs";
 import { summarise } from "./summarise.mjs";
 
-const panda = "5f220bbd6836ed3652af3c83b07e98f8560cb8df";
+const panda = "4f6ed9d66898ba3ff27f059b4c05bb10ea1e4633";
 const head = "a".repeat(40);
 const env = {
-  BASELINE_URL: "https://panda.vercel.app",
+  BASELINE_URL: "https://3dmodels-ecru.vercel.app",
   CANDIDATE_URL: "https://ve.vercel.app",
   CANDIDATE_SHA: head,
   VERCEL_TOKEN: "fixture",
@@ -29,7 +29,7 @@ test("preflight checks the deployed pair, not checkout metadata or aliases", asy
       expect(options.headers).toBeUndefined();
       return new Response(null, { status: 200 });
     }
-    const baseline = url.includes("/panda.vercel.app?");
+    const baseline = url.includes("/3dmodels-ecru.vercel.app?");
     return Response.json({
       projectId: "prj_QaLf7qbgmMSpT1RXbk2XDYc5bfQc",
       readyState: "READY",
@@ -38,9 +38,17 @@ test("preflight checks the deployed pair, not checkout metadata or aliases", asy
     });
   };
   expect(await verifyPair(env, request)).toEqual([
-    `baseline_url=https://immutable-panda.vercel.app\nbaseline_revision=${panda}\n`,
+    `baseline_url=${env.BASELINE_URL}\nbaseline_revision=${panda}\nproduction_host=immutable-panda.vercel.app\n`,
     `candidate_url=https://immutable-ve.vercel.app\ncandidate_revision=${head}\n`,
   ]);
+  await recheckProduction(
+    "immutable-panda.vercel.app",
+    env.VERCEL_TOKEN,
+    request,
+  );
+  await expect(
+    recheckProduction("previous.vercel.app", env.VERCEL_TOKEN, request),
+  ).rejects.toThrow("Production moved");
   await expect(
     verifyPair({ ...env, CANDIDATE_SHA: panda }, request),
   ).rejects.toThrow(`candidate: observed ${head}, expected ${panda}`);

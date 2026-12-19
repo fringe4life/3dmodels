@@ -35,8 +35,9 @@ label directory and must be a direct child of `.tmp/lighthouse`; every script
 refuses a report path outside that root, including through a symlink.
 
 For certifiable local captures, supply `VERCEL_TOKEN` with deployment read
-access and pass `--runs 5`. The runner resolves the URL to this project's
-immutable deployment before capture and records its Git SHA. Both deployments
+access and pass `--runs 5`. The runner records the deployment SHA and checks
+the public production alias before and after capture. Other URLs resolve to
+immutable deployment hostnames. Both deployments
 must be accessible logged out. Without a token, ordinary local captures still
 work but have no verified revision and cannot certify.
 
@@ -89,7 +90,8 @@ CANDIDATE_SHA=<full-pr-head-sha> bun run perf:lighthouse:certify -- \
   --certificate=.tmp/lighthouse/certificate.md
 ```
 
-The comparison enforces Panda `5f220bb`. Set `CANDIDATE_SHA` to check a
+The comparison enforces production Panda `4f6ed9d`. The earlier `5f220bb`
+capture is historical, not the baseline for the fresh pair. Set `CANDIDATE_SHA` to check a
 specific PR head locally; CI always supplies it.
 
 Flags are `--key` or `--key=value`:
