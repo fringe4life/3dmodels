@@ -1,7 +1,6 @@
-import { css } from "@styled-system/css";
-import { flex } from "@styled-system/patterns";
 import type { GenericListItemKey } from "@/components/generic-component";
 import type { Prettify } from "@/types";
+import * as styles from "./unsuccessful-state.css";
 
 export type UnsuccessfulStateListItemProps = Prettify<
   GenericListItemKey & {
@@ -12,8 +11,8 @@ export type UnsuccessfulStateListItemProps = Prettify<
 const UnsuccessfulStateListItem = ({
   text,
 }: UnsuccessfulStateListItemProps) => (
-  <li className={flex({ align: "start", gap: 2 })}>
-    <span className={css({ marginBlockStart: 1 })}>•</span>
+  <li className={styles.item}>
+    <span className={styles.bullet}>•</span>
     <span>{text}</span>
   </li>
 );

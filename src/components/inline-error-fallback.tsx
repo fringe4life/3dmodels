@@ -1,6 +1,5 @@
-import { css } from "@styled-system/css";
-import { flex } from "@styled-system/patterns";
 import { ResetButton } from "@/components/form/reset-button";
+import * as styles from "./inline-error-fallback.css";
 
 interface InlineErrorFallbackProps {
   message: string;
@@ -8,15 +7,8 @@ interface InlineErrorFallbackProps {
 }
 
 const InlineErrorFallback = ({ message, retry }: InlineErrorFallbackProps) => (
-  <div
-    className={flex({
-      align: { base: "center", md: "start" },
-      direction: { md: "column" },
-      gap: 4,
-      padding: 4,
-    })}
-  >
-    <p className={css({ color: "gray.600", fontSize: "sm" })}>{message}</p>
+  <div className={styles.fallback}>
+    <p className={styles.message}>{message}</p>
     <ResetButton onClick={retry} />
   </div>
 );
