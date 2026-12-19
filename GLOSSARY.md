@@ -68,7 +68,7 @@ _Avoid_: graceful degradation, fallback, polyfill target
 
 **Merge gate**:
 A threshold a branch clears before it merges: one metric, one baseline, one bar, evaluated per route. A **hold** gate forbids regression, an **improve** gate requires a gain, and an **advisory** reading files a follow-up instead of blocking.
-_Avoid_: cutover threshold, pass bar, target, KPI
+_Avoid_: pass bar, target, KPI
 
 **Paired capture**:
 Baseline and candidate measured back to back on one host with the same tool version and settings, so a delta measures the change rather than the environment. The spread across its runs is the noise band.
@@ -77,5 +77,5 @@ _Avoid_: before/after run, A/B test, snapshot diff
 ## Agents
 
 **Kombai**:
-A design- and front-end-focused agent (the Kombai product). On this repo it writes UI-adjacent harnesses (Lighthouse, Playwright look-parity screenshots) from a locked issue brief. It is not a GitHub collaborator, so issues are not assigned to the `kombai` login.
-_Avoid_: Cursor, generic “the agent”, Playwright, Lighthouse
+A design- and front-end-focused agent (the Kombai product). It is not a GitHub collaborator, so issues are not assigned to the `kombai` login.
+_Avoid_: Cursor, generic “the agent”

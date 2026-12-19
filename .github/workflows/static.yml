@@ -1,16 +1,8 @@
-# `Static`: lint, types and tests on the vanilla-extract migration branch.
-# Decision: GitHub issue #275.
+# `Static`: lint, types and tests. Does not build the app. React Doctor, Fallow
+# and e2e keep their own workflows.
 #
-# What it deliberately does not do: build the app. `Look parity` builds with
-# Turbopack and compares 21 goldens (7 routes x 3 viewports), so a CSS or
-# style-runtime regression surfaces there as a golden diff, from one build.
-# Adding a second build here would cost minutes and prove the same thing.
-# React Doctor, Fallow, e2e and Lighthouse each keep their own workflow, so this
-# stays the single static lane.
-#
-# Cutover (#312): run on every pull_request. A skipped job reports success, so
-# a job-level `if` cannot be a required check on `main`. Push stays on the
-# migration branch until that branch is retired.
+# Every pull_request, plus push to main. A skipped required check reports
+# success, so this job has no `if`.
 #
 # Readable tags + actions.lock pin commits (incl. nested). See README.md.
 name: Static
@@ -19,7 +11,7 @@ on:
   pull_request:
     types: [ opened, synchronize, reopened, ready_for_review ]
   push:
-    branches: [ migrate/vanilla-extract ]
+    branches: [ main ]
 
 permissions: {}
 
@@ -37,8 +29,7 @@ env:
 jobs:
   checks:
     runs-on: ubuntu-24.04-firewall
-    # Install, lint, typegen + tsc, then the suite. Same ceiling
-    # as Look parity, which also builds.
+    # Install, lint, typegen + tsc, then the suite.
     timeout-minutes: 30
     permissions:
       contents: read
@@ -49,7 +40,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2.2.0
         with:
-          # Keep in step with bun-deps.yml and look-parity.
+          # Keep in step with bun-deps.yml.
           bun-version: "1.4.4"
 
       - name: Install dependencies
