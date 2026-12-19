@@ -85,4 +85,5 @@ const withVanillaExtract = createVanillaExtractPlugin({
   unstable_turbopack: { mode: "auto" },
 });
 
-export default withVanillaExtract(varlockNextConfigPlugin()(nextConfig));
+// Varlock returns a config function; vanilla-extract spreads a config object.
+export default varlockNextConfigPlugin()(withVanillaExtract(nextConfig));
