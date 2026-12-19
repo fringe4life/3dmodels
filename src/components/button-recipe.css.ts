@@ -8,7 +8,7 @@ const disabled =
   ":is(:disabled, [disabled], [data-disabled], [aria-disabled=true])";
 const hover = "&:is(:hover, [data-hover])";
 
-// Caller utilities (including the Panda heart and sign-out styles) win.
+// Caller utilities (including the Panda heart styles) win.
 const buttonStyle = (recipes: StyleRule) => ({ "@layer": { recipes } });
 
 const bordered = {

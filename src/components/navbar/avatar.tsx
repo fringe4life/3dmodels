@@ -1,8 +1,8 @@
-import { css } from "@styled-system/css";
 import Image from "next/image";
 import { FaUserCircle } from "react-icons/fa";
 import type { User } from "@/lib/auth/auth-types";
 import type { Maybe } from "@/types";
+import * as styles from "./auth.css";
 
 interface AvatarProps {
   user: Maybe<Pick<Partial<User>, "name" | "image">>;
@@ -16,11 +16,7 @@ const Avatar = ({ user }: AvatarProps) => {
     return (
       <Image
         alt={user.name ?? "User avatar"}
-        className={css({
-          blockSize: "full",
-          inlineSize: "full",
-          objectFit: "cover",
-        })}
+        className={styles.image}
         height={32}
         sizes="32px"
         src={user.image}
@@ -28,16 +24,7 @@ const Avatar = ({ user }: AvatarProps) => {
       />
     );
   }
-  return (
-    <FaUserCircle
-      aria-hidden="true"
-      className={css({
-        blockSize: "full",
-        color: "text.secondary",
-        inlineSize: "full",
-      })}
-    />
-  );
+  return <FaUserCircle aria-hidden="true" className={styles.fallback} />;
 };
 
 export { Avatar };

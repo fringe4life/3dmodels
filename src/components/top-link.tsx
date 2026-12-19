@@ -1,30 +1,11 @@
-import { circle, visuallyHidden } from "@styled-system/patterns";
 import { FaArrowUp } from "react-icons/fa";
+import { visuallyHidden } from "@/styles/layout.css";
+import { topLink } from "./top-link.css";
 
 const TopLink = () => (
-  <a
-    className={circle({
-      "@container scroll-state(scrollable: top)": {
-        translate: "0",
-      },
-      backgroundColor: { _hover: "bg.muted", base: "bg.surface" },
-      insetBlockEnd: 5,
-      insetInlineEnd: 5,
-      padding: 2,
-      position: "fixed",
-      shadow: "sm",
-      shadowColor: "gray.300/20",
-      size: 10,
-      transitionDuration: "normal",
-      transitionProperty: "translate,colors",
-      transitionTimingFunction: "glide",
-      translate: "token(sizes.28) 0",
-      zIndex: 1000,
-    })}
-    href="#top"
-  >
+  <a className={topLink} href="#top">
     <FaArrowUp />
-    <span className={visuallyHidden()}>Back to top</span>
+    <span className={visuallyHidden}>Back to top</span>
   </a>
 );
 

@@ -2,7 +2,8 @@ import { ViewTransition } from "react";
 import { FaSpinner } from "react-icons/fa";
 import { Button } from "@/components/button";
 import type { ButtonVariantProps } from "@/components/button-recipe.css";
-import { fullWidth, spinner, visuallyHidden } from "./pending-button.css";
+import { visuallyHidden } from "../styles/layout.css";
+import { fullWidth, spinner } from "./pending-button.css";
 
 type PendingButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   isPending: boolean;
