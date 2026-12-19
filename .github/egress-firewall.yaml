@@ -1,32 +1,15 @@
 # Native Actions egress firewall (technical preview).
 # Docs: https://github.com/github-early-access/actions-native-egress-firewall
 #
-# Phase 1 (this file): mode: log — record outbound DNS/HTTP(S); do not deny.
-# Install/build jobs remain network-open until a follow-up sets mode: enforce
-# with an allowlist built from CI summaries/artifacts (issue #226).
+# Phase 2 (this file): mode: enforce — deny-by-default outside the allowlist.
+# Hosts below come from the firewall-decisions-* artifacts of the 2026-12-19
+# log-mode runs on main (Static, README checks, Bun deps, Fallow, React Doctor,
+# CodeQL, Dependency review, Zizmor); issue #231, parent #226.
 #
-# Phase 2 candidate hosts (derived from van-life allowlist + this repo's
-# workflows — Bun, npm, React Doctor, Fallow, CodeQL, zizmor; no Varlock /
-# Bitwarden / Cloudflare). Do not enable until firewall-decisions-* artifacts
-# confirm. Defaults already cover github.com, codeload.github.com,
-# *actions.githubusercontent.com, *blob.core.windows.net.
-#
-#   # Package registries / language tooling (Bun deps, Fallow install)
-#   - registry.npmjs.org
-#
-#   # GitHub APIs / assets beyond defaults (zizmor online audits, releases)
-#   - api.github.com
-#   - release-assets.githubusercontent.com
-#   - pkg.github.com
-#   - uploads.github.com
-#
-#   # React Doctor telemetry (observed under enforce on van-life).
-#   # Workaround: one repo-wide policy — native egress has no per-job file yet.
-#   # @see https://github.com/github-early-access/actions-native-egress-firewall/issues/31
-#   - www.react.doctor
-#   - api.axiom.co
-#   - firewall-api.socket.dev
-#   - "*.ingest.us.sentry.io"
+# Defaults already cover github.com, codeload.github.com,
+# *actions.githubusercontent.com, *blob.core.windows.net, so the runner
+# control plane (broker/launch/results-receiver) and Actions cache/artifact
+# storage are not repeated here.
 #
 # This file is repo-editable. .github/CODEOWNERS requires @fringe4life review
 # on changes. Technical preview has no org/enterprise egress ceiling yet —
@@ -35,5 +18,27 @@
 #
 # Jobs need permissions.contents: read so the runner can load this file.
 # Path is fixed: .github/egress-firewall.yaml (not under workflows/).
-mode: log
-allow: []
+#
+# Adding a host: name the job/tool that needs it in a comment, and cite the
+# blocked entry from that run's firewall-decisions-* artifact.
+mode: enforce
+allow:
+  # GitHub APIs / assets beyond defaults
+  - api.github.com # CodeQL, Zizmor, Dependency review, React Doctor (PR comment), runner probes
+  - uploads.github.com # CodeQL SARIF upload
+  - release-assets.githubusercontent.com # CodeQL bundle download
+  - pkg.github.com # runner connectivity probe (Static, Fallow)
+
+  # Package registries / language tooling
+  - registry.npmjs.org # Bun install (Static, README checks, Bun deps, Fallow, React Doctor)
+  - pypi.org # Zizmor (pip install of the zizmor wheel)
+  - files.pythonhosted.org # Zizmor (wheel download)
+
+  # Telemetry sent by tools we run. Workaround: one repo-wide policy — native
+  # egress has no per-job file yet.
+  # @see https://github.com/github-early-access/actions-native-egress-firewall/issues/31
+  - ph.varlock.dev # Varlock (Static) via bun
+  - www.react.doctor # React Doctor
+  - api.axiom.co # React Doctor
+  - firewall-api.socket.dev # React Doctor
+  - "*.ingest.us.sentry.io" # React Doctor

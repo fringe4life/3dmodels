@@ -83,11 +83,11 @@ gh api repos/fringe4life/3dmodels/rulesets/27070976 --jq '.rules[] | select(.typ
 ## Egress firewall
 
 - Policy file: [`.github/egress-firewall.yaml`](../egress-firewall.yaml) (must live there — not under `workflows/`)
-- Runner: `ubuntu-24.04-firewall` (technical preview; ~15–20% slower; log mode can still break some TLS clients)
-- **Phase 1:** `mode: log` only — traffic is recorded, not denied. Candidate Phase 2 hosts are commented in the YAML (Bun/npm, GitHub APIs, React Doctor telemetry)
-- **Phase 2:** set `mode: enforce` and copy confirmed hosts into `allow` from `firewall-decisions-*` artifacts (job summary + run artifact)
+- Runner: `ubuntu-24.04-firewall` (technical preview; ~15–20% slower)
+- **Phase 1 (done):** `mode: log` — traffic was recorded, not denied; the `firewall-decisions-*` artifacts fed the allowlist
+- **Phase 2 (current):** `mode: enforce` with a deny-by-default `allow` list ([#231](https://github.com/fringe4life/3dmodels/issues/231)): GitHub APIs/uploads, npm, PyPI (Zizmor) and the telemetry hosts React Doctor and Varlock call. Every entry carries a comment naming its job/tool
 - **Who can widen policy:** [CODEOWNERS](../CODEOWNERS) owns itself and `egress-firewall.yaml` (`@fringe4life`). That only **enforces** when the ruleset/branch protection option **Require a pull request before merging → Require review from Code Owners** is on (see checklist). No org-level egress ceiling in the preview
-- Preview logs: job summary + run artifact — when a needed host is blocked under enforce, add it under `allow` with a comment naming the job/tool
+- Preview logs: job summary + run artifact — when a needed host is blocked under enforce, add it under `allow` with a comment naming the job/tool. A PR run can use a widened policy, so a block may only show on `main` after merge: check the `firewall-decisions-*` artifacts of the first `main` runs
 - Ref: [Actions native egress firewall](https://github.com/github-early-access/actions-native-egress-firewall)
 
 ## Write blast radius (post-#228)
