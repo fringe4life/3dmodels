@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonRecipe } from "@/components/button-recipe";
+import { buttonRecipe } from "@/components/button-recipe.css";
 import { UnsuccessfulState } from "@/components/not-found/unsuccessful-state";
 
 interface ModelsNotFoundProps {

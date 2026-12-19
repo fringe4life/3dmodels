@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { FaArrowRight } from "react-icons/fa6";
-import { arrowRecipe } from "@/components/arrow-recipe";
+import { arrowRecipe } from "@/components/arrow-recipe.css";
 import {
   MarketingHeroImage,
   MarketingHeroImagePreload,

@@ -41,23 +41,6 @@ const nextConfig: NextConfig = {
     // 16.6 replaced `turbopackMinifyBeforeChunking` with this; it is now the
     // single production-minification switch, so `false` stops minifying.
     turbopackMinify: true,
-    // Do not set `forceWorkerThreads`. That bypasses Next's crash guard.
-    /**
-     * Workaround: set `workerThreads` even though Next rewrites it to
-     * `childProcesses` on Node >= 24.13.1. The value should mean worker
-     * threads; today it only logs a warning.
-     *
-     * @remarks
-     * Still required on `next@16.4.0` with Node 24.21.0 (affected range
-     * `>=24.13.1`). No Next.js bug. Next follows the Node teardown abort.
-     * Drop this comment when Node ships a fix and `next` no longer warns or
-     * rewrites the strategy. Re-verify before deleting. Keep the assignment.
-     *
-     * @see https://github.com/nodejs/node/issues/65100 — open
-     * @see https://github.com/nodejs/node/pull/65967 — open, fix in flight
-     * @see https://github.com/fringe4life/3dmodels/issues/135 — tracking
-     */
-    turbopackPluginRuntimeStrategy: "workerThreads",
     turbopackRustReactCompiler: true,
     turbopackSharedRuntime: true,
     useOffline: true,

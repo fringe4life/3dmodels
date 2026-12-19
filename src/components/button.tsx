@@ -1,7 +1,6 @@
-import { cx } from "@styled-system/css";
 import type { Ref } from "react";
-import type { ButtonVariantProps } from "./button-recipe";
-import { buttonRecipe } from "./button-recipe";
+import type { ButtonVariantProps } from "./button-recipe.css";
+import { buttonRecipe } from "./button-recipe.css";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   ButtonVariantProps & {
@@ -12,14 +11,14 @@ const Button = ({
   density,
   variant,
   size,
-  className,
+  className = "",
   children,
   ref,
   type = "button",
   ...props
 }: ButtonProps) => (
   <button
-    className={cx(buttonRecipe({ density, size, variant }), className)}
+    className={`${buttonRecipe({ density, size, variant })} ${className}`}
     ref={ref}
     type={type}
     {...props}

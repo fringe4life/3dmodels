@@ -6,8 +6,8 @@
   "scripts": {
     "adr:check": "bun scripts/docs/check-adr.mjs",
     "auth:generate": "varlock run -- bun scripts/auth/generate.mjs",
-    "build": "bun --bun next build",
-    "build:debug": "bun --bun run next build --debug-prerender",
+    "build": "bun ./node_modules/next/dist/bin/next build",
+    "build:debug": "bun run build --debug-prerender",
     "check": "ultracite check",
     "cutover:check": "bun scripts/cutover/ve-cutover.mjs",
     "db:drop": "varlock run -- bun --conditions=react-server src/db/drop-tables.ts",
@@ -107,6 +107,7 @@
     "@types/react-dom": "19.3.0",
     "@vanilla-extract/css": "1.21.3",
     "@vanilla-extract/next-plugin": "2.5.2",
+    "@vanilla-extract/recipes": "0.5.7",
     "@vanilla-extract/sprinkles": "1.7.1",
     "@varlock/nextjs-integration": "2.0.1",
     "auth": "1.7.30",
