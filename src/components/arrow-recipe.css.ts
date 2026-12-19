@@ -10,26 +10,30 @@ const group =
 
 export const arrowRecipe = recipe({
   base: {
-    color: vars.colors["text.muted"],
-    flexShrink: 0,
-    scale: "1",
-    translate: "0",
-    selectors: {
-      [`${group}:is(:hover, :focus, [data-hover], [data-focus]) &`]: {
-        color: vars.colors.brand,
-        translate: `calc(${sign} * ${travel}) 0`,
-      },
-      [`${group}:is(:active, [data-active]) &`]: {
-        color: vars.colors.brand,
-        scale: "0.9",
-        translate: `calc(${sign} * ${press}) 0`,
-      },
-    },
-    "@media": {
-      "(prefers-reduced-motion: no-preference)": {
-        transitionDuration: vars.durations.normal,
-        transitionProperty: "color, translate, scale",
-        transitionTimingFunction: vars.easings.glide,
+    "@layer": {
+      recipes: {
+        color: vars.colors["text.muted"],
+        flexShrink: 0,
+        scale: "1",
+        translate: "0",
+        selectors: {
+          [`${group}:is(:hover, :focus, [data-hover], [data-focus]) &`]: {
+            color: vars.colors.brand,
+            translate: `calc(${sign} * ${travel}) 0`,
+          },
+          [`${group}:is(:active, [data-active]) &`]: {
+            color: vars.colors.brand,
+            scale: "0.9",
+            translate: `calc(${sign} * ${press}) 0`,
+          },
+        },
+        "@media": {
+          "(prefers-reduced-motion: no-preference)": {
+            transitionDuration: vars.durations.normal,
+            transitionProperty: "color, translate, scale",
+            transitionTimingFunction: vars.easings.glide,
+          },
+        },
       },
     },
   },

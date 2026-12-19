@@ -3,8 +3,8 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { SearchParams } from "nuqs/server";
 import { FaArrowLeft } from "react-icons/fa6";
-import { arrowRecipe } from "@/components/arrow-recipe";
-import { buttonRecipe } from "@/components/button-recipe";
+import { arrowRecipe } from "@/components/arrow-recipe.css";
+import { buttonRecipe } from "@/components/button-recipe.css";
 import { resolveBackHref } from "@/features/models/utils/back-link-from-search-params";
 
 interface ModelBackLinkProps {

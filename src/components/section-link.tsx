@@ -1,7 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa6";
-import { arrowRecipe } from "@/components/arrow-recipe";
+import { arrowRecipe } from "@/components/arrow-recipe.css";
 
 import { sectionLink } from "./section-link.css";
 

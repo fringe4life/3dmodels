@@ -1,6 +1,6 @@
 import type { Ref } from "react";
-import type { ButtonVariantProps } from "./button-recipe";
-import { buttonRecipe } from "./button-recipe";
+import type { ButtonVariantProps } from "./button-recipe.css";
+import { buttonRecipe } from "./button-recipe.css";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   ButtonVariantProps & {

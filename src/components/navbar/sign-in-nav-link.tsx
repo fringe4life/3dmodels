@@ -1,6 +1,6 @@
 import { square, visuallyHidden } from "@styled-system/patterns";
 import { FaSignInAlt } from "react-icons/fa";
-import { buttonRecipe } from "@/components/button-recipe";
+import { buttonRecipe } from "@/components/button-recipe.css";
 import { NavLink } from "@/components/nav-link/nav-link";
 
 const SignInNavLink = () => (

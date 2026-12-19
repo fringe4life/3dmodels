@@ -5,7 +5,7 @@ import { square } from "@styled-system/patterns";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { FaHeart } from "react-icons/fa6";
-import { buttonRecipe } from "@/components/button-recipe";
+import { buttonRecipe } from "@/components/button-recipe.css";
 import { FieldError } from "@/components/form/field-errors";
 import { HeartButtonCount } from "@/features/models/likes/components/heart-button-count";
 import { useHeartLike } from "@/features/models/likes/hooks/use-heart-like";
