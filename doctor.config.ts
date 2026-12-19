@@ -11,7 +11,6 @@ export default {
       "playwright-report/**",
       "test-results/**",
       "blob-report/**",
-      // Lighthouse HTML reports embed generated JS; keep them out of the scan.
       ".tmp/**",
     ],
     overrides: [
