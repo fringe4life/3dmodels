@@ -1,30 +1,11 @@
-import { cva, cx } from "@styled-system/css";
-import type { CssVarProperties } from "@styled-system/types";
 import type { CSSProperties } from "react";
-import { skeletonEnter } from "@/components/skeleton-enter";
 import type { Children, Prettify } from "@/types";
+import { skeleton } from "./skeleton.css";
 
-/** React `style` + Panda `--*` keys (partial overrides OK; recipe has fallbacks). */
-type SkeletonStyle = CSSProperties & CssVarProperties;
-
-/**
- * Shared Panda recipe for loading placeholders.
- * Runtime colors: Panda dynamic-styling pattern — `var(--x)` in recipe, set `--x` via `style`.
- * (No Astro-style `defineVars`; closest build-time API is `globalVars` for fixed globals.)
- */
-const skeletonRecipe = cva({
-  base: {
-    animationDuration: "1.2s",
-    animationIterationCount: "infinite",
-    animationName: "skeletonShimmer",
-    animationTimingFunction: "glide",
-    backgroundColor: "var(--skeleton-color, token(colors.gray.300))",
-    backgroundImage:
-      "linear-gradient(90deg, var(--skeleton-color, token(colors.gray.300)) 25%, var(--skeleton-highlight, token(colors.gray.300)) 50%, var(--skeleton-color, token(colors.gray.300)) 75%)",
-    backgroundPosition: "-200% 0",
-    backgroundSize: "200% 100%",
-  },
-});
+type SkeletonStyle = CSSProperties & {
+  "--skeleton-color"?: string;
+  "--skeleton-highlight"?: string;
+};
 
 type SkeletonProps = Prettify<
   Partial<Children> & {
@@ -50,13 +31,13 @@ const skeletonStyle = (
 
 const Skeleton = ({
   children,
-  className,
+  className = "",
   color,
   highlightColor,
 }: SkeletonProps) => (
   <div
     aria-hidden="true"
-    className={cx(skeletonRecipe(), className, skeletonEnter)}
+    className={`${skeleton} ${className}`}
     style={skeletonStyle(color, highlightColor)}
   >
     {children}

@@ -1,8 +1,7 @@
-import { css, cx } from "@styled-system/css";
-import { square } from "@styled-system/patterns";
-import { token } from "@styled-system/tokens";
 import { Skeleton } from "@/components/skeleton";
+import { vars } from "@/styles/theme.css";
 import type { Prettify } from "@/types";
+import * as styles from "./nav-link.css";
 import type { BorderPosition } from "./types";
 
 type NavLinkSkeletonProps = Prettify<
@@ -23,34 +22,19 @@ const NavLinkSkeleton = ({
     case "icon":
       return (
         <Skeleton
-          className={cx(
-            square({
-              rounded: "sm",
-              size: 9,
-            }),
-            className,
-          )}
-          color={token("colors.bg.muted")}
+          className={`${styles.icon} ${className ?? ""}`}
+          color={vars.colors["bg.muted"]}
         />
       );
     case "text":
       return (
         <Skeleton
-          className={cx(
-            css({
-              blockSize: "1.25em",
-              display: "inline-block",
-              fontSize: "sm",
-              fontWeight: "medium",
-              inlineSize: `${ch}ch`,
-              rounded: "sm",
-              verticalAlign: "middle",
-              ...(borderPosition === "bottom" && { paddingBlock: "2" }),
-            }),
-            className,
-          )}
-          color={token("colors.bg.muted")}
-        />
+          className={`${styles.text} ${borderPosition === "bottom" ? styles.bottom : ""} ${className ?? ""}`}
+          color={vars.colors["bg.muted"]}
+        >
+          {/* One ch is the advance width of the font's zero glyph. */}
+          <span className={styles.measure}>{"0".repeat(ch)}</span>
+        </Skeleton>
       );
     default:
       throw new Error(`Invalid variant: ${variant satisfies never}`);

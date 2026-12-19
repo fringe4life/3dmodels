@@ -1,5 +1,5 @@
 import type { Likes } from "../types";
-import { heartCountClassName } from "./heart-button-recipe";
+import { heartCountClassName } from "./heart-button.css";
 import { LikesCountTransition } from "./likes-count-transition";
 
 const HeartButtonCount = ({ likes }: Likes) => (

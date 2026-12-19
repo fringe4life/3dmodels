@@ -1,27 +1,22 @@
 #!/usr/bin/env node
-// `ve-cutover`: the one-shot gate that proves the Panda runtime is gone.
+// `ve-cutover`: local proof that the Panda runtime is gone. Not a CI gate.
 //
-// Decision: GitHub issue #275. Two layers, run in this order by the workflow:
+// Decision: GitHub issue #275. Two layers:
 //
 //   1. Runtime  — `next analyze` client rows. Every locked route must have
 //      zero `[client-fs]` parts sourced from `styled-system/` or `@pandacss`.
 //      This is the only layer that claims something about shipped code.
 //   2. Hygiene  — no `@styled-system` imports or tsconfig alias, no
 //      `@pandacss/*` in `package.json`, `prepare` no longer runs `panda build`,
-//      Fallow's Panda pre-build step is gone, and no source or config file
+//      CI no longer runs Panda codegen, and no source or config file
 //      still references `@pandacss`.
 //
-// Layer 2 is hygiene, not a runtime claim: all five `@pandacss/*` packages are
-// devDependencies and `styled-system` is gitignored, so asserting the manifest
-// proves the build no longer generates anything.
-//
-// Usage (the workflow pipes the analyze export in):
-//   bun scripts/cutover/ve-cutover.mjs --graph .tmp/analyze/ve-cutover.jsonl
-//
-// This workflow and script are a cutover instrument, not a permanent gate;
-// both are deleted in the post-merge follow-up (#275).
+// Usage:
+//   bun run next:analyze -- --output --snapshot ve-cutover
+//   bun --bun next analyze export --snapshot ve-cutover > .tmp/analyze/ve-cutover.jsonl
+//   bun run cutover:check -- --graph .tmp/analyze/ve-cutover.jsonl
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, join, relative, resolve, sep } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { LOCKED_ROUTES } from "../perf/lighthouse/routes.mjs";
@@ -32,12 +27,7 @@ const SELF = fileURLToPath(import.meta.url);
 const PANDA_PATH = [/(?:^|\/)styled-system\//u, /@pandacss/u];
 
 /** Config and source references: any of these means Panda is still wired. */
-const PANDA_REFS = [/@pandacss/u, /panda build/u];
-/**
- * Workflow references are narrower: `@pandacss/dev` invoked as codegen, not
- * the word "Panda" in a comment explaining why a step exists.
- */
-const WORKFLOW_PANDA_REFS = [/@pandacss\/dev/u, /panda build/u];
+const PANDA_REFS = [/@pandacss/u, /panda\s+(?:build|codegen)/u];
 const STYLED_SYSTEM_REF = [/@styled-system/u];
 
 /** Row verdict for the printed table. */
@@ -77,13 +67,9 @@ const SOURCE_EXTENSIONS = [
 
 const SOURCE_ROOTS = ["src", "theme", "tests", "scripts"];
 
-/**
- * Root-level files the scan must include; `.json` covers tsconfig, package.
- * `panda.config.ts` is absent on purpose: while it exists it imports
- * `@pandacss`, and `main()` already reports its presence as a note. Scanning it
- * would turn that note into a failure for the same fact.
- */
 const ROOT_FILES = [
+  ".cursor/mcp.json",
+  ".fallowrc.json",
   "biome.json",
   "next.config.ts",
   "package.json",
@@ -218,7 +204,7 @@ const checkRuntime = (graphPath) => {
     );
     const detail =
       pandaRows.length === 0
-        ? `0 client parts on ${route.analyzeRoute}`
+        ? `0 of ${clientRows.length} client parts from Panda or styled-system on ${route.analyzeRoute}`
         : `${pandaRows.length} client parts (${(bytes / 1024).toFixed(1)} KiB) on ${route.analyzeRoute}, e.g. ${pandaRows[0].source_path}`;
     record(
       `runtime ${route.label} \`${route.path}\``,
@@ -304,48 +290,16 @@ const checkManifest = () => {
   );
 };
 
-const checkFallow = () => {
-  const workflow = resolve(".github/workflows/fallow.yml");
-  if (!existsSync(workflow)) {
-    record("fallow pre-build removed", "no fallow workflow to check", true);
-    return;
-  }
-
-  const hits = referencesIn(workflow, PANDA_REFS);
-  record(
-    "fallow pre-build removed",
-    hits.length === 0 ? "no Panda codegen step" : hits.join(", "),
-    hits.length === 0,
-  );
-};
-
-/**
- * Every other Panda reference is a reminder, not a failure: `static.yml`'s
- * codegen step and the look-parity action both retire on their own schedule
- * (#275 wires look parity out with the redesign), and failing here would
- * deadlock a cutover that is otherwise complete.
- *
- * One exception to the reminder: the look-parity action runs
- * `@pandacss/dev build` unconditionally, so the cutover commit must drop that
- * step even though the comparison itself can retire later. Without it that
- * workflow cannot build once the package is gone. The note says so.
- */
-const checkOtherPandaUsers = () => {
+// Both parity workflows delegate their build to a composite action (#298).
+const checkWorkflows = () => {
   const extensions = [".yml", ".yaml"];
   const users = [
     ...walk(resolve(".github/workflows"), [], extensions),
     ...walk(resolve(".github/actions"), [], extensions),
-    // Fallow has its own hard check above; listing it twice is noise.
-  ].filter((file) => basename(file) !== "fallow.yml");
+  ];
 
-  const hits = users.flatMap((file) => referencesIn(file, WORKFLOW_PANDA_REFS));
-  if (hits.length > 0) {
-    record(
-      "Panda codegen in other workflows",
-      `${listHits(hits)} — remove when that workflow retires; not this gate`,
-      "note",
-    );
-  }
+  const hits = users.flatMap((file) => referencesIn(file, PANDA_REFS));
+  record("no Panda codegen in CI", listHits(hits), hits.length === 0);
 };
 
 const main = () => {
@@ -359,14 +313,13 @@ const main = () => {
   checkRuntime(resolve(graph));
   checkReferences();
   checkManifest();
-  checkFallow();
-  checkOtherPandaUsers();
+  checkWorkflows();
 
   if (existsSync(resolve("panda.config.ts"))) {
     record(
       "panda.config.ts",
       "still present; delete it with the rest of the Panda config",
-      "note",
+      false,
     );
   }
 

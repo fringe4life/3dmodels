@@ -1,8 +1,7 @@
-import { css, cx } from "@styled-system/css";
-import { square } from "@styled-system/patterns";
 import type { ReactNode } from "react";
 import { FaArrowUpRightFromSquare } from "react-icons/fa6";
 import { NavLink } from "@/components/nav-link/nav-link";
+import * as styles from "./mobile-nav.css";
 import type { NavbarNavLinkConfig } from "./types";
 
 interface MobileNavLinkProps extends NavbarNavLinkConfig {
@@ -10,34 +9,6 @@ interface MobileNavLinkProps extends NavbarNavLinkConfig {
   leadingIcon?: ReactNode;
   showExternalIcon?: boolean;
 }
-
-const mobileNavigationLinkClassName = css({
-  _focusVisible: {
-    backgroundColor: "bg.muted",
-    outline: "none",
-    ring: 2,
-    ringColor: "brand.ring",
-    ringOffset: 1,
-  },
-  _hover: { backgroundColor: "bg.muted" },
-  alignItems: "center",
-  borderRadius: "md",
-  display: "flex",
-  fontSize: "base",
-  fontWeight: "semibold",
-  gap: 3,
-  justifyContent: "space-between",
-  paddingBlock: 3,
-  paddingInline: 3,
-  transitionDuration: "normal",
-  transitionProperty: "background-color,color",
-  transitionTimingFunction: "soft",
-});
-
-const mobileNavigationIconClassName = cx(
-  square({ size: 4 }),
-  css({ color: "text.muted", flexShrink: 0 }),
-);
 
 const MobileNavLink = ({
   label,
@@ -51,11 +22,7 @@ const MobileNavLink = ({
   <NavLink
     {...linkConfig}
     borderPosition={borderPosition}
-    className={cx(
-      mobileNavigationLinkClassName,
-      leadingIcon ? css({ justifyContent: "flex-start" }) : undefined,
-      className,
-    )}
+    className={`${leadingIcon ? styles.leading : styles.trailing} ${className ?? ""}`}
     closePopoverOnClick={closePopoverOnClick}
   >
     {leadingIcon}
@@ -63,7 +30,7 @@ const MobileNavLink = ({
     {showExternalIcon ? (
       <FaArrowUpRightFromSquare
         aria-hidden="true"
-        className={mobileNavigationIconClassName}
+        className={styles.externalIcon}
       />
     ) : null}
   </NavLink>

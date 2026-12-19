@@ -13,7 +13,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | Concern                                         | Doc                                                          | Read it when                                                                       |
 | ----------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
 | Local setup, commands, pre-commit gates, deploy | `CONTRIBUTING.md`                                            | running the app, changing scripts or hooks                                         |
-| Styling, tokens, browser floor, Panda MCP       | `DESIGN.md`                                                  | changing `theme/`, `src/app/**` or any CSS                                         |
+| Styling, tokens, browser floor, Sprinkles       | `DESIGN.md`                                                  | changing `src/styles/`, `src/app/**` or any CSS                                    |
 | Canonicals, sitemap, robots                     | `docs/SEO.md`                                                | touching listing query state, `generateMetadata`, or the sitemap and robots routes |
 | Listing URL shape, cursor paging                | `docs/adr/0001-cursor-pagination.md`                         | changing `query`, `sort`, `cursor`, `direction` or `limit`                         |
 | Auth, OAuth, sessions                           | `src/lib/auth`, `src/app/api/[[...slugs]]`                   | touching Better Auth or session code; Better Auth's own docs are authoritative     |

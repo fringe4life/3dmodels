@@ -1,4 +1,3 @@
-import { css, cx } from "@styled-system/css";
 import Image from "next/image";
 import {
   HERO_IMAGE_DESKTOP_SIZES,
@@ -10,20 +9,7 @@ import {
   HERO_IMAGE_TABLET_SRC,
 } from "@/lib/hero-image";
 
-const heroImageMobileOnlyClassName = css({
-  "@media (width >= 35rem)": { display: "none" },
-  display: "block",
-});
-
-const heroImageTabletOnlyClassName = css({
-  "@media (width >= 35rem) and (width < 62.5rem)": { display: "block" },
-  display: "none",
-});
-
-const heroImageDesktopOnlyClassName = css({
-  "@media (width >= 62.5rem)": { display: "block" },
-  display: "none",
-});
+import * as styles from "./marketing.css";
 
 /** Hoist before the hero `ViewTransition` wrapper on marketing routes. */
 export const MarketingHeroImagePreload = () => (
@@ -56,21 +42,21 @@ export const MarketingHeroImage = ({
   <figure className={figureClassName}>
     <Image
       alt={alt}
-      className={cx(imageClassName, heroImageMobileOnlyClassName)}
+      className={`${imageClassName} ${styles.mobileImage}`}
       fill
       sizes={HERO_IMAGE_MOBILE_SIZES}
       src={HERO_IMAGE_MOBILE_SRC}
     />
     <Image
       alt={alt}
-      className={cx(imageClassName, heroImageTabletOnlyClassName)}
+      className={`${imageClassName} ${styles.tabletImage}`}
       fill
       sizes={HERO_IMAGE_TABLET_SIZES}
       src={HERO_IMAGE_TABLET_SRC}
     />
     <Image
       alt={alt}
-      className={cx(imageClassName, heroImageDesktopOnlyClassName)}
+      className={`${imageClassName} ${styles.desktopImage}`}
       fill
       preload
       sizes={HERO_IMAGE_DESKTOP_SIZES}

@@ -20,13 +20,9 @@ fallow-viz.html
 tsconfig.tsbuildinfo
 .fallow/
 
-## Panda
-styled-system
-styled-system-studio
 .fallow/cache.bin
-/dist/panda
 
-# Local agent / bench scratch (e.g. panda hash experiments)
+# Local agent / bench scratch
 .tmp/
 
 # kombai

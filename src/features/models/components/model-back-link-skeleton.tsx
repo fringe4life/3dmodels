@@ -1,16 +1,6 @@
-import { hstack } from "@styled-system/patterns";
-import { token } from "@styled-system/tokens";
 import { Skeleton } from "@/components/skeleton";
+import { backLinkSkeleton } from "./model-detail.css";
 
-const ModelBackLinkSkeleton = () => (
-  <Skeleton
-    className={hstack({
-      blockSize: 8,
-      inlineSize: 20,
-      rounded: "md",
-    })}
-    color={token("colors.bg.muted")}
-  />
-);
+const ModelBackLinkSkeleton = () => <Skeleton className={backLinkSkeleton} />;
 
 export { ModelBackLinkSkeleton };

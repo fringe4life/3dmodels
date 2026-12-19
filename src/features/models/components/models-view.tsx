@@ -1,5 +1,3 @@
-import { css } from "@styled-system/css";
-import { grid } from "@styled-system/patterns";
 import type { Route } from "next";
 import { Suspense } from "react";
 import { Pagination } from "@/components/pagination/pagination";
@@ -18,6 +16,7 @@ import type { IsAuthenticated } from "@/lib/auth/types";
 import type { PaginatedResult } from "@/lib/pagination/types";
 import type { Prettify, SearchParamsProps } from "@/types";
 import { ModelsGrid } from "./models-grid";
+import { empty, listing, results } from "./models-grid.css";
 import { ModelsGridHeader } from "./models-grid-header";
 import { ModelsNotFound } from "./models-not-found";
 
@@ -51,29 +50,11 @@ const ModelsViewResult = ({
       if (query) {
         return <ModelsNotFound query={query} />;
       }
-      return (
-        <p
-          className={css({
-            color: "text.muted",
-            fontSize: "sm",
-            fontStyle: "italic",
-            paddingInlineEnd: "1",
-            textAlign: "right",
-          })}
-        >
-          No models found
-        </p>
-      );
+      return <p className={empty}>No models found</p>;
     case "success":
       return (
         <PaginationPageSlice>
-          <div
-            className={grid({
-              alignContent: "space-between",
-              gridAutoRows: "min",
-              rowGap: 4,
-            })}
-          >
+          <div className={results}>
             <ModelsGrid
               isAuthenticated={isAuthenticated}
               models={result.items}
@@ -134,11 +115,7 @@ const ModelsViewInner = async ({ searchParams, category }: ModelsViewProps) => {
 };
 
 const ModelsView = ({ categoryDisplayName, ...props }: ModelsViewProps) => (
-  <div
-    className={grid({
-      gridAutoRows: "min",
-    })}
-  >
+  <div className={listing}>
     <ModelsGridHeader fallbackTitle={categoryDisplayName ?? DEFAULT_TITLE} />
     <Suspense
       fallback={

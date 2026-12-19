@@ -1,11 +1,9 @@
 "use client";
 
-import { cx } from "@styled-system/css";
-import { square } from "@styled-system/patterns";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { FaHeart } from "react-icons/fa6";
-import { buttonRecipe } from "@/components/button-recipe";
+import { buttonRecipe } from "@/components/button-recipe.css";
 import { FieldError } from "@/components/form/field-errors";
 import { HeartButtonCount } from "@/features/models/likes/components/heart-button-count";
 import { useHeartLike } from "@/features/models/likes/hooks/use-heart-like";
@@ -17,12 +15,11 @@ import type { IsAuthenticated } from "@/lib/auth/types";
 import type { Prettify } from "@/types";
 import { sanitiseName } from "@/utils/sanitise-name";
 import {
-  heartAnchorStyle,
   heartButtonRecipe,
-  heartGuestHintTriggerClassName,
   heartGuestRootClassName,
-} from "./heart-button-recipe";
-import { HeartSignInHint } from "./heart-sign-in-hint";
+  heartIcon,
+} from "./heart-button.css";
+import { HeartSignInHint, heartAnchorStyle } from "./heart-sign-in-hint";
 
 export type HeartButtonClientProps = Prettify<
   HeartButtonAdditionalProps & HasLiked & IsAuthenticated
@@ -49,15 +46,14 @@ const HeartButtonClient = ({
     toggleAction,
   });
 
-  const heartControlClassName = cx(
+  const heartControlClassName = [
     buttonRecipe({ size: "bare", variant: "ghost" }),
     heartButtonRecipe({ guest: !isAuthenticated, visual: visualState }),
-    isAuthenticated ? undefined : heartGuestHintTriggerClassName,
-  );
+  ].join(" ");
 
   const glyph = (
     <>
-      <FaHeart aria-hidden="true" className={square({ size: 6 })} />
+      <FaHeart aria-hidden="true" className={heartIcon} />
       <HeartButtonCount likes={optimistic.likes} />
     </>
   );

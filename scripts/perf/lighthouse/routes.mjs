@@ -4,7 +4,7 @@
 //
 // `analyzeRoute` is the same route as `next analyze` names it: the analyzer
 // reports the App Router pattern, not the resolved path a Lighthouse run
-// visits. The `ve-cutover` gate (#275) matches client rows on that form.
+// visits. Local `cutover:check` matches client rows on that form.
 export const LOCKED_ROUTES = [
   { analyzeRoute: "/", slug: "home", label: "Home", path: "/" },
   {

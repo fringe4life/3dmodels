@@ -1,6 +1,5 @@
 "use client";
 
-import { visuallyHidden, wrap } from "@styled-system/patterns";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { SeedSortLinks } from "@/components/scripts/seed-sort-links";
@@ -17,6 +16,8 @@ import {
   useSyncSearchParamValue,
 } from "@/hooks/use-sync-search-param";
 import { resetPager } from "@/lib/listing-url";
+import { visuallyHidden } from "@/styles/layout.css";
+import { sortControls } from "./models-grid.css";
 import { SortOption } from "./sort-option";
 
 const ModelsSortControls = () => {
@@ -33,16 +34,8 @@ const ModelsSortControls = () => {
   const base = `${pathname}${search}`;
 
   return (
-    <fieldset
-      className={wrap({
-        border: "none",
-        gap: 2,
-        margin: 0,
-        minInlineSize: 0,
-        padding: 0,
-      })}
-    >
-      <legend className={visuallyHidden()}>Sort models</legend>
+    <fieldset className={sortControls}>
+      <legend className={visuallyHidden}>Sort models</legend>
       {SORT_VALUES.map((value) => (
         <SortOption
           href={listingHref(base, { sort: value, ...resetPager })}

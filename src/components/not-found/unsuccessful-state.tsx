@@ -1,9 +1,8 @@
-import { css } from "@styled-system/css";
-import { flex, grid, gridItem } from "@styled-system/patterns";
 import type { ReactNode } from "react";
 import { GenericComponent } from "@/components/generic-component";
 import type { UnsuccessfulStateListItemProps } from "@/components/not-found/unsuccessful-state-list-item";
 import { UnsuccessfulStateListItem } from "@/components/not-found/unsuccessful-state-list-item";
+import * as styles from "./unsuccessful-state.css";
 
 interface UnsuccessfulStateProps {
   action?: ReactNode;
@@ -25,70 +24,27 @@ const UnsuccessfulState = ({
   isError = false,
 }: UnsuccessfulStateProps) => (
   <div
-    className={grid({
-      marginInline: 4,
-      minBlockSize: "60vh",
-      padding: 4,
-      placeItems: "center",
-    })}
+    className={styles.container}
     data-error={isError}
     data-not-found={!isError}
   >
-    <div
-      className={gridItem({
-        maxInlineSize: "2xl",
-        spaceY: 6,
-        textAlign: "center",
-      })}
-    >
-      <div className={css({ spaceY: 2 })}>
-        <h1
-          className={css({
-            color: "error",
-            fontSize: { base: "4xl", sm: "5xl" },
-            fontWeight: "bold",
-            letterSpacing: "tight",
-          })}
-        >
-          {heading}
-        </h1>
-        <p className={css({ color: "gray.600", fontSize: "lg" })}>
-          {subheading}
-        </p>
+    <div className={styles.content}>
+      <div className={styles.intro}>
+        <h1 className={styles.heading}>{heading}</h1>
+        <p className={styles.subheading}>{subheading}</p>
       </div>
 
-      <div
-        className={css({
-          backgroundColor: "bg.surface",
-          borderColor: "border.subtle",
-          padding: 6,
-          rounded: "lg",
-          spaceY: 4,
-          textAlign: "left",
-        })}
-      >
-        <h2 className={css({ fontSize: "xl", fontWeight: "semibold" })}>
-          What you can do:
-        </h2>
+      <div className={styles.suggestions}>
+        <h2 className={styles.title}>What you can do:</h2>
         <GenericComponent
           as="ul"
           Component={UnsuccessfulStateListItem}
-          className={css({ color: "gray.600", spaceY: 2 })}
+          className={styles.list}
           items={listItems}
           renderProps={renderUnsuccesfulItem}
         />
       </div>
-      {!!action && (
-        <div
-          className={flex({
-            direction: { base: "column", md: "row" },
-            gap: 2,
-            justify: { sm: "center" },
-          })}
-        >
-          {action}
-        </div>
-      )}
+      {!!action && <div className={styles.actions}>{action}</div>}
     </div>
   </div>
 );

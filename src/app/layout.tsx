@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./index.css";
-import { grid, siteContainer } from "@styled-system/patterns";
+import "@/styles/global.css";
 import { ENV } from "varlock/env";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { TopLink } from "@/components/top-link";
@@ -9,15 +9,13 @@ import {
   HERO_IMAGE_SQUARE_SRC,
   HERO_IMAGE_SQUARE_WIDTH,
 } from "@/lib/hero-image";
+import * as styles from "./layout.css";
 
 export const maxDuration = 45;
 
 // Force static App Shells app-wide under Partial Prefetching. Session in
 // @navbar stays behind Suspense; pages may tighten to "prefetch" / "navigation".
 export const ensureStatic = "shell";
-
-// No webfonts: font families are Panda tokens (`theme/tokens.ts`), applied in
-// `theme/global-styles.ts`. First paint already uses the final face.
 
 export const metadata: Metadata = {
   authors: [{ name: "PrintForge Team" }],
@@ -72,20 +70,8 @@ const RootLayout = ({ children, navbar, footer }: LayoutProps<"/">) => (
     <body id="top">
       <ScrollProgress />
       {navbar}
-      <div
-        className={grid({
-          blockSize: "full",
-          gridTemplateColumns: "minmax(0, 1fr)",
-          gridTemplateRows: "minmax(0, 1fr) auto",
-          minBlockSize: {
-            _supportsScroll: "calc(100dvh - 4.8125rem)",
-            base: "calc(100dvh - 4.6875rem)",
-          },
-          minInlineSize: 0,
-          rowGap: { md: 10 },
-        })}
-      >
-        <main className={siteContainer({ blockSize: "full" })}>{children}</main>
+      <div className={styles.shell}>
+        <main className={styles.main}>{children}</main>
         {footer}
       </div>
       <TopLink />

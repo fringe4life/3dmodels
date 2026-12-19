@@ -1,9 +1,8 @@
-import { css } from "@styled-system/css";
 import { ModelCardSkeleton } from "./model-card-skeleton";
-import { modelsGrid } from "./models-grid.styles";
+import { gridWrapper, modelsGrid } from "./models-grid.css";
 
 const ModelsGridSkeleton = () => (
-  <div aria-hidden="true" className={css({ paddingBlockEnd: 8 })}>
+  <div aria-hidden="true" className={gridWrapper}>
     <div className={modelsGrid}>
       <ModelCardSkeleton />
       <ModelCardSkeleton />

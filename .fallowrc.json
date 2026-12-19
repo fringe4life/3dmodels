@@ -28,12 +28,7 @@
     }
   ],
   "ignorePatterns": ["doctor.config.ts", "scripts/perf/**"],
-  "ignoreDependencies": [
-    "next-devtools-mcp",
-    "@pandacss/mcp",
-    "lighthouse",
-    "browserslist"
-  ],
+  "ignoreDependencies": ["next-devtools-mcp", "lighthouse", "browserslist"],
   "duplicates": {
     "enabled": true,
     "minOccurrences": 3,

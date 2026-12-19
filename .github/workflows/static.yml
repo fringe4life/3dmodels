@@ -8,19 +8,14 @@
 # React Doctor, Fallow, e2e and Lighthouse each keep their own workflow, so this
 # stays the single static lane.
 #
-# Trigger nuance from #275: GitHub filters `pull_request.branches` on the BASE
-# branch only, so "head or base is the migration branch" is not expressible as
-# an event filter. The job-level `if` does that job. A skipped job reports
-# success, which is harmless because `Static / checks` is only required on
-# `migrate/vanilla-extract` — see the required-check wiring in README.md.
+# Cutover (#312): run on every pull_request. A skipped job reports success, so
+# a job-level `if` cannot be a required check on `main`. Push stays on the
+# migration branch until that branch is retired.
 #
 # Readable tags + actions.lock pin commits (incl. nested). See README.md.
 name: Static
 
 on:
-  # Unfiltered on purpose: a sync PR runs `main` -> `migrate/vanilla-extract`
-  # (base is the migration branch) and the final PR runs the other way (head
-  # is). One event, both directions, filtered in the job.
   pull_request:
     types: [ opened, synchronize, reopened, ready_for_review ]
   push:
@@ -41,12 +36,8 @@ env:
 
 jobs:
   checks:
-    if: >
-      github.event_name == 'push' ||
-      github.head_ref == 'migrate/vanilla-extract' ||
-      github.base_ref == 'migrate/vanilla-extract'
     runs-on: ubuntu-24.04-firewall
-    # Install, Panda codegen, lint, typegen + tsc, then the suite. Same ceiling
+    # Install, lint, typegen + tsc, then the suite. Same ceiling
     # as Look parity, which also builds.
     timeout-minutes: 30
     permissions:
@@ -64,13 +55,6 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
-      # Port-only step, and the port's fingerprint (#275). Panda's
-      # `styled-system/*` output is gitignored, so `tsc` and the test suite
-      # cannot resolve the `@styled-system/*` alias without it. The cutover PR
-      # removes this step together with the alias.
-      - name: Generate styled-system (port-only)
-        run: bun ./node_modules/@pandacss/dev/bin.js build
-
       - name: Lint and format
         run: bun run check
 
@@ -86,11 +70,6 @@ jobs:
           bun run auth:generate
           git diff --exit-code -- src/db/schema/auth.ts
 
-      # `bun run test` is also where the Sprinkles contract test will land: it
-      # asserts the locked #272 property allowlist and condition names, so a
-      # later config edit cannot widen the Sprinkles surface silently. It is NOT
-      # in this PR, so token and recipe enforcement parity with Panda is
-      # unverified until it ships with the vanilla-extract config on the
-      # migration branch (there is nothing on `main` for it to assert).
+      # Includes the frozen #272 Sprinkles property and condition contract.
       - name: Unit and component tests
         run: bun run test

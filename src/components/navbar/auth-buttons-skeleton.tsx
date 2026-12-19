@@ -1,24 +1,11 @@
-import { css } from "@styled-system/css";
-import { circle, hstack } from "@styled-system/patterns";
-import { token } from "@styled-system/tokens";
 import { Skeleton } from "@/components/skeleton";
+import { vars } from "@/styles/theme.css";
+import * as styles from "./auth.css";
 
 const AuthButtonsSkeleton = () => (
-  <div aria-hidden="true" className={hstack({ gap: 2 })}>
-    <Skeleton
-      className={circle({
-        size: 8,
-      })}
-      color={token("colors.bg.muted")}
-    />
-    <Skeleton
-      className={css({
-        blockSize: 8,
-        inlineSize: "52px",
-        rounded: "sm",
-      })}
-      color={token("colors.bg.muted")}
-    />
+  <div aria-hidden="true" className={styles.row}>
+    <Skeleton className={styles.avatar} color={vars.colors["bg.muted"]} />
+    <Skeleton className={styles.placeholder} color={vars.colors["bg.muted"]} />
   </div>
 );
 

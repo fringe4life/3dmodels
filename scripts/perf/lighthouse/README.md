@@ -23,7 +23,7 @@ path plus the exact `compare` command when it finishes. Nothing in the tooling
 deletes a directory or overwrites an earlier report, so a rerun, a failed run
 or two overlapping runs cannot disturb a baseline you already captured.
 
-Requires Node.js 22.19 or newer (the pinned `lighthouse@13.7.0` engine floor)
+Requires Node.js 22.19 or newer (the `lighthouse@13` engine floor)
 and Chrome. The runner resolves Chrome from `CHROME_PATH`, an installed
 Playwright browser, or the system `PATH`; if none exist run
 `bun x playwright install chromium` first. Chrome keeps its sandbox on, because
@@ -34,7 +34,14 @@ Options: `--base`, `--label`, `--runs`, `--out`, `--chrome`. `--out` is the
 label directory and must be a direct child of `.tmp/lighthouse`; every script
 refuses a report path outside that root, including through a symlink.
 
-A report is skipped with a warning when Lighthouse landed on a different path
+For certifiable local captures, supply `VERCEL_TOKEN` with deployment read
+access and pass `--runs 5`. The runner records the deployment SHA and checks
+the public production alias before and after capture. Other URLs resolve to
+immutable deployment hostnames. Both deployments
+must be accessible logged out. Without a token, ordinary local captures still
+work but have no verified revision and cannot certify.
+
+A report is skipped with a warning when Lighthouse landed on a different origin, query or path
 than the locked route (a redirect to sign-in, for example) or when the run has
 no performance score. `perf:lighthouse:compare` refuses two summaries captured
 on different Lighthouse versions, and names any route present on only one side
@@ -58,9 +65,12 @@ Lighthouse versions and names any route present on only one side.
 
 ## Cutover certificate
 
-The port merges when the [#273](https://github.com/fringe4life/3dmodels/issues/273)
-table passes, per route, zero tolerance. The bars live in
-`scripts/perf/lighthouse/thresholds.mjs` and nowhere else:
+The port merges on **Look parity**. Bundle size is a local `next analyze` of
+the client graph plus `bun run cutover:check`. It does **not** wait on a
+Vercel preview or this Lighthouse table.
+
+The [#273](https://github.com/fringe4life/3dmodels/issues/273) bars still live in
+`scripts/perf/lighthouse/thresholds.mjs` for an optional later capture:
 
 | Gate                                   | Bar                                               |
 | -------------------------------------- | ------------------------------------------------- |
@@ -77,11 +87,15 @@ as advisory: a miss merges and files a linked follow-up. Build wall time is the
 fourth advisory in #273 and is read from the build job, not from Lighthouse.
 
 ```bash
-bun run perf:lighthouse:certify -- \
+CANDIDATE_SHA=<full-pr-head-sha> bun run perf:lighthouse:certify -- \
   .tmp/lighthouse/panda/<capture>/summary.json \
   .tmp/lighthouse/ve/<capture>/summary.json \
   --certificate=.tmp/lighthouse/certificate.md
 ```
+
+The comparison enforces production Panda `4f6ed9d`. The earlier `5f220bb`
+capture is historical, not the baseline for the fresh pair. Set `CANDIDATE_SHA` to check a
+specific PR head locally; CI always supplies it.
 
 Flags are `--key` or `--key=value`:
 
@@ -92,17 +106,19 @@ Flags are `--key` or `--key=value`:
 - `--basis=paired` / `--basis=pinned` — name the basis in the certificate
   instead of inferring it from the two capture dates.
 - `--certificate=<path>` — write the certificate markdown there.
+- `--allow-short-capture` — always produce a diagnostic, even for five runs.
+  LCP and TBT need at least two measurements on each side for a verdict.
 
 A certificate names its basis: **paired capture** when both sides were captured
 the same day on one host, **pinned baselines** when one side is the historical
 #264 capture. Paired is preferred; pinned is accepted, but the certificate says
-so. The certificate also prints the run counts, and notes when either side is
-below #273's 5 runs per route.
+so. Both summaries must carry a deployment SHA and at least five valid samples
+per gated metric per route. The table shows measured samples over usable
+reports for each side. Older summaries without this evidence cannot certify.
 
-CI runs this as `Perf certify` (`.github/workflows/perf-certify.yml`) on the
-`perf:certify` label or by dispatch: it captures both sides back to back and
-publishes the certificate to the run summary plus a `perf-certify` artifact. It
-does not comment on the issue, so the job needs no write scope.
+CI can still run this as `Perf certify` (`.github/workflows/perf-certify.yml`) on
+the `perf:certify` label or by dispatch when a public candidate URL exists. That
+job is diagnostic; it does not block the cutover PR.
 
 Everything below lives in one `<label>/<capture>/` directory:
 
@@ -111,7 +127,8 @@ Everything below lives in one `<label>/<capture>/` directory:
   per route, plus any skipped-report warnings
 - `summary.md` — the table pasted onto the metrics issue
 
-Re-summarise an existing capture directory without re-running:
+Re-summarise an existing capture directory without re-running (informational
+only: this replaces the summary and cannot recover the original deployed SHA):
 
 ```bash
 node scripts/perf/lighthouse/summarise.mjs \

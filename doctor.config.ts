@@ -7,7 +7,6 @@ export default {
     // Playwright HTML-report bundles are scanned as app JS and trip
     // insecure-crypto-risk on vendor Math.random / hash helpers.
     files: [
-      "styled-system/**",
       "docs/**",
       "playwright-report/**",
       "test-results/**",

@@ -1,17 +1,9 @@
-import { hstack } from "@styled-system/patterns";
-import { token } from "@styled-system/tokens";
 import { Skeleton } from "@/components/skeleton";
+import { vars } from "@/styles/theme.css";
+import { heartSkeleton } from "./heart-button.css";
 
 const HeartButtonSkeleton = () => (
-  <Skeleton
-    className={hstack({
-      blockSize: 6,
-      inlineSize: 12,
-      marginInlineEnd: 1,
-      rounded: "sm",
-    })}
-    color={token("colors.bg.muted")}
-  />
+  <Skeleton className={heartSkeleton} color={vars.colors["bg.muted"]} />
 );
 
 export { HeartButtonSkeleton };

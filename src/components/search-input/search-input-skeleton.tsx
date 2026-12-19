@@ -1,18 +1,8 @@
-import { css } from "@styled-system/css";
-import { token } from "@styled-system/tokens";
 import { Skeleton } from "../skeleton";
+import { skeleton, skeletonColor } from "./search-input.css";
 
 const SearchInputSkeleton = () => (
-  <Skeleton
-    className={css({
-      blockSize: "full",
-      borderColor: "searchInput",
-      borderWidth: 1,
-      inlineSize: "full",
-      rounded: "full",
-    })}
-    color={token("colors.gray.400/20")}
-  />
+  <Skeleton className={skeleton} color={skeletonColor} />
 );
 
 export { SearchInputSkeleton };

@@ -1,5 +1,5 @@
-import { css } from "@styled-system/css";
 import Link from "next/link";
+import * as styles from "./auth.css";
 
 interface AuthFooterLinkProps {
   href: string;
@@ -8,23 +8,9 @@ interface AuthFooterLinkProps {
 }
 
 const AuthFooterLink = ({ prompt, label, href }: AuthFooterLinkProps) => (
-  <div
-    className={css({
-      fontSize: "sm",
-      marginBlockStart: 6,
-      textAlign: "center",
-    })}
-  >
-    <span className={css({ color: "gray.600" })}>{prompt} </span>
-    <Link
-      className={css({
-        color: { _hover: "brand.hover", base: "brand" },
-        fontWeight: "medium",
-        transitionDuration: "normal",
-        transitionProperty: "colors",
-      })}
-      href={href}
-    >
+  <div className={styles.footer}>
+    <span>{prompt} </span>
+    <Link className={styles.link} href={href}>
       {label}
     </Link>
   </div>

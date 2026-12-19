@@ -1,9 +1,5 @@
-# `perf:certify` — the numeric cutover certificate. Decisions: #273 (the bars),
-# #275 (where they run).
-#
-# Label or dispatch, never per-PR: one certificate is 5 Lighthouse runs per
-# route on each side (30 runs), which is exactly the noise the spread band
-# exists to absorb. It blocks the final PR into `main`, not every commit.
+# `perf:certify` — optional Lighthouse table (#273). Merge proof for the port
+# is Look parity. Bundle size is a local `next analyze`, not this job.
 #
 # Both sides are captured back to back on one host, so the noise band comes
 # from a paired capture rather than an invented percentage. If a paired capture
@@ -57,6 +53,7 @@ jobs:
       # A dispatch input wins; otherwise the repository variables carry the pair
       # so a label run needs no parameters.
       CANDIDATE_URL: ${{ inputs.candidate || vars.PERF_CERTIFY_CANDIDATE }}
+      CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       BASELINE_URL: ${{ inputs.baseline || vars.PERF_CERTIFY_BASELINE || 'https://3dmodels-ecru.vercel.app' }}
       RUNS: ${{ inputs.runs || '5' }}
     steps:
@@ -65,7 +62,7 @@ jobs:
           persist-credentials: false
           # Certify with the branch's own thresholds (scripts/perf/lighthouse/
           # thresholds.mjs), not main's.
-          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       # The harness is Node-first: run.mjs spawns Lighthouse with
       # `process.execPath`, and `lighthouse@13` needs Node >= 22.19. The runner
@@ -97,15 +94,34 @@ jobs:
           echo "candidate $CANDIDATE_URL"
           echo "runs $RUNS per route per side"
 
+      - name: Verify deployment revisions and logged-out access
+        id: pair
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/perf/lighthouse/deployment.mjs >> "$GITHUB_OUTPUT"
+
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
       # Paired capture: same host, same tool version, back to back.
       - name: Capture baseline (Panda)
-        run: bun run perf:lighthouse --base "$BASELINE_URL" --label panda --runs "$RUNS"
+        env:
+          PERF_BASE_URL: ${{ steps.pair.outputs.baseline_url }}
+          PERF_REVISION: ${{ steps.pair.outputs.baseline_revision }}
+        run: bun run perf:lighthouse --label panda --runs "$RUNS"
+
+      - name: Confirm production still serves the same Panda deployment
+        if: steps.pair.outputs.production_host != ''
+        env:
+          PRODUCTION_HOST: ${{ steps.pair.outputs.production_host }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/perf/lighthouse/deployment.mjs --recheck
 
       - name: Capture candidate (vanilla-extract)
-        run: bun run perf:lighthouse --base "$CANDIDATE_URL" --label ve --runs "$RUNS"
+        env:
+          PERF_BASE_URL: ${{ steps.pair.outputs.candidate_url }}
+          PERF_REVISION: ${{ steps.pair.outputs.candidate_revision }}
+        run: bun run perf:lighthouse --label ve --runs "$RUNS"
 
       - name: Evaluate the #273 table
         run: |

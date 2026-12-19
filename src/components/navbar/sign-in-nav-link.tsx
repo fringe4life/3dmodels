@@ -1,7 +1,8 @@
-import { square, visuallyHidden } from "@styled-system/patterns";
 import { FaSignInAlt } from "react-icons/fa";
-import { buttonRecipe } from "@/components/button-recipe";
+import { buttonRecipe } from "@/components/button-recipe.css";
 import { NavLink } from "@/components/nav-link/nav-link";
+import { visuallyHidden } from "@/styles/layout.css";
+import * as styles from "./auth.css";
 
 const SignInNavLink = () => (
   <NavLink
@@ -12,8 +13,8 @@ const SignInNavLink = () => (
     prefetch
     skeletonCh={3}
   >
-    <span className={visuallyHidden()}>Sign In</span>
-    <FaSignInAlt aria-hidden className={square({ size: 5 })} />
+    <span className={visuallyHidden}>Sign In</span>
+    <FaSignInAlt aria-hidden className={styles.icon} />
   </NavLink>
 );
 

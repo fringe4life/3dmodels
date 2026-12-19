@@ -1,7 +1,6 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { betterAuth } from "better-auth/minimal";
-import { db } from "@/db";
-import { schema } from "@/db/schema";
+import { drizzle } from "drizzle-orm/libsql";
 
 /**
  * CLI-only Better Auth config for `auth:generate`.
@@ -16,10 +15,8 @@ import { schema } from "@/db/schema";
  */
 export const auth = betterAuth({
   advanced: { database: { joins: true } },
-  database: drizzleAdapter(db, {
-    provider: "sqlite",
-    schema,
-  }),
+  // Generation needs the dialect, not the app's server-only catalog relations.
+  database: drizzleAdapter(drizzle.mock(), { provider: "sqlite" }),
   emailAndPassword: {
     enabled: true,
   },

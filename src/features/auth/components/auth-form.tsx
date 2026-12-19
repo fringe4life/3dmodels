@@ -1,6 +1,5 @@
 "use client";
 
-import { css } from "@styled-system/css";
 import { useStateAction } from "next-safe-action/hooks";
 import type { ReactNode } from "react";
 import { FormError } from "@/components/form/form-error";
@@ -10,6 +9,7 @@ import { PendingButton } from "@/components/pending-button";
 import type { signInAction } from "@/features/auth/actions/sign-in";
 import type { signUpAction } from "@/features/auth/actions/sign-up";
 import { lastNonSecretFormValue } from "@/lib/safe-action-form";
+import * as styles from "./auth.css";
 
 interface AuthFormField {
   autoComplete: string;
@@ -32,7 +32,7 @@ const AuthForm = ({ action, children, fields, submitLabel }: AuthFormProps) => {
 
   return (
     <>
-      <form action={formAction} className={css({ spaceY: 4 })}>
+      <form action={formAction} className={styles.stack}>
         {fields.map((field) => (
           <FormField
             disabled={isPending}
@@ -42,8 +42,10 @@ const AuthForm = ({ action, children, fields, submitLabel }: AuthFormProps) => {
             name={field.name}
             transitionName={`auth-${field.name}-field`}
           >
-            {(id) => (
+            {(id, errorId) => (
               <Input
+                aria-describedby={errorId}
+                aria-invalid={errorId ? true : undefined}
                 autoComplete={field.autoComplete}
                 defaultValue={lastNonSecretFormValue(input, field)}
                 id={id}

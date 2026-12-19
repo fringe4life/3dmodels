@@ -8,7 +8,7 @@ Next runs on Bun. An ad-hoc command is `bun --bun next <cmd>`; a bare `next` run
 
 ## Setup
 
-`bun install` runs `prepare`, which generates the gitignored `styled-system/`; if a `@styled-system/*` import will not resolve, re-run `bunx panda build` ([DESIGN.md](./DESIGN.md)). Quickstart, database and seed: [README](./README.md).
+`bun install` sets up Husky. Turbopack extracts styles directly from `*.css.ts` ([DESIGN.md](./DESIGN.md)). Quickstart, database and seed: [README](./README.md).
 
 Environment: [`.env.schema`](./.env.schema) declares every name and its resolver, and `.env` is a copy of it. Rules, typed access and codegen: [docs/VARLOCK.md](./docs/VARLOCK.md). A one-off CLI call takes the same wrapper the `db:*` scripts use: `varlock run -- bun x <cmd>`.
 
@@ -24,4 +24,4 @@ Two gates live outside the hook: `fallow audit` ([config](./.fallowrc.json)) bef
 
 ## Where the detail lives
 
-Slots and Query versus DAL: [`GLOSSARY.md`](./GLOSSARY.md). Styling and the browser floor: [`DESIGN.md`](./DESIGN.md). Branded ids, categories, the auth-schema wrapper, the action error lane, cache scope and cursor paging: [`docs/adr/`](./docs/adr). Deploy settings: [`vercel.ts`](./vercel.ts).
+Slots and Query versus DAL: [`GLOSSARY.md`](./GLOSSARY.md). Styling and the browser floor: [`DESIGN.md`](./DESIGN.md). Branded ids, categories, the auth-schema wrapper, the action error lane, cache scope and cursor paging: [`docs/adr/`](./docs/adr). Deploy settings: [`vercel.json`](./vercel.json).

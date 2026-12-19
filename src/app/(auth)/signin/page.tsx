@@ -1,5 +1,5 @@
-import { css } from "@styled-system/css";
 import { signInAction } from "@/features/auth/actions/sign-in";
+import * as styles from "@/features/auth/components/auth.css";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { AuthFooterLink } from "@/features/auth/components/auth-footer-link";
 import type { AuthFormField } from "@/features/auth/components/auth-form";
@@ -33,42 +33,11 @@ const SignInPage = () => (
     title="Sign in to your account"
   >
     <AuthForm action={signInAction} fields={signInFields} submitLabel="Sign in">
-      <div className={css({ marginBlockStart: 6 })}>
-        <div
-          className={css({
-            overflow: "hidden",
-            textAlign: "center",
-            whiteSpace: "nowrap",
-          })}
-        >
-          <span
-            className={css({
-              _after: {
-                insetInlineStart: "100%",
-                marginInlineStart: 2,
-              },
-              _before: {
-                insetInlineEnd: "100%",
-                marginInlineEnd: 2,
-              },
-              "&::after,&::before": {
-                backgroundColor: "gray.300",
-                blockSize: 0.5,
-                content: "''",
-                inlineSize: "full",
-                insetBlockStart: "50%",
-                position: "absolute",
-              },
-              backgroundColor: "white",
-              color: "gray.500",
-              display: "inline-block",
-              position: "relative",
-            })}
-          >
-            Or continue with
-          </span>
+      <div className={styles.section}>
+        <div className={styles.divider}>
+          <span className={styles.dividerText}>Or continue with</span>
         </div>
-        <div className={css({ marginBlockStart: 6 })}>
+        <div className={styles.section}>
           <SignInButton />
         </div>
       </div>

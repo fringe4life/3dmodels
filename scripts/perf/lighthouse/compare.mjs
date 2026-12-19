@@ -24,6 +24,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 
+import { isRevision, PANDA } from "./deployment.mjs";
 import { resolveReportPath } from "./report-path.mjs";
 import { LOCKED_ROUTES } from "./routes.mjs";
 import {
@@ -210,33 +211,47 @@ const basisOf = (baseline, candidate, override) => {
  * One gate on one route: read both medians, then hand them to the rule in
  * thresholds.mjs. Nothing here knows a threshold.
  */
-const evaluateGate = ({ gate, before, after, runs }) => {
+const evaluateGate = ({ gate, before, after, allowShort }) => {
   const from = gate.metric(before);
   const to = gate.metric(after);
   const beforeValue = from?.median;
   const afterValue = to?.median;
 
-  if (typeof beforeValue !== "number" || typeof afterValue !== "number") {
-    const side = typeof beforeValue === "number" ? "candidate" : "baseline";
-    return {
-      failure: `${before.label} ${gate.label}: no number in the ${side} summary, so the gate cannot be read`,
-      verdict: "n/a",
-    };
+  const timing = SPREAD_GATES.has(gate.id);
+  const diagnosticMinimum = timing ? MIN_SPREAD_RUNS : 1;
+  const minimum = allowShort ? diagnosticMinimum : CERTIFY_RUNS;
+  for (const [side, metric, route] of [
+    ["baseline", from, before],
+    ["candidate", to, after],
+  ]) {
+    const count = metric ? metric.count : 0;
+    const name = `${before.label} ${gate.label} (${side})`;
+    if (
+      !Number.isInteger(count) ||
+      count < minimum ||
+      !Number.isInteger(route.runs) ||
+      count > route.runs
+    ) {
+      return {
+        failure: `${name}: measured in ${count ?? "unknown"} of ${route.runs} runs; needs ${minimum}`,
+        verdict: "n/a",
+      };
+    }
+    if (
+      !Number.isFinite(metric.median) ||
+      (timing &&
+        !(
+          metric.min <= metric.median &&
+          metric.median <= metric.max &&
+          Number.isFinite(metric.min) &&
+          Number.isFinite(metric.max)
+        ))
+    ) {
+      return { failure: `${name}: invalid median or spread`, verdict: "n/a" };
+    }
   }
 
   const noise = pairedSpread(from, to);
-  const leastRuns = Math.min(
-    Number(runs.baseline ?? 0),
-    Number(runs.candidate ?? 0),
-  );
-
-  if (SPREAD_GATES.has(gate.id) && noise === 0 && leastRuns < MIN_SPREAD_RUNS) {
-    return {
-      failure: `${before.label} ${gate.label}: a single-run capture has no noise band, so the gate cannot be read`,
-      verdict: "n/a",
-    };
-  }
-
   const pass = gate.passes({ after: afterValue, before: beforeValue, noise });
   const band =
     gate.kind === "time" && noise > 0
@@ -258,7 +273,7 @@ const evaluateGate = ({ gate, before, after, runs }) => {
  * whichever routes a capture happens to contain: a route absent from a summary
  * is a gate that was never measured, and that cannot pass.
  */
-const gateTable = ({ baseline, candidate, gates, runs }) => {
+const gateTable = ({ baseline, candidate, gates, allowShort }) => {
   const rows = [];
   const failures = [];
 
@@ -275,8 +290,17 @@ const gateTable = ({ baseline, candidate, gates, runs }) => {
     }
 
     for (const gate of gates) {
-      const result = evaluateGate({ after, before, gate, runs });
-      rows.push({ ...result, gate, route: before });
+      const result = evaluateGate({ after, before, gate, allowShort });
+      const coverage = (route) => {
+        const metric = gate.metric(route);
+        return `${metric ? (metric.count ?? "?") : 0}/${route.runs}`;
+      };
+      rows.push({
+        ...result,
+        gate,
+        route: before,
+        coverage: `${coverage(before)} vs ${coverage(after)}`,
+      });
       if (result.failure) {
         failures.push(result.failure);
       }
@@ -363,7 +387,7 @@ const runNotes = (baseline, candidate) => {
 const rowLine = (row) => {
   const where = `| ${row.route.label} \`${row.route.path}\` | ${row.gate.label}`;
   const numbers = `| ${format(row.before, row.gate.kind)} | ${format(row.after, row.gate.kind)}`;
-  return `${where} ${numbers} | ${row.gate.bar} | ${row.verdict} |`;
+  return `${where} ${numbers} | ${row.coverage} | ${row.gate.bar} | ${row.verdict} |`;
 };
 
 const advisoryTable = (baseline, candidate) =>
@@ -383,6 +407,9 @@ const advisoryTable = (baseline, candidate) =>
     const shown = before?.path ?? after?.path ?? slug;
     return `| ${label} \`${shown}\` | ${cells.join(" | ")} |`;
   });
+
+const captureLine = (side, summary) =>
+  `- ${side}: ${summary.baseUrl || "unknown target"} (${summary.revision ?? "unknown"}) at ${summary.generatedAt}, ${summary.runsPerRoute ?? "unknown"} runs per route`;
 
 /**
  * Evaluate the #273 table and render the certificate #275 posts on #264.
@@ -405,7 +432,7 @@ const certify = ({
     baseline,
     candidate,
     gates,
-    runs,
+    allowShort,
   });
   const failures = [
     ...runFailures(baseline, candidate, allowShort),
@@ -413,12 +440,25 @@ const certify = ({
     ...gateFailures,
   ];
   const notes = allowShort ? runNotes(baseline, candidate) : [];
+  for (const [side, summary, expected] of [
+    ["baseline", baseline, PANDA],
+    ["candidate", candidate, process.env.CANDIDATE_SHA],
+  ]) {
+    if (!isRevision(summary.revision)) {
+      failures.push(`${side}: missing or invalid deployment revision`);
+    } else if (expected && summary.revision !== expected) {
+      failures.push(
+        `${side}: observed ${summary.revision}, expected ${expected}`,
+      );
+    }
+  }
+  const verdict = failures.length === 0 ? "PASS" : "FAIL";
 
   const header = [
-    `### perf:certify — ${failures.length === 0 ? "PASS" : "FAIL"}`,
+    `### perf:certify — ${allowShort ? "DIAGNOSTIC (not a certificate)" : verdict}`,
     "",
-    `- Baseline: ${baseline.baseUrl || "unknown target"} at ${baseline.generatedAt}, ${runs.baseline ?? "unknown"} runs per route`,
-    `- Candidate: ${candidate.baseUrl || "unknown target"} at ${candidate.generatedAt}, ${runs.candidate ?? "unknown"} runs per route`,
+    captureLine("Baseline", baseline),
+    captureLine("Candidate", candidate),
     `- Basis: ${basis}`,
     `- Lighthouse ${versionsOf(baseline).join(", ") || "unknown"}`,
     `- Gates: ${gates.map((gate) => gate.id).join(", ")}`,
@@ -427,8 +467,8 @@ const certify = ({
   const certificate = [
     ...header,
     "",
-    "| Route | Gate | Baseline | Candidate | Bar | Verdict |",
-    "| --- | --- | --- | --- | --- | --- |",
+    "| Route | Gate | Baseline | Candidate | Samples (baseline vs candidate) | Bar | Verdict |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
     ...rows.map(rowLine),
     "",
     "Advisory only — a miss merges and files a linked follow-up on #264:",
@@ -437,9 +477,15 @@ const certify = ({
     "| --- | --- | --- | --- |",
     ...advisoryTable(baseline, candidate),
     "",
-    ...(failures.length === 0
-      ? ["Every gate passes."]
-      : ["Failing:", ...failures.map((failure) => `- ${failure}`)]),
+    ...(allowShort
+      ? [
+          `Diagnostic run: ${runs.baseline} vs ${runs.candidate} runs per route; #273 certifies at ${CERTIFY_RUNS}.`,
+        ]
+      : []),
+    ...(failures.length > 0
+      ? ["Failing:", ...failures.map((failure) => `- ${failure}`)]
+      : []),
+    ...(!allowShort && failures.length === 0 ? ["Every gate passes."] : []),
     ...(notes.length === 0
       ? []
       : ["", "Notes:", ...notes.map((note) => `- ${note}`)]),
@@ -525,7 +571,10 @@ const main = () => {
   }
 
   const deltaLines = deltaTable(baseline, candidate);
-  const evaluate = flags.has("fail-on") || flags.has("certificate");
+  const evaluate =
+    flags.has("fail-on") ||
+    flags.has("certificate") ||
+    flags.has("allow-short-capture");
 
   if (!evaluate) {
     process.stdout.write(`${deltaLines.join("\n")}\n`);

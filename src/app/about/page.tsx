@@ -1,9 +1,8 @@
-import { visuallyHidden } from "@styled-system/patterns";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { FaArrowRight } from "react-icons/fa6";
-import { arrowRecipe } from "@/components/arrow-recipe";
+import { arrowRecipe } from "@/components/arrow-recipe.css";
 import {
   MarketingHeroImage,
   MarketingHeroImagePreload,
@@ -15,27 +14,8 @@ import {
   MARKETING_HERO_LEDE_TRANSITION,
   MARKETING_HERO_TITLE_TRANSITION,
 } from "@/lib/marketing-view-transitions";
-import {
-  bandFigureClassName,
-  bandImageClassName,
-  ctaClassName,
-  eyebrowClassName,
-  headingClassName,
-  headingGroupClassName,
-  heroLayoutClassName,
-  heroSectionClassName,
-  pageClassName,
-  pillarFirstClassName,
-  pillarSecondClassName,
-  pillarsLayoutClassName,
-  pillarsSectionClassName,
-  pillarThirdClassName,
-  storyClassName,
-  visionBodyClassName,
-  visionHeadingClassName,
-  visionLayoutClassName,
-  visionSectionClassName,
-} from "./about.styles";
+import { visuallyHidden } from "@/styles/layout.css";
+import * as styles from "./about.css";
 
 // Marketing: static shell + Link prefetch={true}. Session deferred via
 // getUser() → navigation() so this route stays statically prerenderable.
@@ -68,24 +48,24 @@ const ABOUT_IMAGE_ALT =
   "A collage of 3D-printed architecture, gears, figures, and lattice structures.";
 
 const AboutPage = () => (
-  <div className={pageClassName}>
+  <div className={styles.page}>
     <MarketingHeroImagePreload />
-    <section aria-labelledby="about-title" className={heroSectionClassName}>
-      <div className={heroLayoutClassName}>
-        <div className={headingGroupClassName}>
+    <section aria-labelledby="about-title" className={styles.heroSection}>
+      <div className={styles.heroLayout}>
+        <div className={styles.headingGroup}>
           <ViewTransition name={MARKETING_HERO_EYEBROW_TRANSITION}>
-            <p className={eyebrowClassName}>About PrintForge</p>
+            <p className={styles.eyebrow}>About PrintForge</p>
           </ViewTransition>
           {/* Two lines, not three: the second line fills the title column
               instead of leaving the measure half-empty. */}
           {/* Shared with `/` — name must stay unique on the document. */}
           <ViewTransition name={MARKETING_HERO_TITLE_TRANSITION}>
-            <h1 className={headingClassName} id="about-title">
+            <h1 className={styles.storyTitle} id="about-title">
               <span>Empowering makers</span> <span>to create and share</span>
             </h1>
           </ViewTransition>
         </div>
-        <div className={storyClassName}>
+        <div className={styles.story}>
           <ViewTransition name={MARKETING_HERO_LEDE_TRANSITION}>
             <p>{FOUNDING_STORY}</p>
           </ViewTransition>
@@ -95,8 +75,8 @@ const AboutPage = () => (
         <ViewTransition name={MARKETING_HERO_IMAGE_TRANSITION}>
           <MarketingHeroImage
             alt={ABOUT_IMAGE_ALT}
-            figureClassName={bandFigureClassName}
-            imageClassName={bandImageClassName}
+            figureClassName={styles.bandFigure}
+            imageClassName={styles.bandImage}
           />
         </ViewTransition>
       </div>
@@ -104,13 +84,13 @@ const AboutPage = () => (
 
     <section
       aria-labelledby="about-pillars-title"
-      className={pillarsSectionClassName}
+      className={styles.pillarsSection}
     >
-      <h2 className={visuallyHidden()} id="about-pillars-title">
+      <h2 className={visuallyHidden} id="about-pillars-title">
         What PrintForge offers
       </h2>
-      <div className={pillarsLayoutClassName}>
-        <div className={pillarFirstClassName}>
+      <div className={styles.pillarsLayout}>
+        <div className={styles.pillarFirst}>
           <span aria-hidden="true" />
           <h3>100K+ Models</h3>
           <p>
@@ -118,7 +98,7 @@ const AboutPage = () => (
             practical tools to artistic creations.
           </p>
         </div>
-        <div className={pillarSecondClassName}>
+        <div className={styles.pillarSecond}>
           <span aria-hidden="true" />
           <h3>Active Community</h3>
           <p>
@@ -126,7 +106,7 @@ const AboutPage = () => (
             collaborate on projects.
           </p>
         </div>
-        <div className={pillarThirdClassName}>
+        <div className={styles.pillarThird}>
           <span aria-hidden="true" />
           <h3>Free to Use</h3>
           <p>
@@ -139,22 +119,18 @@ const AboutPage = () => (
 
     <section
       aria-labelledby="about-vision-title"
-      className={visionSectionClassName}
+      className={styles.visionSection}
     >
-      <div className={visionLayoutClassName}>
-        <h2 className={visionHeadingClassName} id="about-vision-title">
+      <div className={styles.visionLayout}>
+        <h2 className={styles.visionHeading} id="about-vision-title">
           Our Vision
         </h2>
-        <div className={visionBodyClassName}>
+        <div className={styles.visionBody}>
           <p>{VISION_PLATFORM}</p>
           <p>{VISION_MAKERS}</p>
         </div>
         <ViewTransition name={MARKETING_HERO_CTA_TRANSITION}>
-          <Link
-            className={ctaClassName}
-            href="/3d-models"
-            prefetch="navigation"
-          >
+          <Link className={styles.cta} href="/3d-models" prefetch="navigation">
             <span>Browse Models</span>
             <FaArrowRight
               aria-hidden="true"
