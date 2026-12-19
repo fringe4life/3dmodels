@@ -5,6 +5,7 @@ import { vars } from "../../styles/theme.css";
 const { colors, spacing, sizes } = vars;
 export const item = style({
   fontSize: vars.fontSizes.sm,
+  fontWeight: vars.fontWeights.medium,
   letterSpacing: "0.025em",
   textTransform: "uppercase",
 });
@@ -17,7 +18,6 @@ export const link = style([
     selectors: {
       "&[data-border-bottom]": {
         paddingBlock: spacing[2],
-        fontWeight: vars.fontWeights.medium,
       },
       '&[aria-current="page"]': {
         borderColor: "currentColor",
