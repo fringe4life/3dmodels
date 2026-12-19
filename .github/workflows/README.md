@@ -70,20 +70,20 @@ Only `@fringe4life` merges the final PR into `main`. Delete `sync-migration.yml`
 
 Static, Fallow and the shared [look-parity app action](../actions/look-parity-app/action.yml) install without code generation. Both comparison and golden generation use that action. The cutover checker rejects Panda codegen in workflows and composite actions ([#298](https://github.com/fringe4life/3dmodels/issues/298), option 2); the screenshot gate stays in place.
 
-The Panda → vanilla-extract port ([#263](https://github.com/fringe4life/3dmodels/issues/263)) adds three gates that live on the migration branch. Nothing here is required on `main` until the cutover PR widens it.
+The Panda → vanilla-extract port ([#263](https://github.com/fringe4life/3dmodels/issues/263)) adds gates that live on the migration branch. Nothing here is required on `main` until the cutover PR widens it.
 
 | Check                       | Workflow           | Triggers                                                                     | Blocks                                                        |
 | --------------------------- | ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `Static / checks`           | `static.yml`       | push to `migrate/vanilla-extract`; PRs whose head **or** base is that branch | every push / sync PR on the branch, and the final PR          |
 | `Look parity / screenshots` | `look-parity.yml`  | already on both branches                                                     | every push / sync PR on the branch; the final PR into `main`  |
-| `Perf certify / certify`    | `perf-certify.yml` | `perf:certify` label, or dispatch                                            | the final PR into `main`, before it leaves draft              |
+| `Perf certify / certify`    | `perf-certify.yml` | `perf:certify` label, or dispatch                                            | optional diagnostic; does **not** block the port              |
 | `VE cutover / cutover`      | `ve-cutover.yml`   | `ve-cutover` label, or dispatch                                              | the final PR into `main`; deleted in the post-merge follow-up |
 
 What each one proves:
 
 - **Static** — lockfile validity, lint/format, types, unit and component tests, and `auth:generate` regenerating the committed auth schema to itself, so a dependency bump that changes the generator's output fails here. It deliberately does **not** build: `Look parity` builds with Turbopack and compares 21 goldens, which is the same evidence a CSS regression would produce, from one build. `bun run test` checks the public Sprinkles properties and condition names against the frozen [#272](https://github.com/fringe4life/3dmodels/issues/272) allowlist, reporting additions, omissions and renames.
-- **Look parity** — the proof Turbopack still builds styles, and the only Turbopack build in the suite. That is why it is required on the final PR into `main`: `Perf certify` and `VE cutover` are label-triggered, so neither can stand in for a build that always runs.
-- **Perf certify** — the [#273](https://github.com/fringe4life/3dmodels/issues/273) table, zero tolerance, evaluated by `compare.mjs --fail-on` from the thresholds in `scripts/perf/lighthouse/thresholds.mjs`. Two paired captures of 5 runs per route on one host; the certificate goes to the run summary and a `perf-certify` artifact. It posts no comment, so the job adds no write scope.
+- **Look parity** — the proof Turbopack still builds styles, and the only Turbopack build in the suite. That is why it is required on the final PR into `main`: `VE cutover` is label-triggered, so it cannot stand in for a build that always runs.
+- **Perf certify** — optional Lighthouse table from [#273](https://github.com/fringe4life/3dmodels/issues/273). Client JS/CSS for the port is the `next analyze` layer in VE cutover, not a hosted preview. Keep the workflow for a later public URL; it does not block merge. It posts no comment, so the job adds no write scope.
 - **VE cutover** — `next analyze` client rows must show zero `styled-system/` or `@pandacss` parts on the three locked routes, plus the hygiene asserts. `scripts/cutover/ve-cutover.mjs` prints the table both layers produce.
 
 `perf:certify` needs the Actions secret `VERCEL_TOKEN` with deployment read access and a candidate URL (dispatch input or `PERF_CERTIFY_CANDIDATE`). Only deployment checks receive the token. Preflight verifies the candidate against the PR head or dispatched SHA and Panda against `4f6ed9d`. The baseline defaults to [public production](https://3dmodels-ecru.vercel.app/). After the Panda capture, CI checks that the alias still points to the same deployment. The baseline input or `PERF_CERTIFY_BASELINE` can select another deployment of that same commit. Both measured URLs must allow logged-out access.
@@ -93,7 +93,7 @@ It is the only workflow that pins Node 22 through `actions/setup-node`: `lightho
 ### Required-check wiring
 
 1. **Migration branch**: `migrate/vanilla-extract` started from [green Panda main at `3ac0265`](https://github.com/fringe4life/3dmodels/actions/runs/50490109979). Its [ruleset](https://github.com/fringe4life/3dmodels/rules/29983537) requires `Static / checks` and `Look parity / screenshots` and blocks force pushes and deletion. GitHub stores the job names `checks` and `screenshots` with GitHub Actions as the source. On a PR into this branch, verify that `checks` ran under Static; the README workflow also calls its job `checks` but only targets `main`.
-2. **Final PR into `main`**: `Look parity / screenshots`, `Perf certify / certify` and `VE cutover / cutover` green before it leaves draft. Look parity is the always-running Turbopack build; the other two are label-triggered, so put their run URLs on the PR.
+2. **Final PR into `main`**: `Look parity / screenshots` and `VE cutover / cutover` green before it leaves draft. Look parity is the always-running Turbopack build; put the cutover run URL on the PR. Lighthouse certify is optional.
 3. **Cutover PR**: widen `Static`'s triggers to every PR into `main`, and update the `main` ruleset to require `Static / checks` only.
 4. **Post-merge follow-up**: delete `ve-cutover.yml` and its script, drop `Look parity / screenshots` from any required set, and retire look parity with the redesign.
 

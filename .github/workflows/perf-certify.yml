@@ -1,9 +1,5 @@
-# `perf:certify` — the numeric cutover certificate. Decisions: #273 (the bars),
-# #275 (where they run).
-#
-# Label or dispatch, never per-PR: one certificate is 5 Lighthouse runs per
-# route on each side (30 runs), which is exactly the noise the spread band
-# exists to absorb. It blocks the final PR into `main`, not every commit.
+# `perf:certify` — optional Lighthouse table (#273). Merge proof for the port
+# is Look parity + VE cutover (`next analyze`), not this job.
 #
 # Both sides are captured back to back on one host, so the noise band comes
 # from a paired capture rather than an invented percentage. If a paired capture

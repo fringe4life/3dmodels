@@ -65,9 +65,14 @@ Lighthouse versions and names any route present on only one side.
 
 ## Cutover certificate
 
-The port merges when the [#273](https://github.com/fringe4life/3dmodels/issues/273)
-table passes, per route, zero tolerance. The bars live in
-`scripts/perf/lighthouse/thresholds.mjs` and nowhere else:
+The port merges on **Look parity** plus **VE cutover** (`next analyze` client
+graph and Panda hygiene). It does **not** wait on a Vercel preview or this
+Lighthouse table: the hosted compare is blocked on Vercel's Bun/Turbopack
+loader spawn, and dropping Panda's CSS-in-JS runtime plus a smaller analyze
+graph is the JS/CSS proof.
+
+The [#273](https://github.com/fringe4life/3dmodels/issues/273) bars still live in
+`scripts/perf/lighthouse/thresholds.mjs` for an optional later capture:
 
 | Gate                                   | Bar                                               |
 | -------------------------------------- | ------------------------------------------------- |
@@ -113,10 +118,9 @@ so. Both summaries must carry a deployment SHA and at least five valid samples
 per gated metric per route. The table shows measured samples over usable
 reports for each side. Older summaries without this evidence cannot certify.
 
-CI runs this as `Perf certify` (`.github/workflows/perf-certify.yml`) on the
-`perf:certify` label or by dispatch: it captures both sides back to back and
-publishes the certificate to the run summary plus a `perf-certify` artifact. It
-does not comment on the issue, so the job needs no write scope.
+CI can still run this as `Perf certify` (`.github/workflows/perf-certify.yml`) on
+the `perf:certify` label or by dispatch when a public candidate URL exists. That
+job is diagnostic; it does not block the cutover PR.
 
 Everything below lives in one `<label>/<capture>/` directory:
 
