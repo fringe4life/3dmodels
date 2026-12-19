@@ -12,6 +12,7 @@ type SkeletonProps = Prettify<
     className?: string;
     color?: string;
     highlightColor?: string;
+    inlineSize?: `${number}ch`;
   }
 >;
 
@@ -34,11 +35,12 @@ const Skeleton = ({
   className = "",
   color,
   highlightColor,
+  inlineSize,
 }: SkeletonProps) => (
   <div
     aria-hidden="true"
     className={`${skeleton} ${className}`}
-    style={skeletonStyle(color, highlightColor)}
+    style={{ ...skeletonStyle(color, highlightColor), inlineSize }}
   >
     {children}
   </div>

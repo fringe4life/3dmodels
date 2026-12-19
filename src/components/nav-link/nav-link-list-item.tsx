@@ -1,17 +1,13 @@
-import { css } from "@styled-system/css";
 import type { NavLinkProps } from "./nav-link";
 import { NavLink } from "./nav-link";
+import * as styles from "./nav-link.css";
 
 type NavLinkListItemProps = NavLinkProps & {
   liClassName?: string;
 };
 
 const NavLinkListItem = ({
-  liClassName = css({
-    fontSize: "sm",
-    letterSpacing: "wide",
-    textTransform: "uppercase",
-  }),
+  liClassName = styles.item,
   ...navLinkProps
 }: NavLinkListItemProps) => (
   <li className={liClassName}>

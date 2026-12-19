@@ -1,30 +1,13 @@
-import { css } from "@styled-system/css";
-import { square } from "@styled-system/patterns";
 import Image from "next/image";
 import Link from "next/link";
-
-const logoLinkClassName = css({
-  cursor: "pointer",
-  position: "relative",
-});
-
-const wordmarkLogoClassName = css({
-  blockSize: 10,
-  display: { base: "none", xs: "block" },
-  inlineSize: 200,
-});
-
-const iconLogoClassName = square({
-  display: { base: "block", xs: "none" },
-  size: 10,
-});
+import * as styles from "./navbar.css";
 
 const NavbarLogo = () => (
   <Link aria-label="Go to the printforge homepage" href="/" prefetch>
-    <div className={logoLinkClassName}>
+    <div className={styles.logo}>
       <Image
         alt="PrintForge Logo"
-        className={wordmarkLogoClassName}
+        className={styles.wordmark}
         height={520}
         priority
         src="/printforge-logo.svg"
@@ -33,7 +16,7 @@ const NavbarLogo = () => (
       />
       <Image
         alt="PrintForge Logo"
-        className={iconLogoClassName}
+        className={styles.icon}
         height={172}
         priority
         src="/printforge-logo-icon.svg"

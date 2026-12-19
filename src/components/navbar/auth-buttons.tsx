@@ -1,13 +1,12 @@
 "use client";
 
-import { css } from "@styled-system/css";
-import { circle, hstack, square } from "@styled-system/patterns";
 import { useStateAction } from "next-safe-action/hooks";
 import { FaSignOutAlt } from "react-icons/fa";
 import { FormError } from "@/components/form/form-error";
 import { PendingButton } from "@/components/pending-button";
 import { signOutAction } from "@/lib/auth/sign-out-action";
 import type { Children } from "@/types";
+import * as styles from "./auth.css";
 
 type AuthButtonsProps = Children & {
   /**
@@ -28,36 +27,18 @@ const AuthButtons = ({
   const { formAction, isPending, result } = useStateAction(signOut);
 
   return (
-    <div className={hstack({ gap: 2 })}>
-      <div
-        className={circle({
-          overflow: "hidden",
-          position: "relative",
-          size: 8,
-        })}
-      >
-        {children}
-      </div>
+    <div className={styles.row}>
+      <div className={styles.avatar}>{children}</div>
 
       <form action={formAction}>
         <PendingButton
           aria-label="Sign out"
-          className={css({
-            _disabled: { cursor: "progress", opacity: "0.75" },
-            color: {
-              _disabled: "text.secondary",
-              _hover: "brand",
-              base: "text.placeholder",
-            },
-            inlineSize: "fit-content",
-            transitionDuration: "normal",
-            transitionProperty: "colors",
-          })}
+          className={styles.signOut}
           isPending={isPending}
           transitionName={transitionName}
           variant="ghost"
         >
-          <FaSignOutAlt aria-hidden="true" className={square({ size: 5 })} />
+          <FaSignOutAlt aria-hidden="true" className={styles.icon} />
         </PendingButton>
       </form>
       <FormError isPending={isPending} serverError={result.serverError} />
