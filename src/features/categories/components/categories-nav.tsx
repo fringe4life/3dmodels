@@ -1,9 +1,9 @@
-import { grid } from "@styled-system/patterns";
 import { ViewTransition } from "react";
 import { GenericComponent } from "@/components/generic-component";
 import { NavLinkListItem } from "@/components/nav-link/nav-link-list-item";
 import type { DbCategory } from "@/db/schema/models";
 import { ALL_CATEGORIES } from "../constants";
+import { categoryList } from "./categories-nav.css";
 
 interface CategoriesNavProps {
   categories: DbCategory[];
@@ -30,16 +30,7 @@ const CategoriesNav = ({ categories }: CategoriesNavProps) => {
       <GenericComponent
         as="ul"
         Component={NavLinkListItem}
-        className={grid({
-          gap: 4,
-          // Wide chip row scrolls inside the nav (layout overflowX: auto), not the page.
-          gridAutoColumns: "max",
-          gridAutoFlow: { base: "column", md: "row" },
-          inlineSize: "max-content",
-          maxInlineSize: { md: "100%" },
-          paddingBlock: { base: 2, md: 0 },
-          paddingInline: { base: 4, md: 0 },
-        })}
+        className={categoryList}
         items={allCategories}
         renderProps={renderCategoryNavProps}
       />
