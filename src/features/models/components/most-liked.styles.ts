@@ -89,10 +89,7 @@ export const cardSurfaceClassName = css({
   shadow: "md",
   transitionDuration: "normal",
   transitionProperty: "translate,box-shadow",
-  transitionTimingFunction: {
-    _supportsLinear: "glide",
-    base: "ease-in-out",
-  },
+  transitionTimingFunction: "glide",
 });
 
 export const mediaClassName = css({

@@ -1,17 +1,12 @@
 import { css, cx, keyframes } from "@styled-system/css";
-import {
-  between,
-  cq,
-  hstack,
-  siteContainer,
-  stack,
-} from "@styled-system/patterns";
+import { stack } from "@styled-system/patterns";
 import { ViewTransition } from "react";
 import { OfflineBanner } from "@/components/offline-indicator";
 import { MOBILE_NAVIGATION_ID } from "./constants";
 import { DesktopNav } from "./desktop-nav";
 import { MobileMenuButton } from "./mobile-menu-button";
 import { MobileNavPopover } from "./mobile-nav-popover";
+import * as styles from "./navbar.css";
 import { NavbarLogo } from "./navbar-logo";
 
 /** Must match `MOBILE_NAVIGATION_ID` — used in `:has()` hamburger-open selectors below. */
@@ -70,17 +65,9 @@ const navbarShellClassName = cx(
 const Navbar = () => (
   <ViewTransition name="main-header">
     <header className={navbarShellClassName}>
-      <nav
-        aria-label="Primary navigation"
-        className={cx(
-          between(),
-          cq({ name: "navbar" }),
-          siteContainer(),
-          css({ position: "relative" }),
-        )}
-      >
+      <nav aria-label="Primary navigation" className={styles.navigation}>
         <NavbarLogo />
-        <div className={cx(hstack({ gap: { base: 2, sm: 4 } }))}>
+        <div className={styles.actions}>
           <OfflineBanner />
           <DesktopNav />
           <MobileMenuButton navigationId={MOBILE_NAVIGATION_ID} />

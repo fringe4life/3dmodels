@@ -29,7 +29,7 @@ const GATE_HEIGHT_PX = 88;
 /**
  * Row-local animations. These belong to this band, not to the design system, so
  * they are declared with `keyframes()` here and compile to names scoped to this
- * file instead of living in `theme/keyframes.ts`.
+ * file instead of living in `src/styles/global.css.ts`.
  */
 const gateDrift = keyframes({
   from: { translate: "var(--gate-from)" },

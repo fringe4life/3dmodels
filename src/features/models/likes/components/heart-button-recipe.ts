@@ -14,17 +14,12 @@ export const heartButtonRecipe = cva({
     _icon: {
       transitionDuration: "normal",
       transitionProperty: "color",
-      transitionTimingFunction: {
-        _supportsLinear: "ease-smooth-in-out",
-        base: "ease-in-out",
-      },
+      transitionTimingFunction: "smoothInOut",
     },
     columnGap: 1,
     flexWrap: "wrap",
     position: "relative",
-    transitionTimingFunction: {
-      _supportsLinear: "ease-smooth-in-out",
-    },
+    transitionTimingFunction: "smoothInOut",
     zIndex: "5",
   },
   compoundVariants: [

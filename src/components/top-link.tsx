@@ -17,7 +17,7 @@ const TopLink = () => (
       size: 10,
       transitionDuration: "normal",
       transitionProperty: "translate,colors",
-      transitionTimingFunction: { _supportsLinear: "glide", base: "ease-out" },
+      transitionTimingFunction: "glide",
       translate: "token(sizes.28) 0",
       zIndex: 1000,
     })}

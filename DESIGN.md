@@ -4,9 +4,10 @@ Applies to anything that ships CSS or client-side browser behaviour: `theme/`, `
 
 ## Styling stack
 
-- **Panda CSS.** `panda.config.ts` stays thin. Tokens, semantic tokens, conditions, patterns, utilities, global styles, keyframes and position-try fallbacks are `define*` blocks under `theme/`. Generated `styled-system/` is gitignored, so run `bun install` (or `bunx panda build`) before its imports resolve; import through the `@styled-system/*` alias.
+- **Migration branch.** The shell uses vanilla-extract through Turbopack auto mode. Compose `between`, `siteContainer` and the closed Sprinkles API in `*.css.ts`; keep bespoke layouts, selectors and feature queries local. `tests/unit/sprinkles-contract.test.ts` locks the [approved vocabulary](https://github.com/fringe4life/3dmodels/issues/272). `src/app/index.css` owns the reset and layer order for both systems; leave Panda preflight off.
+- **Panda CSS.** Unported views still use the `define*` blocks under `theme/`. Generated `styled-system/` is gitignored, so run `bun install` (or `bunx panda build`) before its imports resolve; import through the `@styled-system/*` alias.
 - **Tokens over literals.** Colours, easings, fonts, sizes and shadows live in `theme/tokens.ts` and `theme/semantic-tokens.ts`. A raw hex or an off-scale spacing value inside a component is a defect — add a token instead.
-- **Animation.** Shared keyframes belong in `theme/keyframes.ts`. Scroll-driven and view-timeline animations stay local to their component via `keyframes()` from `@styled-system/css`. Scroll-state queries and the motion conditions live in `theme/conditions.ts`.
+- **Animation.** Shared keyframes belong in `src/styles/global.css.ts`. Scroll-driven and view-timeline animations stay local to their component. Panda scroll-state queries and motion conditions live in `theme/conditions.ts`.
 - **Layers.** The `@layer` order is declared in `src/app/index.css`. When two rules fight, settle it through layer order and the conditions in `theme/conditions.ts` rather than through specificity hacks or `!important`.
 - **Radii and corners.** Non-standard corner shapes go through the `cornerShape` utility in `theme/utilities.ts`, so a `corner-shape` fallback stays in one place.
 
@@ -15,7 +16,7 @@ Applies to anything that ships CSS or client-side browser behaviour: `theme/`, `
 `panda.config.ts` holds the assembly and the compiler switches; read them there rather than from a copy here. Three consequences matter when you debug styles:
 
 - Names are hashed, so a class or CSS variable read from DevTools will not match the source spelling. Search for the `css()` call, not the hashed string.
-- Unused tokens and keyframes are optimized out, so a keyframe only survives if something references it. A one-off scroll or view-timeline animation belongs in a local `keyframes()` call; a shared one belongs in `theme/keyframes.ts`.
+- Unused Panda tokens and keyframes are optimized out. Shared vanilla-extract keyframes retain their global names for unported consumers.
 - A change under `theme/` or to `panda.config.ts` is **not** picked up by a running dev server: the postcss driver keeps evaluating a stale bundled config, so new tokens never appear and a page can throw from code that was already deleted. Run `bunx panda build`, delete `.next`, then restart. A value that has to resolve at bundle time stays a plain literal — a helper module under `theme/` that builds it is what breaks the reload.
 
 ## Panda behaviour that bites
@@ -47,12 +48,12 @@ Use the project `panda` MCP (`@pandacss/mcp`, versioned with `@pandacss/dev`) fo
 
 ## Where things live
 
-| Concern                                                 | File                                          |
-| ------------------------------------------------------- | --------------------------------------------- |
-| Colours, easings, fonts, sizes, shadows                 | `theme/tokens.ts`                             |
-| Semantic roles (`bg`, `fg`, `border`, …)                | `theme/semantic-tokens.ts`                    |
-| Conditions (`finePointerMotion`, scroll-state, data-* ) | `theme/conditions.ts`                         |
-| Patterns (`between`, `hoverShadow`, `siteContainer`)    | `theme/patterns.ts`                           |
-| Shared keyframes                                        | `theme/keyframes.ts`                          |
-| Global styles and `@layer` order                        | `theme/global-styles.ts`, `src/app/index.css` |
-| Anchor-position fallbacks                               | `theme/position-try.ts`                       |
+| Concern                                                 | File                                                         |
+| ------------------------------------------------------- | ------------------------------------------------------------ |
+| Colours, easings, fonts, sizes, shadows                 | `theme/tokens.ts`                                            |
+| Semantic roles (`bg`, `fg`, `border`, …)                | `theme/semantic-tokens.ts`                                   |
+| Conditions (`finePointerMotion`, scroll-state, data-* ) | `theme/conditions.ts`                                        |
+| Patterns (`between`, `hoverShadow`, `siteContainer`)    | `theme/patterns.ts`                                          |
+| Typed theme and shared font stacks / easings            | `src/styles/theme.css.ts`, `src/styles/typography-motion.ts` |
+| Global styles, shared keyframes and `@layer` order      | `src/styles/global.css.ts`, `src/app/index.css`              |
+| Anchor-position fallbacks                               | `theme/position-try.ts`                                      |

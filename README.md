@@ -4,14 +4,15 @@ A catalog of 3D-printable models: browse, search, sort, filter and page through 
 
 ## Stack
 
-![Next.js](https://img.shields.io/badge/Next.js-16.6.0--canary.1-black?logo=next.js)
-![React](https://img.shields.io/badge/React-19.3-61DAFB?logo=react)
+![Next.js](https://img.shields.io/badge/Next.js-16.6.0--canary.26-black?logo=next.js)
+![React](https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=typescript)
-![Panda CSS](https://img.shields.io/badge/Panda_CSS-2.6.0-000000)
+![Panda CSS](https://img.shields.io/badge/Panda_CSS-2.7.0-000000)
+![vanilla-extract](https://img.shields.io/badge/vanilla--extract-1.21.3-000000)
 ![Drizzle ORM](https://img.shields.io/badge/Drizzle-1.0.0--rc.6-FFE66D?logo=sqlite)
-[![Better Auth](https://img.shields.io/badge/Better%20Auth-1.7.29-000000?logo=better-auth&logoColor=white)](https://better-auth.com/)
+[![Better Auth](https://img.shields.io/badge/Better%20Auth-1.7.30-000000?logo=better-auth&logoColor=white)](https://better-auth.com/)
 ![next-safe-action](https://img.shields.io/badge/next--safe--action-8.7.4-000000)
-![Biome](https://img.shields.io/badge/Biome-2.6.10-60A5FA?logo=biome)
+![Biome](https://img.shields.io/badge/Biome-2.6.11-60A5FA?logo=biome)
 
 ## What it does
 
@@ -48,7 +49,8 @@ src/components/  shared UI: navbar, pagination, search, forms, skeletons
 src/lib/         session kernel, next-safe-action clients, cursor pagination
 src/db/          Drizzle schema, brands, migrations, seed data
 src/utils/       cache invalidation, abort helpers, error wrappers
-theme/           Panda define* blocks: tokens, conditions, patterns, keyframes
+src/styles/      vanilla-extract theme, globals, Sprinkles and shell helpers
+theme/           Panda tokens, conditions and patterns for unported views
 public/          hero images, logos, model thumbnails
 scripts/         cutover, look-parity and Lighthouse harnesses
 docs/            topic docs and ADRs
