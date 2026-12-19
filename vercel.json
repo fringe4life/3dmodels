@@ -2,9 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "next build",
   "bunVersion": "1.4.x",
-  "git": {
-    "deploymentEnabled": {
-      "main": true
-    }
-  }
+  "github": {
+    "silent": true
+  },
+  "ignoreCommand": "[ \"$VERCEL_ENV\" = production ] && exit 1 || exit 0"
 }
