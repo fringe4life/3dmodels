@@ -41,6 +41,8 @@ env:
 
 jobs:
   checks:
+    # The required-check context on `main`.
+    name: README checks
     runs-on: ubuntu-24.04-firewall
     timeout-minutes: 5
     permissions:

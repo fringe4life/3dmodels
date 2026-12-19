@@ -28,6 +28,8 @@ env:
 
 jobs:
   checks:
+    # The required-check context on `main`; README checks also has a `checks` job.
+    name: Static
     runs-on: ubuntu-24.04-firewall
     # Install, lint, typegen + tsc, then the suite.
     timeout-minutes: 30
