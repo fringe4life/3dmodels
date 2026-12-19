@@ -31,8 +31,10 @@ const NavLinkSkeleton = ({
         <Skeleton
           className={`${styles.text} ${borderPosition === "bottom" ? styles.bottom : ""} ${className ?? ""}`}
           color={vars.colors["bg.muted"]}
-          inlineSize={`${ch}ch`}
-        />
+        >
+          {/* One ch is the advance width of the font's zero glyph. */}
+          <span className={styles.measure}>{"0".repeat(ch)}</span>
+        </Skeleton>
       );
     default:
       throw new Error(`Invalid variant: ${variant satisfies never}`);

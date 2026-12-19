@@ -51,4 +51,11 @@ export const text = style([
   sprinkles({ fontSize: "sm", fontWeight: "medium", borderRadius: "sm" }),
   { blockSize: "1.25em", display: "inline-block", verticalAlign: "middle" },
 ]);
+export const measure = style({
+  blockSize: 0,
+  display: "block",
+  letterSpacing: "normal",
+  visibility: "hidden",
+  whiteSpace: "nowrap",
+});
 export const bottom = sprinkles({ paddingBlock: 2 });
