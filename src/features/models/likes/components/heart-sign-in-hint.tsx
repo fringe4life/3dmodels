@@ -1,9 +1,13 @@
+import type { CSSProperties } from "react";
 import type { ModelSlug } from "@/db/types";
 import { sanitiseName } from "@/utils/sanitise-name";
-import {
-  heartAnchorStyle,
-  heartSignInHintClassName,
-} from "./heart-button-recipe";
+import { heartSignInHintClassName } from "./heart-button.css";
+
+type HeartAnchorStyle = CSSProperties & { "--model-heart-anchor": string };
+
+export const heartAnchorStyle = (slug: ModelSlug): HeartAnchorStyle => ({
+  "--model-heart-anchor": `--model-heart-${sanitiseName(slug)}`,
+});
 
 interface HeartSignInHintProps {
   slug: ModelSlug;
