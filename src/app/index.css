@@ -1,6 +1,6 @@
 @layer reset, base, tokens, recipes, utilities;
 
-/* Preflight from Panda 2.7, retained once for both styling systems. */
+/* Reset adapted from Panda 2.7 preflight. */
 @layer reset {
   html,
   :host {

@@ -71,7 +71,6 @@ updates:
           - "@biomejs/*"
           - "@happy-dom/*"
           - "@next/playwright"
-          - "@pandacss/*"
           - "@playwright/test"
           - "@testing-library/*"
           - "@types/*"

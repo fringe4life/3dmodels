@@ -5,13 +5,11 @@
 # layers:
 #
 #   1. Runtime — `next analyze` client rows must show zero parts sourced from
-#      `styled-system/` or `@pandacss` on the three locked routes. This is the
+#      generated styles or Panda on the three locked routes. This is the
 #      only layer that claims something about shipped code, because Turbopack
 #      cannot fold the Panda runtime and removing it is the win being bought.
-#   2. Hygiene — no `@styled-system` imports or tsconfig alias, no `@pandacss/*`
-#      in package.json, `prepare` and Fallow's pre-build step no longer run
-#      Panda. Hygiene, not a runtime claim: every `@pandacss/*` package is a
-#      devDependency and `styled-system` is gitignored.
+#   2. Hygiene — no generated imports or tsconfig alias, no Panda packages
+#      in package.json, no code generation in prepare, workflows or actions.
 #
 # Checker: scripts/cutover/ve-cutover.mjs. Readable tags + actions.lock pin
 # commits (incl. nested). See README.md.
@@ -54,11 +52,8 @@ jobs:
           # The cutover commit is the thing under test, not main.
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
 
-      # Bun is the whole toolchain here. `next:analyze` is `bun --bun next
-      # analyze`, and the export below runs the CLI with `--bun` as well, so
-      # neither step needs Node: a bare `next` would put the analyzer on the
-      # runner's Node instead, which is a different runtime from the one the
-      # scripts select (#334).
+      # Like the production build, run Next on Bun but leave the runner's
+      # node on PATH for Turbopack's child loaders. Export needs no loaders.
       - uses: oven-sh/setup-bun@v2.2.0
         with:
           bun-version: "1.4.4"

@@ -42,7 +42,7 @@ jobs:
           # Keep in step with local Bun / @types/bun; fallow.yml may lag.
           bun-version: "1.4.4"
 
-      # Lockfile-only: no need for node_modules or prepare/panda.
+      # Lockfile-only: no need for node_modules or prepare.
       - name: Dedupe check
         run: bun dedupe --check
 

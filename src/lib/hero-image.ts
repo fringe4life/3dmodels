@@ -3,7 +3,7 @@ export const HERO_IMAGE_SQUARE_SRC = "/hero-image-square.avif" as const;
 export const HERO_IMAGE_SQUARE_WIDTH = 724;
 export const HERO_IMAGE_SQUARE_HEIGHT = 724;
 
-/** Home hero art-direction set (matches `mobile` / `tablet` Panda breakpoints). */
+/** Home hero art-direction set (matches `mobile` / `tablet` breakpoints). */
 export const HERO_IMAGE_MOBILE_SRC = "/hero-mobile.avif" as const;
 export const HERO_IMAGE_TABLET_SRC = "/hero-tablet.avif" as const;
 export const HERO_IMAGE_DESKTOP_SRC = "/hero-desktop.avif" as const;

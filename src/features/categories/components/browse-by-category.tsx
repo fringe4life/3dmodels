@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Suspense } from "react";
 import { FaPause, FaPlay } from "react-icons/fa6";
-import { sectionHeadingClassName } from "@/components/section-heading";
+import { sectionHeadingClassName } from "@/components/section-heading.css";
 import { SectionLink } from "@/components/section-link";
 import { getCategoriesWithCounts } from "@/features/categories/queries/get-categories-with-counts";
 import * as styles from "./browse-by-category.css";
