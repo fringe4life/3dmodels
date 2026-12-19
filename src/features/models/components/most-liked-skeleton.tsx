@@ -1,20 +1,20 @@
-import { css } from "@styled-system/css";
-import { token } from "@styled-system/tokens";
 import { Skeleton } from "@/components/skeleton";
 import { MOST_LIKED_LIMIT } from "@/features/models/constants";
 import { HeartButtonSkeleton } from "@/features/models/likes/components/heart-button-skeleton";
+import { vars } from "@/styles/theme.css";
+import * as card from "./card-parts.css";
 import {
   cardContainerClassName,
   cardSurfaceClassName,
-  categoryClassName,
   copyClassName,
   descriptionClassName,
-  likeRowClassName,
   listClassName,
   mediaClassName,
   metaClassName,
+  mostLikedSkeletonLine,
+  mostLikedSkeletonTitle,
   titleClassName,
-} from "./most-liked.styles";
+} from "./most-liked.css";
 
 const SKELETON_SLOTS = Array.from(
   { length: MOST_LIKED_LIMIT },
@@ -25,45 +25,37 @@ const SKELETON_SLOTS = Array.from(
 const MostLikedSkeletonCard = () => (
   <li aria-hidden="true" className={cardContainerClassName}>
     <div className={cardSurfaceClassName}>
-      <Skeleton className={mediaClassName} color={token("colors.bg.muted")} />
+      <Skeleton className={mediaClassName} color={vars.colors["bg.muted"]} />
 
       <div className={copyClassName}>
         <div className={titleClassName}>
           <Skeleton
-            className={css({ blockSize: 4, inlineSize: "3/4", rounded: "sm" })}
-            color={token("colors.bg.muted")}
+            className={mostLikedSkeletonTitle}
+            color={vars.colors["bg.muted"]}
           />
         </div>
 
         <div className={descriptionClassName}>
-          <div className={css({ spaceY: 2 })}>
+          <div className={card.skeletonLines}>
             <Skeleton
-              className={css({
-                blockSize: 3,
-                inlineSize: "full",
-                rounded: "sm",
-              })}
-              color={token("colors.bg.muted")}
+              className={mostLikedSkeletonLine}
+              color={vars.colors["bg.muted"]}
             />
             <Skeleton
-              className={css({
-                blockSize: 3,
-                inlineSize: "5/6",
-                rounded: "sm",
-              })}
-              color={token("colors.bg.muted")}
+              className={mostLikedSkeletonLine}
+              color={vars.colors["bg.muted"]}
             />
           </div>
         </div>
 
         <div className={metaClassName}>
-          <div className={categoryClassName}>
+          <div className={card.category}>
             <Skeleton
-              className={css({ blockSize: 7, inlineSize: 20, rounded: "full" })}
-              color={token("colors.bg.muted")}
+              className={card.skeletonCategory}
+              color={vars.colors["bg.muted"]}
             />
           </div>
-          <div className={likeRowClassName}>
+          <div className={card.likeRow}>
             <HeartButtonSkeleton />
           </div>
         </div>
