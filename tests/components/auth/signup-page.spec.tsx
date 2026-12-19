@@ -5,18 +5,23 @@ import { afterEach, describe, expect, it, vi } from "bun:test";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import SignUpPage from "../../../src/app/(auth)/signup/page";
+import { signUpAction as signUpActionImport } from "../../../src/features/auth/actions/sign-up";
 
 afterEach(() => {
   cleanup();
 });
 
 /** Email/password form uses `signUpAction`; mock so tests don't hit real auth/DB. */
-const signUpAction = vi.fn(
-  async (): Promise<unknown> => ({
-    serverError: "Unable to create account",
-  }),
-);
-vi.mock("@/features/auth/actions/sign-up", () => ({ signUpAction }));
+vi.mock("@/features/auth/actions/sign-up", () => ({
+  signUpAction: vi.fn(
+    async (): Promise<unknown> => ({
+      serverError: "Unable to create account",
+    }),
+  ),
+}));
+const signUpAction = signUpActionImport as unknown as ReturnType<
+  typeof vi.fn<() => Promise<unknown>>
+>;
 
 describe("SignUpPage", () => {
   it("renders name, email, and password fields without GitHub OAuth", () => {

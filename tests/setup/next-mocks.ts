@@ -1,4 +1,4 @@
-import { vi } from "bun:test";
+import { mock, vi } from "bun:test";
 
 const RedirectType = {
   push: "push",
@@ -26,7 +26,7 @@ const navigationBack = vi.fn();
 const navigationForward = vi.fn();
 const navigationPrefetch = vi.fn();
 
-vi.mock("next/navigation", () => ({
+mock.module("next/navigation", () => ({
   RedirectType,
   redirect: vi.fn(() => {
     throw new Error("NEXT_REDIRECT");
@@ -47,9 +47,9 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(""),
 }));
 
-vi.mock("next/headers", () => ({ headers: () => new Map() }));
+mock.module("next/headers", () => ({ headers: () => new Map() }));
 
-vi.mock("next/cookies", () => ({
+mock.module("next/cookies", () => ({
   cookies: () => ({
     delete: vi.fn(),
     get: vi.fn(),
