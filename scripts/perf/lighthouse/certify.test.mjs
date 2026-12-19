@@ -56,7 +56,7 @@ test("preflight checks the deployed pair, not checkout metadata or aliases", asy
     verifyPair({ ...env, BASELINE_URL: env.CANDIDATE_URL }, request),
   ).rejects.toThrow(`baseline: observed ${head}, expected ${panda}`);
   await expect(
-    verifyPair(env, (url, options) => {
+    verifyPair(env, (_url, options) => {
       if (options?.method === "HEAD") {
         return new Response(null, { status: 200 });
       }
