@@ -8,13 +8,13 @@ workflows:
         - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/codeql.yml':
         - 'actions/checkout@v7.0.1'
-        - 'github/codeql-action@v4.39.6'
+        - 'github/codeql-action@v4.39.7'
     '.github/workflows/dependency-review.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/dependency-review-action@v5.0.1'
     '.github/workflows/fallow.yml':
         - 'actions/checkout@v7.0.1'
-        - 'fallow-rs/fallow@v3.57.0'
+        - 'fallow-rs/fallow@v3.58.0'
         - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/look-parity-goldens.yml':
         - 'actions/checkout@v7.0.1'
@@ -81,9 +81,9 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'fallow-rs/fallow@v3.57.0':
-        ref: 'v3.57.0'
-        commit: 'sha1-0300a5aee919a1627338fdffd55adc25b9c3e6b7'
+    'fallow-rs/fallow@v3.58.0':
+        ref: 'v3.58.0'
+        commit: 'sha1-78d3fa200bb9c467ab301581a550045875a4a0ce'
         owner_id: 269229952
         repo_id: 1184090452
         uses:
@@ -99,9 +99,9 @@ dependencies:
         commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
         owner_id: 9919
         repo_id: 259445878
-    'github/codeql-action@v4.39.6':
-        ref: 'v4.39.6'
-        commit: 'sha1-819595899d1cfe1cc8699600736abce75d59edb3'
+    'github/codeql-action@v4.39.7':
+        ref: 'v4.39.7'
+        commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
     'millionco/react-doctor@v2.4.0':
