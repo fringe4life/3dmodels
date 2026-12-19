@@ -26,10 +26,6 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Agent skills
 
-### Migration session start
-
-Before working on `migrate/vanilla-extract`, follow [sync-migrate-vanilla-extract](.agents/skills/sync-migrate-vanilla-extract/SKILL.md). This temporary skill lives in the repository, not on Kody. Never rebase or force-push the migration branch. Get permission before merging.
-
 ### Issue tracker
 
 Issues live in this repo's GitHub Issues (`gh` CLI; run outside the Cursor sandbox). See `docs/agents/issue-tracker.md`.

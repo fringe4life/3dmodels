@@ -52,7 +52,7 @@ src/types/       shared types
 src/utils/       cache invalidation, abort helpers, error wrappers
 src/styles/      vanilla-extract theme, globals, Sprinkles and shell helpers
 public/          hero images, logos, model thumbnails
-scripts/         cutover, look-parity and Lighthouse harnesses
+scripts/         auth schema wrapper, README/ADR/features checkers
 docs/            topic docs and ADRs
 ```
 

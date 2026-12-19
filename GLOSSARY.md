@@ -77,5 +77,5 @@ _Avoid_: before/after run, A/B test, snapshot diff
 ## Agents
 
 **Kombai**:
-A design- and front-end-focused agent (the Kombai product). On this repo it writes UI-adjacent harnesses (Lighthouse, Playwright look-parity screenshots) from a locked issue brief. It is not a GitHub collaborator, so issues are not assigned to the `kombai` login.
+A design- and front-end-focused agent (the Kombai product). It is not a GitHub collaborator, so issues are not assigned to the `kombai` login.
 _Avoid_: Cursor, generic “the agent”, Playwright, Lighthouse
