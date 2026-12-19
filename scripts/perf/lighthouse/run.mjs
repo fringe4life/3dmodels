@@ -13,6 +13,7 @@ import { basename, delimiter, dirname, join } from "node:path";
 
 import { chromium } from "@playwright/test";
 
+import { isRevision, resolveDeployment } from "./deployment.mjs";
 import { resolveLabelDir, resolveReportPath } from "./report-path.mjs";
 import {
   DEFAULT_BASE_URL,
@@ -163,9 +164,9 @@ const runOnce = ({ cli, chrome, outDir, route, run, url }) => {
   write(`  ${route.label} run ${run}/${route.runs} done in ${seconds}s`);
 };
 
-const main = () => {
+const main = async () => {
   const flags = parseFlags(process.argv.slice(2));
-  const baseUrl = normaliseBaseUrl(
+  const target = normaliseBaseUrl(
     flags.get("base") ?? process.env.PERF_BASE_URL ?? DEFAULT_BASE_URL,
   );
   const label = flags.get("label") ?? "panda";
@@ -181,6 +182,18 @@ const main = () => {
   );
   const chrome = resolveChrome(flags.get("chrome"));
   const cli = lighthouseCli();
+  const token = process.env.VERCEL_TOKEN;
+  delete process.env.VERCEL_TOKEN;
+  let baseUrl = target;
+  let revision = null;
+  if (process.env.GITHUB_ACTIONS && !flags.has("base")) {
+    revision = process.env.PERF_REVISION;
+    if (!(process.env.PERF_BASE_URL && isRevision(revision))) {
+      throw new Error("Missing verified deployment pair output");
+    }
+  } else if (token) {
+    ({ baseUrl, revision } = await resolveDeployment(target, token));
+  }
 
   // One directory per capture: a rerun writes a new one, an earlier baseline is
   // never overwritten, and two concurrent runs cannot share a directory. Name it
@@ -215,7 +228,11 @@ const main = () => {
       }
     }
 
-    const { markdown, summary, warnings } = summarise(captureDir, baseUrl);
+    const { markdown, summary, warnings } = summarise(
+      captureDir,
+      baseUrl,
+      revision,
+    );
     for (const warning of warnings) {
       write(`warning: ${warning}`);
     }
@@ -244,7 +261,7 @@ const main = () => {
 };
 
 try {
-  main();
+  await main();
 } catch (error) {
   process.stderr.write(`${error.message}\n`);
   process.exitCode = 1;

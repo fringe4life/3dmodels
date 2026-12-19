@@ -57,7 +57,7 @@ jobs:
       # A dispatch input wins; otherwise the repository variables carry the pair
       # so a label run needs no parameters.
       CANDIDATE_URL: ${{ inputs.candidate || vars.PERF_CERTIFY_CANDIDATE }}
-      BASELINE_URL: ${{ inputs.baseline || vars.PERF_CERTIFY_BASELINE || 'https://3dmodels-ecru.vercel.app' }}
+      BASELINE_URL: ${{ inputs.baseline || vars.PERF_CERTIFY_BASELINE || 'https://3dmodels-l60u3vpez-coinnichs-projects.vercel.app' }}
       RUNS: ${{ inputs.runs || '5' }}
     steps:
       - uses: actions/checkout@v7.0.1
@@ -65,7 +65,7 @@ jobs:
           persist-credentials: false
           # Certify with the branch's own thresholds (scripts/perf/lighthouse/
           # thresholds.mjs), not main's.
-          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       # The harness is Node-first: run.mjs spawns Lighthouse with
       # `process.execPath`, and `lighthouse@13` needs Node >= 22.19. The runner
@@ -97,15 +97,28 @@ jobs:
           echo "candidate $CANDIDATE_URL"
           echo "runs $RUNS per route per side"
 
+      - name: Verify deployment revisions and logged-out access
+        id: pair
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/perf/lighthouse/deployment.mjs >> "$GITHUB_OUTPUT"
+
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
       # Paired capture: same host, same tool version, back to back.
       - name: Capture baseline (Panda)
-        run: bun run perf:lighthouse --base "$BASELINE_URL" --label panda --runs "$RUNS"
+        env:
+          PERF_BASE_URL: ${{ steps.pair.outputs.baseline_url }}
+          PERF_REVISION: ${{ steps.pair.outputs.baseline_revision }}
+        run: bun run perf:lighthouse --label panda --runs "$RUNS"
 
       - name: Capture candidate (vanilla-extract)
-        run: bun run perf:lighthouse --base "$CANDIDATE_URL" --label ve --runs "$RUNS"
+        env:
+          PERF_BASE_URL: ${{ steps.pair.outputs.candidate_url }}
+          PERF_REVISION: ${{ steps.pair.outputs.candidate_revision }}
+        run: bun run perf:lighthouse --label ve --runs "$RUNS"
 
       - name: Evaluate the #273 table
         run: |

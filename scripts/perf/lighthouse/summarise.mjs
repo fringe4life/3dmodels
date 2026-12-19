@@ -22,11 +22,18 @@ const normalisePath = (pathname) => {
 };
 
 /** Where Lighthouse actually landed, which is not always the URL we asked for. */
-const landedPath = (report) => {
+const landedPath = (report, baseUrl) => {
   const url =
-    report.finalDisplayedUrl ?? report.finalUrl ?? report.requestedUrl;
+    report.finalDisplayedUrl ?? report.finalUrl ?? report.mainDocumentUrl;
   try {
-    return normalisePath(new URL(url).pathname);
+    const landed = new URL(url);
+    if (
+      baseUrl !== "unknown" &&
+      (landed.origin !== new URL(baseUrl).origin || landed.search)
+    ) {
+      return null;
+    }
+    return normalisePath(landed.pathname);
   } catch {
     return null;
   }
@@ -63,6 +70,7 @@ const median = (values) => {
 };
 
 const spreadOf = (values) => ({
+  count: values.length,
   median: median(values),
   min: Math.min(...values),
   max: Math.max(...values),
@@ -110,7 +118,7 @@ const rawSizesOf = (report) => {
   return sizes;
 };
 
-const readRuns = (dir, warnings) => {
+const readRuns = (dir, warnings, baseUrl) => {
   const runs = new Map();
 
   for (const file of readdirSync(dir)) {
@@ -128,7 +136,7 @@ const readRuns = (dir, warnings) => {
 
     const report = JSON.parse(readFileSync(join(dir, file), "utf8"));
     const expected = normalisePath(route.path);
-    const landed = landedPath(report);
+    const landed = landedPath(report, baseUrl);
 
     if (landed !== expected) {
       warnings.push(
@@ -175,9 +183,7 @@ const routeSummary = (route, list) => {
   };
 
   for (const key of Object.keys(AUDITS)) {
-    const values = list
-      .map((run) => run.metrics[key])
-      .filter((value) => typeof value === "number");
+    const values = list.map((run) => run.metrics[key]).filter(Number.isFinite);
     if (values.length > 0) {
       summary.metrics[key] = spreadOf(values);
     }
@@ -186,14 +192,14 @@ const routeSummary = (route, list) => {
   for (const type of RESOURCE_TYPES) {
     const transferred = list
       .map((run) => run.resources[type])
-      .filter((value) => typeof value === "number");
+      .filter(Number.isFinite);
     if (transferred.length > 0) {
       summary.resources[type] = spreadOf(transferred);
     }
 
     const raw = list
       .map((run) => run.rawResources[type])
-      .filter((value) => typeof value === "number");
+      .filter(Number.isFinite);
     if (raw.length > 0) {
       summary.rawResources[type] = spreadOf(raw);
     }
@@ -249,6 +255,7 @@ const toMarkdown = (summary) => {
     rawRows,
     "",
     `- Target: ${summary.baseUrl}`,
+    `- Revision: ${summary.revision ?? "unknown"}`,
     `- Lighthouse ${sample.lighthouseVersion ?? "unknown"}, form factor ${sample.formFactor ?? "mobile"}, throttling ${JSON.stringify(sample.throttling ?? "simulate")}`,
     `- ${sampled} runs per route, medians reported; range is min–max of those scores`,
     `- Captured ${summary.generatedAt}`,
@@ -261,11 +268,12 @@ const toMarkdown = (summary) => {
  * @param {string} reportDir Directory holding `<slug>-run<N>.report.json`
  *   files, under `.tmp/lighthouse`.
  * @param {string} [baseUrl] Target origin recorded in the summary.
+ * @param {string|null} [revision] Resolved before capture, never from today's alias.
  */
-export const summarise = (reportDir, baseUrl = "unknown") => {
+export const summarise = (reportDir, baseUrl = "unknown", revision = null) => {
   const dir = resolveReportPath(reportDir);
   const warnings = [];
-  const runs = readRuns(dir, warnings);
+  const runs = readRuns(dir, warnings, baseUrl);
   const order = LOCKED_ROUTES.map((route) => route.slug).filter((slug) =>
     runs.has(slug),
   );
@@ -294,6 +302,7 @@ export const summarise = (reportDir, baseUrl = "unknown") => {
   const summary = {
     generatedAt: new Date().toISOString(),
     baseUrl,
+    revision,
     lighthouseVersions,
     runsPerRoute,
     runsPerRouteMax,

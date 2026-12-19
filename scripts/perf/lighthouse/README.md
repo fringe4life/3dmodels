@@ -23,7 +23,7 @@ path plus the exact `compare` command when it finishes. Nothing in the tooling
 deletes a directory or overwrites an earlier report, so a rerun, a failed run
 or two overlapping runs cannot disturb a baseline you already captured.
 
-Requires Node.js 22.19 or newer (the pinned `lighthouse@13.7.0` engine floor)
+Requires Node.js 22.19 or newer (the `lighthouse@13` engine floor)
 and Chrome. The runner resolves Chrome from `CHROME_PATH`, an installed
 Playwright browser, or the system `PATH`; if none exist run
 `bun x playwright install chromium` first. Chrome keeps its sandbox on, because
@@ -34,7 +34,13 @@ Options: `--base`, `--label`, `--runs`, `--out`, `--chrome`. `--out` is the
 label directory and must be a direct child of `.tmp/lighthouse`; every script
 refuses a report path outside that root, including through a symlink.
 
-A report is skipped with a warning when Lighthouse landed on a different path
+For certifiable local captures, supply `VERCEL_TOKEN` with deployment read
+access and pass `--runs 5`. The runner resolves the URL to this project's
+immutable deployment before capture and records its Git SHA. Both deployments
+must be accessible logged out. Without a token, ordinary local captures still
+work but have no verified revision and cannot certify.
+
+A report is skipped with a warning when Lighthouse landed on a different origin, query or path
 than the locked route (a redirect to sign-in, for example) or when the run has
 no performance score. `perf:lighthouse:compare` refuses two summaries captured
 on different Lighthouse versions, and names any route present on only one side
@@ -92,12 +98,15 @@ Flags are `--key` or `--key=value`:
 - `--basis=paired` / `--basis=pinned` — name the basis in the certificate
   instead of inferring it from the two capture dates.
 - `--certificate=<path>` — write the certificate markdown there.
+- `--allow-short-capture` — always produce a diagnostic, even for five runs.
+  LCP and TBT need at least two measurements on each side for a verdict.
 
 A certificate names its basis: **paired capture** when both sides were captured
 the same day on one host, **pinned baselines** when one side is the historical
 #264 capture. Paired is preferred; pinned is accepted, but the certificate says
-so. The certificate also prints the run counts, and notes when either side is
-below #273's 5 runs per route.
+so. Both summaries must carry a deployment SHA and at least five valid samples
+per gated metric per route. The table shows measured samples over usable
+reports for each side. Older summaries without this evidence cannot certify.
 
 CI runs this as `Perf certify` (`.github/workflows/perf-certify.yml`) on the
 `perf:certify` label or by dispatch: it captures both sides back to back and
@@ -111,7 +120,8 @@ Everything below lives in one `<label>/<capture>/` directory:
   per route, plus any skipped-report warnings
 - `summary.md` — the table pasted onto the metrics issue
 
-Re-summarise an existing capture directory without re-running:
+Re-summarise an existing capture directory without re-running (informational
+only: this replaces the summary and cannot recover the original deployed SHA):
 
 ```bash
 node scripts/perf/lighthouse/summarise.mjs \
