@@ -60,7 +60,25 @@ Settings rows are **not** proven by this file — confirm in the linked UI.
 
 ## Static
 
-`Static / checks` (`static.yml`) runs on every pull_request and on push to `main`: lockfile install, lint/format, types, `auth:generate` regenerating the committed auth schema to itself, and `bun run test` (including the frozen [#272](https://github.com/fringe4life/3dmodels/issues/272) Sprinkles contract). It does not build the app. The owner should require `Static / checks` on the `main` ruleset (`27070976`). A skipped required check reports success, so the job has no `if`.
+`Static` (`static.yml`) runs on every pull_request and on push to `main`: lockfile install, lint/format, types, `auth:generate` regenerating the committed auth schema to itself, and `bun run test` (including the frozen [#272](https://github.com/fringe4life/3dmodels/issues/272) Sprinkles contract). It does not build the app. A skipped required check reports success, so the job has no `if`.
+
+## Required checks (main)
+
+The `main` ruleset (`27070976`) requires these check contexts, so a red PR cannot merge:
+
+| Context             | Workflow                |
+| ------------------- | ----------------------- |
+| `Static`            | `static.yml`            |
+| `README checks`     | `readme.yml`            |
+| `deps`              | `bun-deps.yml`          |
+| `audit`             | `fallow.yml`            |
+| `dependency-review` | `dependency-review.yml` |
+
+A context is the job's `name:` (else its id), so with two jobs sharing a name either one could satisfy the rule: keep them unique. Left out on purpose: Zizmor (path-filtered, so it never reports on most PRs and would block them), React Doctor (comment only, `commit-status: false`) and CodeQL (its results land in code scanning). Renaming a required job means updating the ruleset in the same change:
+
+```bash
+gh api repos/fringe4life/3dmodels/rulesets/27070976 --jq '.rules[] | select(.type=="required_status_checks")'
+```
 
 ## Egress firewall
 

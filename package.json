@@ -37,7 +37,6 @@
     "test:affected": "VARLOCK_ENV=test NODE_ENV=test bun test --changed --pass-with-no-tests --parallel",
     "test:components": "VARLOCK_ENV=test NODE_ENV=test bun test --parallel tests/components",
     "test:e2e": "VARLOCK_ENV=test NODE_ENV=test playwright test",
-    "test:integration": "VARLOCK_ENV=test NODE_ENV=test bun test --parallel tests/integration",
     "test:unit": "VARLOCK_ENV=test NODE_ENV=test bun test --parallel tests/unit",
     "test:watch": "VARLOCK_ENV=test NODE_ENV=test bun test --isolate --watch",
     "type": "bun run typegen && tsc --noEmit --skipLibCheck --project tsconfig.json",
