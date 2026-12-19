@@ -31,6 +31,7 @@ export const vars = createGlobalTheme(":root", {
     "text.muted": "oklch(55.1% 0.027 264.364)",
     "text.placeholder": "oklch(70.7% 0.022 261.325)",
     "text.primary": "oklch(21% 0.034 264.665)",
+    "text.prompt": "oklch(44.6% 0.03 256.802)",
     "text.secondary": "oklch(37.3% 0.034 259.733)",
     orangeAccent: "oklch(71.85% 0.17 47.43)",
     searchInput: "oklch(48.91% 0 0)",

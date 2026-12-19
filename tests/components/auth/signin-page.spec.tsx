@@ -29,6 +29,22 @@ vi.mock("@/features/auth/actions/sign-in-github", () => ({
 }));
 
 describe("SignInPage (Better Auth flow)", () => {
+  it("tabs through credentials and both actions to the sign-up link", async () => {
+    const user = userEvent.setup();
+    render(<SignInPage />);
+    const link = screen.getByRole("link", { name: "Sign up" });
+    const tabTo = async (control: HTMLElement) => {
+      await user.tab();
+      expect(document.activeElement).toBe(control);
+    };
+    await tabTo(screen.getByLabelText(/email/iu));
+    await tabTo(screen.getByLabelText(/password/iu));
+    await tabTo(screen.getByRole("button", { name: "Sign in" }));
+    await tabTo(screen.getByRole("button", { name: "Sign in with GitHub" }));
+    await tabTo(link);
+    expect(link.getAttribute("href")).toBe("/signup");
+  });
+
   it("signs in with valid credentials", async () => {
     const user = userEvent.setup();
     render(<SignInPage />);

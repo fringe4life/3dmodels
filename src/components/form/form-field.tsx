@@ -1,14 +1,14 @@
-import { css, cx } from "@styled-system/css";
 import type { ReactNode } from "react";
 import { useId, ViewTransition } from "react";
 import type { ActionFieldErrors } from "./field-errors";
 import { FieldError } from "./field-errors";
+import * as styles from "./form.css";
 import { Label } from "./label";
 
 interface FormFieldProps<
   TFieldErrors extends ActionFieldErrors = ActionFieldErrors,
 > {
-  children: (id: string) => ReactNode;
+  children: (id: string, errorId?: string) => ReactNode;
   className?: string;
   disabled?: boolean;
   fieldErrors?: TFieldErrors;
@@ -28,22 +28,17 @@ const FormField = <TFieldErrors extends ActionFieldErrors = ActionFieldErrors>({
   children,
   transitionName,
   disabled,
-  className,
+  className = "",
 }: FormFieldProps<TFieldErrors>) => {
   const id = useId();
+  const errorId = fieldErrors?.[name]?.length ? `${id}-error` : undefined;
 
   return (
     <ViewTransition name={transitionName}>
-      <fieldset
-        className={cx(
-          css({ border: "none", margin: 0, padding: 0 }),
-          className,
-        )}
-        disabled={disabled}
-      >
+      <fieldset className={`${styles.field} ${className}`} disabled={disabled}>
         <Label htmlFor={id}>{label}</Label>
-        {children(id)}
-        <FieldError fieldErrors={fieldErrors} name={name} />
+        {children(id, errorId)}
+        <FieldError fieldErrors={fieldErrors} id={errorId} name={name} />
       </fieldset>
     </ViewTransition>
   );
