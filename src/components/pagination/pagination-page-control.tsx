@@ -1,4 +1,3 @@
-import { cx } from "@styled-system/css";
 import type { Route } from "next";
 import Link from "next/link";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
@@ -15,10 +14,7 @@ type PaginationPageControlProps = Prettify<
   }
 >;
 
-const pagerLinkClassName = cx(
-  "group",
-  buttonRecipe({ size: "icon", variant: "ghost" }),
-);
+const pagerLinkClassName = `group ${buttonRecipe({ size: "icon", variant: "ghost" })}`;
 
 const PaginationPageControl = ({
   hasNextPage,

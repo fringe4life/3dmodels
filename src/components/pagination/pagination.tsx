@@ -1,11 +1,12 @@
-import { between, hstack } from "@styled-system/patterns";
 import type { Route } from "next";
 import { ViewTransition } from "react";
 import type { LimitOption } from "@/components/pagination/pagination-limit-control";
 import { PaginationLimitControl } from "@/components/pagination/pagination-limit-control";
 import { PaginationPageControl } from "@/components/pagination/pagination-page-control";
 import type { PaginationMetadata } from "@/lib/pagination/types";
+import { between } from "@/styles/layout.css";
 import type { Prettify } from "@/types";
+import { pageControls } from "./pagination.css";
 
 type PaginationProps = Prettify<
   PaginationMetadata & {
@@ -25,12 +26,12 @@ const Pagination = ({
   previousHref,
 }: PaginationProps) => (
   <ViewTransition name="pagination">
-    <div className={between()}>
+    <div className={between}>
       <PaginationLimitControl
         currentLimit={currentLimit}
         options={limitOptions}
       />
-      <div className={hstack({ columnGap: 2 })}>
+      <div className={pageControls}>
         <PaginationPageControl
           hasNextPage={hasNextPage}
           hasPreviousPage={hasPreviousPage}

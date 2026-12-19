@@ -1,9 +1,9 @@
 "use client";
 
-import { css } from "@styled-system/css";
 import { useId, useState } from "react";
 import { SeedFromSearchParam } from "@/components/scripts/seed-from-search-param";
 import { useSyncSearchParamValue } from "@/hooks/use-sync-search-param";
+import { title as titleClass } from "./models-grid.css";
 
 interface ModelsGridTitleProps {
   fallbackTitle: string;
@@ -19,14 +19,7 @@ const ModelsGridTitle = ({ fallbackTitle }: ModelsGridTitleProps) => {
 
   return (
     <>
-      <h1
-        className={css({
-          fontSize: { base: "xl", lg: "3xl" },
-          fontWeight: "bold",
-        })}
-        id={titleId}
-        suppressHydrationWarning
-      >
+      <h1 className={titleClass} id={titleId} suppressHydrationWarning>
         {title}
       </h1>
       <SeedFromSearchParam mode="text" param="query" targetId={titleId} />
