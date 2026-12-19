@@ -5,6 +5,12 @@
     "ultracite/biome/next"
   ],
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "plugins": [
+    {
+      "path": "./biome-plugins/no-uuidv7.grit",
+      "includes": ["**", "!src/db/utils/model-id.ts"]
+    }
+  ],
   "vcs": {
     "enabled": true,
     "clientKind": "git",
