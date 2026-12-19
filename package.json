@@ -6,8 +6,8 @@
   "scripts": {
     "adr:check": "bun scripts/docs/check-adr.mjs",
     "auth:generate": "varlock run -- bun scripts/auth/generate.mjs",
-    "build": "bun --bun next build",
-    "build:debug": "bun --bun run next build --debug-prerender",
+    "build": "bun ./node_modules/next/dist/bin/next build",
+    "build:debug": "bun run build --debug-prerender",
     "check": "ultracite check",
     "cutover:check": "bun scripts/cutover/ve-cutover.mjs",
     "db:drop": "varlock run -- bun --conditions=react-server src/db/drop-tables.ts",
