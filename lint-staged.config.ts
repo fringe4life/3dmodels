@@ -57,8 +57,8 @@ const config = {
   "{package.json,bun.lock}": lockfileChecks,
   // Schema edits regenerate the tracked src/env.d.ts and stage it too.
   ".env.schema": envTypegen,
-  // One brace glob so staging both files still runs the gate once.
-  "{README.md,CONTRIBUTING.md}": readmeChecks,
+  // One brace glob so staging several front doors still runs the gate once.
+  "{README.md,CONTRIBUTING.md,AGENTS.md}": readmeChecks,
   // ADR frontmatter: once per commit, not once per file.
   "docs/adr/*.md": adrChecks,
   // Structure rules travel with the trees they constrain.
@@ -67,6 +67,7 @@ const config = {
   // Function form = once per commit (not once per file). --staged = git index only.
   "*.{ts,tsx}": () => [
     "bun run type",
+    "bun x fallow audit --staged",
     "bun run react-doctor:staged",
     "bun run test",
   ],

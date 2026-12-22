@@ -36,8 +36,8 @@ bun run dev
 
 Open <http://localhost:3000> and create an account. `bun run db:seed` fills the
 catalog with dummy models, but it needs a user to own them, so run it after you
-have signed up — and expect it to clear the existing catalog first. Environment,
-database and toolchain detail: [CONTRIBUTING.md](./CONTRIBUTING.md).
+have signed up — and expect it to clear the existing catalog first. Runtime,
+environment and dev-server notes: [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Folder structure
 
@@ -56,22 +56,13 @@ scripts/         auth schema wrapper, README/ADR/features checkers
 docs/            topic docs and ADRs
 ```
 
-## Checks
-
-```bash
-bun run check   # Biome via Ultracite
-bun run type    # next typegen, then tsc
-bun run test    # Bun test suite against .env.test
-```
-
-Pre-commit hooks and CI run the same gates; [CONTRIBUTING.md](./CONTRIBUTING.md) lists them.
-
 ## Docs
 
-| Doc                                  | Covers                                           |
-| ------------------------------------ | ------------------------------------------------ |
-| [CONTRIBUTING.md](./CONTRIBUTING.md) | local setup, commands, pre-commit gates, deploy  |
-| [AGENTS.md](./AGENTS.md)             | docs map for coding agents                       |
-| [DESIGN.md](./DESIGN.md)             | styling stack, tokens, browser floor, Sprinkles  |
-| [GLOSSARY.md](./GLOSSARY.md)         | domain vocabulary                                |
-| [docs/](./docs)                      | topic docs; decisions in [docs/adr/](./docs/adr) |
+| Doc                                                                              | Covers                                           |
+| -------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [CONTRIBUTING.md](./CONTRIBUTING.md)                                             | local setup, runtime, dev server, deploy         |
+| [AGENTS.md](./AGENTS.md)                                                         | docs map for coding agents                       |
+| [package.json](./package.json), [lint-staged.config.ts](./lint-staged.config.ts) | scripts, pre-commit gates                        |
+| [DESIGN.md](./DESIGN.md)                                                         | styling stack, tokens, browser floor, Sprinkles  |
+| [GLOSSARY.md](./GLOSSARY.md)                                                     | domain vocabulary                                |
+| [docs/](./docs)                                                                  | topic docs; decisions in [docs/adr/](./docs/adr) |

@@ -3,13 +3,15 @@ import { varlockNextConfigPlugin } from "@varlock/nextjs-integration/plugin";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The docs pointer lives in the nextjs-docs skill, not a managed AGENTS.md block.
+  agentRules: false,
   allowedDevOrigins: ["127.0.0.1"],
   cacheComponents: true,
   experimental: {
     // Explicit: no AGENTS.md feedback block, no telemetry draft loop.
     agentFeedback: false,
-    // Nag + `next upgrade --agent` only for security releases while on canary (#256, 16.6).
-    agentUpgrade: "security",
+    // No reminders and no AGENTS.md upgrade block; Dependabot and the lockfile audit cover advisories.
+    agentUpgrade: false,
     // Instant() e2e against `next start` needs this (auto-on in `next dev`).
     // Build with EXPOSE_TESTING_API=1 for prod e2e; do not enable on public deploys.
     exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1",
