@@ -58,18 +58,18 @@
     "zod": "4.6.7"
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "1.7.30",
+    "@better-auth/drizzle-adapter": "1.7.31",
     "@elysiajs/cors": "1.4.3",
     "@elysiajs/openapi": "1.4.17",
     "@libsql/client": "0.18.0",
-    "@oddbird/css-anchor-positioning": "0.10.2",
+    "@oddbird/css-anchor-positioning": "0.11.0",
     "@varlock/bitwarden-plugin": "2.0.4",
     "babel-plugin-react-compiler": "1.0.0",
-    "better-auth": "1.7.30",
+    "better-auth": "1.7.31",
     "drizzle-orm": "1.0.0-rc.6",
-    "elysia": "1.4.32",
-    "file-type": "22.3.0",
-    "next": "16.6.0-canary.26",
+    "elysia": "1.4.33",
+    "file-type": "22.4.0",
+    "next": "16.6.0-canary.28",
     "next-safe-action": "8.7.4",
     "nuqs": "2.10.3",
     "react": "19.3.1",
@@ -83,11 +83,11 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@happy-dom/global-registrator": "21.0.4",
-    "@next/playwright": "16.6.0-canary.26",
-    "@playwright/test": "1.66.0",
+    "@next/playwright": "16.6.0-canary.28",
+    "@playwright/test": "1.66.1",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
@@ -96,7 +96,7 @@
     "@vanilla-extract/recipes": "0.5.7",
     "@vanilla-extract/sprinkles": "1.7.1",
     "@varlock/nextjs-integration": "2.0.1",
-    "auth": "1.7.30",
+    "auth": "1.7.31",
     "browserslist": "4.29.6",
     "drizzle-kit": "1.0.0-rc.6",
     "fallow": "3.58.0",
@@ -106,12 +106,12 @@
     "lint-staged": "17.7.0",
     "next-devtools-mcp": "0.4.2",
     "react-doctor": "0.9.23",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "typescript-plugin-directives": "0.0.3",
     "ultracite": "^8.3.2"
   },
   "engines": {
-    "bun": ">=1.4.0"
+    "node": "26.x"
   },
   "trustedDependencies": []
 }

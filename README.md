@@ -4,12 +4,12 @@ A catalog of 3D-printable models: browse, search, sort, filter and page through 
 
 ## Stack
 
-![Next.js](https://img.shields.io/badge/Next.js-16.6.0--canary.26-black?logo=next.js)
+![Next.js](https://img.shields.io/badge/Next.js-16.6.0--canary.28-black?logo=next.js)
 ![React](https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=typescript)
+![TypeScript](https://img.shields.io/badge/TypeScript-7.1.2-3178C6?logo=typescript)
 ![vanilla-extract](https://img.shields.io/badge/vanilla--extract-1.21.3-000000)
 ![Drizzle ORM](https://img.shields.io/badge/Drizzle-1.0.0--rc.6-FFE66D?logo=sqlite)
-[![Better Auth](https://img.shields.io/badge/Better%20Auth-1.7.30-000000?logo=better-auth&logoColor=white)](https://better-auth.com/)
+[![Better Auth](https://img.shields.io/badge/Better%20Auth-1.7.31-000000?logo=better-auth&logoColor=white)](https://better-auth.com/)
 ![next-safe-action](https://img.shields.io/badge/next--safe--action-8.7.4-000000)
 ![Biome](https://img.shields.io/badge/Biome-2.6.11-60A5FA?logo=biome)
 
@@ -23,7 +23,7 @@ A catalog of 3D-printable models: browse, search, sort, filter and page through 
 
 ## Quickstart
 
-Requires [Bun](https://bun.sh/) 1.4.0 or newer and a Turso database.
+Requires [Bun](https://bun.sh/) 1.4.0 or newer for install and dev, Node 26 for `bun run build`, and a Turso database.
 
 ```bash
 git clone <repository-url>
