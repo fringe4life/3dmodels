@@ -4,7 +4,7 @@ Setup, commands and gates. The [README](./README.md) is the front door and [AGEN
 
 ## Runtime
 
-Next runs on Bun. An ad-hoc command is `bun --bun next <cmd>`; a bare `next` runs on Node. Bun renames its process title, so a serving process still shows `comm=node` — `readlink /proc/<pid>/exe` settles which runtime it is.
+Local `dev` and `start` run Next on Bun (`bun --bun next <cmd>`); `build`, `next:analyze` and Vercel run on Node 26 while `bun.lock` keeps `bun install`. Bun renames its process title, so a serving process still shows `comm=node` — `readlink /proc/<pid>/exe` settles which runtime it is.
 
 ## Setup
 

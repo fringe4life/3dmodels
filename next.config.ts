@@ -8,9 +8,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Explicit: no AGENTS.md feedback block, no telemetry draft loop.
     agentFeedback: false,
-    // Learning site: nag + `next upgrade --agent` follow newest stable line.
-    // Canary dogfood is #256 (16.6); keep "latest" until that bump starts.
-    agentUpgrade: "latest",
+    // Nag + `next upgrade --agent` only for security releases while on canary (#256, 16.6).
+    agentUpgrade: "security",
     // Instant() e2e against `next start` needs this (auto-on in `next dev`).
     // Build with EXPOSE_TESTING_API=1 for prod e2e; do not enable on public deploys.
     exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1",
