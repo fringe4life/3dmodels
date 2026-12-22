@@ -2,8 +2,8 @@
 #
 # The gate is `scripts/docs/check-readme.mjs`: line cap, marker-block integrity,
 # the version banner against `package.json`, and relative links in README.md /
-# CONTRIBUTING.md. Locally the same command is `bun run readme:check`, wired
-# into lint-staged for commits that touch either file.
+# CONTRIBUTING.md, and the AGENTS.md line and character caps. Locally the same command is
+# `bun run readme:check`, wired into lint-staged for commits that touch any of them.
 #
 # The same job runs `scripts/docs/check-adr.mjs` (#316): every ADR carries a
 # `status`, and a superseded one points at the accepted ADR that replaced it —

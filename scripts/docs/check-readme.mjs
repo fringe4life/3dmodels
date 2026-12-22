@@ -7,9 +7,10 @@
  * 1. README.md is within its line cap.
  * 2. CONTRIBUTING.md is within its line and character caps, so setup detail
  *    moves into the doc that owns it instead of growing the front door.
- * 3. Bot-owned marker blocks are absent or present exactly once, in order.
- * 4. The version banner inside `readme-version` equals package.json `version`.
- * 5. Every relative link in README.md and CONTRIBUTING.md resolves.
+ * 3. AGENTS.md is within its line and character caps: it routes to docs, it does not explain.
+ * 4. Bot-owned marker blocks are absent or present exactly once, in order.
+ * 5. The version banner inside `readme-version` equals package.json `version`.
+ * 6. Every relative link in README.md and CONTRIBUTING.md resolves.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -17,7 +18,8 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const lineCap = 150;
-const contributingCaps = { chars: 3200, lines: 40 };
+const contributingCaps = { chars: 1500, lines: 15 };
+const agentsCaps = { chars: 3000, lines: 25 };
 const frontDoorFiles = ["README.md", "CONTRIBUTING.md"];
 const trailingNewline = /\n$/u;
 const markers = [
@@ -43,13 +45,29 @@ const contributingSize = sizeOf("CONTRIBUTING.md");
 if (contributingSize) {
   if (contributingSize.lines > contributingCaps.lines) {
     failures.push(
-      `CONTRIBUTING.md is ${contributingSize.lines} lines; the cap is ${contributingCaps.lines}. Move the detail into the doc that owns it — DESIGN.md, docs/VARLOCK.md, an ADR under docs/adr/, or .github/workflows/README.md — and leave a pointer behind.`,
+      `CONTRIBUTING.md is ${contributingSize.lines} lines; the cap is ${contributingCaps.lines}. Move the detail into the doc that owns it — DESIGN.md, docs/VARLOCK.md, an ADR under docs/adr/, or .github/workflows/README.md. Commands belong in package.json scripts and pre-commit gates in lint-staged.config.ts, not in prose. Leave a pointer behind.`,
     );
   }
 
   if (contributingSize.chars > contributingCaps.chars) {
     failures.push(
       `CONTRIBUTING.md is ${contributingSize.chars} characters; the cap is ${contributingCaps.chars}. Same rule: move the detail into its owning doc and keep the pointer.`,
+    );
+  }
+}
+
+const agentsSize = sizeOf("AGENTS.md");
+
+if (agentsSize) {
+  if (agentsSize.lines > agentsCaps.lines) {
+    failures.push(
+      `AGENTS.md is ${agentsSize.lines} lines; the cap is ${agentsCaps.lines}. It routes, it does not explain: move the detail into the doc a row points at, or into a skill under .agents/skills/.`,
+    );
+  }
+
+  if (agentsSize.chars > agentsCaps.chars) {
+    failures.push(
+      `AGENTS.md is ${agentsSize.chars} characters; the cap is ${agentsCaps.chars}. Same rule: shorten the row or move the detail behind its pointer.`,
     );
   }
 }
@@ -145,7 +163,7 @@ for (const file of frontDoorFiles) {
   }
 }
 
-const summary = `README.md ${readmeLines}/${lineCap} lines, CONTRIBUTING.md ${contributingSize?.lines ?? 0}/${contributingCaps.lines} lines`;
+const summary = `README.md ${readmeLines}/${lineCap} lines, CONTRIBUTING.md ${contributingSize?.lines ?? 0}/${contributingCaps.lines} lines, AGENTS.md ${agentsSize?.lines ?? 0}/${agentsCaps.lines} lines`;
 
 if (failures.length > 0) {
   console.error(`README checks failed (${summary}):`);
