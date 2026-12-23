@@ -11,7 +11,7 @@ export const tabletDown = "(width < 62.5rem)";
 export const displaySize = "clamp(3rem, 5.3vw, 4.25rem)";
 
 export const heading = style([
-  sprinkles({ fontFamily: "display", fontWeight: "bold" }),
+  sprinkles({ fontFamily: "display", fontWeight: "heading" }),
   {
     letterSpacing: "-0.032em",
     lineHeight: 1.02,
@@ -54,7 +54,7 @@ export const browse = style([
     color: "text.primary",
     display: "inline-flex",
     fontSize: "sm",
-    fontWeight: "bold",
+    fontWeight: "heading",
     justifyContent: "center",
     transitionDuration: "fast",
     transitionTimingFunction: "outDramatic",

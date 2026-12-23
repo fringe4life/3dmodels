@@ -59,7 +59,7 @@ export const title = style([
   sprinkles({
     color: "text.primary",
     fontSize: "md",
-    fontWeight: "semibold",
+    fontWeight: "strong",
     lineHeight: "tight",
   }),
 ]);

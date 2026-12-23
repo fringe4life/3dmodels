@@ -16,6 +16,7 @@
     -moz-tab-size: 4;
     tab-size: 4;
     font-family: var(--global-font-body, var(--font-fallback));
+    font-synthesis-weight: none;
     -webkit-tap-highlight-color: transparent;
   }
   *,

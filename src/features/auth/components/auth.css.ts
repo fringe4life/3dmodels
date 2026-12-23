@@ -27,7 +27,11 @@ export const card = style([
 ]);
 
 export const title = style([
-  sprinkles({ color: "text.primary", fontWeight: "bold", lineHeight: "tight" }),
+  sprinkles({
+    color: "text.primary",
+    fontWeight: "heading",
+    lineHeight: "tight",
+  }),
   {
     fontSize: fontSizes.xl,
     marginBlock: spacing[6],
@@ -77,7 +81,7 @@ export const dividerText = style([
 ]);
 
 export const provider = style([
-  sprinkles({ fontWeight: "semibold", inlineSize: "full" }),
+  sprinkles({ fontWeight: "strong", inlineSize: "full" }),
   { ":disabled": { cursor: "progress", opacity: 0.75 } },
 ]);
 export const icon = style({ blockSize: sizes[5], inlineSize: sizes[5] });
@@ -94,7 +98,7 @@ export const footer = style([
 export const link = style([
   sprinkles({
     color: "brand",
-    fontWeight: "medium",
+    fontWeight: "label",
     transitionDuration: "normal",
   }),
   {

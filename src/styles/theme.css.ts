@@ -67,16 +67,12 @@ export const vars = createGlobalTheme(":root", {
     "8xl": "6rem",
     "9xl": "8rem",
   },
+  // Hierarchy must survive two-weight faces, where label → 400 and strong → 700.
   fontWeights: {
-    thin: "100",
-    extralight: "200",
-    light: "300",
-    normal: "400",
-    medium: "500",
-    semibold: "600",
-    bold: "700",
-    extrabold: "800",
-    black: "900",
+    regular: "400",
+    label: "500",
+    strong: "600",
+    heading: "700",
   },
   lineHeights: {
     none: "1",

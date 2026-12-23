@@ -29,7 +29,7 @@ export const buttonRecipe = recipe({
     alignItems: "center",
     cursor: "pointer",
     display: "inline-flex",
-    fontWeight: vars.fontWeights.medium,
+    fontWeight: vars.fontWeights.label,
     justifyContent: "center",
     selectors: {
       [`&${disabled}`]: { cursor: "not-allowed", opacity: 0.5 },

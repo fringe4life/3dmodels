@@ -9,7 +9,7 @@ export const sectionLink = style([
     color: "text.primary",
     display: "inline-flex",
     fontSize: "sm",
-    fontWeight: "semibold",
+    fontWeight: "strong",
     gap: 2,
   }),
   {

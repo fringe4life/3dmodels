@@ -30,7 +30,7 @@ export const content = style({
 export const heading = style({
   fontFamily: vars.fonts.display,
   fontSize: vars.fontSizes["2xl"],
-  fontWeight: vars.fontWeights.semibold,
+  fontWeight: vars.fontWeights.strong,
   margin: 0,
   textWrap: "balance",
 });

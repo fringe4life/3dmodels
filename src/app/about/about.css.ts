@@ -41,7 +41,7 @@ export const heroLayout = style([
 
 export const headingGroup = style({ gridArea: "heading", minInlineSize: 0 });
 export const eyebrow = style([
-  sprinkles({ color: "text.secondary", fontWeight: "semibold" }),
+  sprinkles({ color: "text.secondary", fontWeight: "strong" }),
   {
     fontSize: 15,
     lineHeight: 1.4,
@@ -157,7 +157,7 @@ globalStyle(`${pillar} > span`, {
 });
 globalStyle(`${pillar} h3`, {
   fontSize: "1.3125rem",
-  fontWeight: vars.fontWeights.semibold,
+  fontWeight: vars.fontWeights.strong,
   letterSpacing: "-0.014em",
   lineHeight: 1.18,
   "@container": {
@@ -258,7 +258,7 @@ export const visionLayout = style([
 ]);
 
 export const visionHeading = style([
-  sprinkles({ alignSelf: "start", fontWeight: "bold" }),
+  sprinkles({ alignSelf: "start", fontWeight: "heading" }),
   {
     fontSize: "1.5625rem",
     gridArea: "head",

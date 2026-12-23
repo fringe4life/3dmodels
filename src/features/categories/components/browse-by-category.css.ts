@@ -403,7 +403,7 @@ const plateClassName = style({
   fontFamily: vars.fonts.display,
   // 16px: one line for every label, including "Props & Cosplay".
   fontSize: vars.fontSizes.md,
-  fontWeight: vars.fontWeights.semibold,
+  fontWeight: vars.fontWeights.strong,
   inlineSize: `${GATE_PLATE_PX}px`,
   justifyContent: "center",
   lineHeight: 1.15,

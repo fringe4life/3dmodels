@@ -39,7 +39,7 @@ export const limitOption = style({
   selectors: {
     '&[aria-current="page"]': {
       backgroundColor: colors["brand.subtle"],
-      fontWeight: vars.fontWeights.semibold,
+      fontWeight: vars.fontWeights.strong,
     },
   },
 });

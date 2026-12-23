@@ -6,12 +6,16 @@ import { vars } from "../../styles/theme.css";
 const { colors, spacing } = vars;
 
 export const field = style({ border: "none", margin: 0, padding: 0 });
-export const label = sprinkles({
-  color: "text.secondary",
-  display: "block",
-  fontSize: "sm",
-  fontWeight: "medium",
-});
+// 700 renders the same on every face; size and tracking set it apart from body.
+export const label = style([
+  sprinkles({
+    color: "text.secondary",
+    display: "block",
+    fontSize: "xs",
+    fontWeight: "heading",
+  }),
+  { letterSpacing: "0.025em" },
+]);
 export const input = style([
   sprinkles({
     borderColor: "border",

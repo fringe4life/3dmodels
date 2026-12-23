@@ -56,7 +56,7 @@ export const icon = style({
 });
 export const label = style([
   visuallyHidden,
-  sprinkles({ fontWeight: "semibold" }),
+  sprinkles({ fontWeight: "strong" }),
   {
     "@container": {
       "navbar (min-inline-size: 20ch)": {

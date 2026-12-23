@@ -6,7 +6,7 @@ import { vars } from "../../styles/theme.css";
 const { colors, spacing, sizes } = vars;
 export const item = style({
   fontSize: vars.fontSizes.sm,
-  fontWeight: vars.fontWeights.medium,
+  fontWeight: vars.fontWeights.label,
   letterSpacing: "0.025em",
   textTransform: "uppercase",
 });
@@ -23,7 +23,7 @@ export const link = style([
       '&[aria-current="page"]': {
         borderColor: "currentColor",
         color: colors.brand,
-        fontWeight: vars.fontWeights.semibold,
+        fontWeight: vars.fontWeights.strong,
       },
       "&:hover": { color: colors["brand.muted"] },
     },
@@ -49,7 +49,7 @@ export const icon = style({
   borderRadius: vars.radii.sm,
 });
 export const text = style([
-  sprinkles({ fontSize: "sm", fontWeight: "medium", borderRadius: "sm" }),
+  sprinkles({ fontSize: "sm", fontWeight: "label", borderRadius: "sm" }),
   { blockSize: "1.25em", display: "inline-block", verticalAlign: "middle" },
 ]);
 export const measure = style({

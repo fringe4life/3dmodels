@@ -25,7 +25,7 @@ export const content = style([
 
 export const intro = sprinkles({ display: "grid", gap: 2 });
 export const heading = style([
-  sprinkles({ color: "error", fontWeight: "bold" }),
+  sprinkles({ color: "error", fontWeight: "heading" }),
   {
     fontSize: vars.fontSizes["4xl"],
     letterSpacing: "-0.025em",
@@ -49,7 +49,7 @@ export const suggestions = style([
   { padding: vars.spacing[6], textAlign: "left" },
 ]);
 
-export const title = sprinkles({ fontSize: "xl", fontWeight: "semibold" });
+export const title = sprinkles({ fontSize: "xl", fontWeight: "strong" });
 export const list = sprinkles({
   color: "text.prompt",
   display: "grid",
