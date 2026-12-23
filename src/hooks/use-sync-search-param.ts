@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 
 const locationSearchListeners = new Set<() => void>();
 
@@ -117,18 +117,16 @@ const useSyncSearchParamValue = (
   }, [param, onSync]);
 };
 
+const getLocationSearchSnapshot = () => window.location.search;
+const getLocationSearchServerSnapshot = () => "";
+
 /** Live `window.location.search` for building Link hrefs without useSearchParams. */
-const useLocationSearch = (): string => {
-  const [search, setSearch] = useState("");
-  useLayoutEffect(() => {
-    const sync = () => {
-      setSearch(window.location.search);
-    };
-    sync();
-    return subscribeToLocationSearch(sync);
-  }, []);
-  return search;
-};
+const useLocationSearch = (): string =>
+  useSyncExternalStore(
+    subscribeToLocationSearch,
+    getLocationSearchSnapshot,
+    getLocationSearchServerSnapshot
+  );
 
 export {
   useLocationSearch,
