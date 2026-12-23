@@ -1,7 +1,6 @@
-import { safeParse } from "valibot";
-
 import { modelSlugSchema } from "@/db/brand-schemas/model-slug";
 import type { ModelSlug } from "@/db/types";
+import { parseValue, parseValueOrThrow } from "@/lib/parse";
 
 /**
  * The schema is the whole guard: `MODEL_SLUG_REGEX` matches exactly the strings
@@ -11,7 +10,7 @@ import type { ModelSlug } from "@/db/types";
  * options fails a test rather than drifting the guard.
  */
 export function isModelSlug(slug: string): slug is ModelSlug {
-  return safeParse(modelSlugSchema, slug).success;
+  return parseValue(modelSlugSchema, slug) !== undefined;
 }
 
 /**
@@ -21,13 +20,9 @@ export function isModelSlug(slug: string): slug is ModelSlug {
  * unchecked string into the `models.slug` column and a public URL (ADR-0009).
  */
 export function parseModelSlugOrThrow(value: string): ModelSlug {
-  const result = safeParse(modelSlugSchema, value);
-
-  if (!result.success) {
-    throw new Error(
-      `Not a slugify-stable model slug: ${JSON.stringify(value)}`
-    );
-  }
-
-  return result.output;
+  return parseValueOrThrow(
+    modelSlugSchema,
+    value,
+    `Not a slugify-stable model slug: ${JSON.stringify(value)}`
+  );
 }

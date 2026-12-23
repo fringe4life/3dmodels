@@ -1,7 +1,6 @@
-import { safeParse } from "valibot";
-
 import { categorySlugSchema } from "@/db/brand-schemas/category-slug";
 import type { CategorySlug } from "@/db/types";
+import { parseValue, parseValueOrThrow } from "@/lib/parse";
 
 /**
  * Guard for untrusted input: a URL segment, a form field, a query param. The
@@ -14,7 +13,7 @@ import type { CategorySlug } from "@/db/types";
  * be closed.
  */
 export function isCategorySlug(value: string): value is CategorySlug {
-  return safeParse(categorySlugSchema, value).success;
+  return parseValue(categorySlugSchema, value) !== undefined;
 }
 
 /**
@@ -24,11 +23,9 @@ export function isCategorySlug(value: string): value is CategorySlug {
  * brand — a claim with no check behind it once the value reached a column.
  */
 export function parseCategorySlugOrThrow(value: string): CategorySlug {
-  const result = safeParse(categorySlugSchema, value);
-
-  if (!result.success) {
-    throw new Error(`Unknown category slug: ${JSON.stringify(value)}`);
-  }
-
-  return result.output;
+  return parseValueOrThrow(
+    categorySlugSchema,
+    value,
+    `Unknown category slug: ${JSON.stringify(value)}`
+  );
 }

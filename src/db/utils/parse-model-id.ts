@@ -1,7 +1,6 @@
-import { safeParse } from "valibot";
-
 import { modelIdSchema } from "@/db/brand-schemas/model-id";
 import type { ModelId } from "@/db/types";
+import { parseValue } from "@/lib/parse";
 
 /**
  * Narrow an untrusted string — a cursor, a URL segment — into a `ModelId`.
@@ -12,7 +11,5 @@ import type { ModelId } from "@/db/types";
  * `model-id.ts`; Valibot beside this guard is the accepted trade (ADR-0009).
  */
 export function parseModelId(value: string): ModelId | undefined {
-  const result = safeParse(modelIdSchema, value);
-
-  return result.success ? result.output : undefined;
+  return parseValue(modelIdSchema, value);
 }
