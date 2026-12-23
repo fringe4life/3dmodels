@@ -20,6 +20,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../..");
+const gitBin = "/usr/bin/git";
 const unlisted = ".agents/skills/__unlisted__/SKILL.md";
 const ignoreAll = /^(?:\/)?\.agents\/skills\/\*$/u;
 const unignoreDir = /^!(?:\/)?\.agents\/skills\/(?<name>[^/]+)\/$/u;
@@ -151,7 +152,7 @@ if (import.meta.main) {
   const lock = JSON.parse(
     readFileSync(resolve(root, "skills-lock.json"), "utf-8")
   );
-  const tracked = execFileSync("git", ["ls-files", ".agents"], {
+  const tracked = execFileSync(gitBin, ["ls-files", ".agents"], {
     cwd: root,
     encoding: "utf-8",
   })
@@ -161,7 +162,7 @@ if (import.meta.main) {
   let unlistedIgnored = false;
 
   try {
-    execFileSync("git", ["check-ignore", "-q", unlisted], { cwd: root });
+    execFileSync(gitBin, ["check-ignore", "-q", unlisted], { cwd: root });
     unlistedIgnored = true;
   } catch {
     unlistedIgnored = false;
