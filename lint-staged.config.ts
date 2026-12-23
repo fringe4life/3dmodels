@@ -44,8 +44,9 @@ const adrChecks = () => ["bun run adr:check"];
 /**
  * The blueprint's naming rules, executable (#305): slots versus sub-features,
  * the queries/dal viewer line, shared code reaching into a feature, and the
- * action error lane. Function form because the check walks the tree — a
- * per-file run would report the same thing once per file.
+ * action error lane — plus component specs mocking `src/lib` by string (#362).
+ * Function form because the check walks the tree — a per-file run would report
+ * the same thing once per file.
  */
 const featureChecks = () => ["bun run features:check"];
 
@@ -68,7 +69,8 @@ const config = {
   // ADR frontmatter: once per commit, not once per file.
   "docs/adr/*.md": adrChecks,
   // Structure rules travel with the trees they constrain.
-  "{src/features/**,src/components/**,src/lib/**}": featureChecks,
+  "{src/features/**,src/components/**,src/lib/**,tests/components/**}":
+    featureChecks,
   "{.gitignore,.agents/skills/**,skills-lock.json}": skillChecks,
   "*.{js,jsx,ts,tsx,json,jsonc,css,scss,md,mdx}": ["bun fix"],
   // Function form = once per commit (not once per file). --staged = git index only.

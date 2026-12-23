@@ -11,7 +11,8 @@
 #
 # And `scripts/features/check-structure.mjs` (#305): the feature blueprint's
 # naming rules, executed — slot versus sub-feature, the queries/dal viewer
-# line, shared code reaching into a feature, and the action error lane.
+# line, shared code reaching into a feature, the action error lane, and
+# component specs mocking src/lib by string (#362).
 # `bun run features:check`, wired into lint-staged for the trees it constrains.
 #
 # And `scripts/docs/check-skills.mjs` (#364): `.agents/skills/` is default-deny,

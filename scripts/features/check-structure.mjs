@@ -11,6 +11,8 @@
  * 3. No `src/components` or `src/lib` module imports `@/features/**`.
  * 4. No action imports `@/utils/try-catch`. Deliberately overlaps the oxlint
  *    rule: this runs where lint does not, such as a plain `bun test` checkout.
+ * 5. No `tests/components` spec mocks `src/lib` by string — `mock.module` or
+ *    `vi.mock` — which the oxlint import rule cannot see (#343, #362).
  *
  * The slot names live here, not in prose. A skill that lists folders goes stale
  * the first time one is renamed and says nothing; a check that lists them fails
@@ -44,6 +46,11 @@ const ACTIONS = /^src\/features\/[^/]+\/(?:.*\/)?actions\//u;
 const SHARED = /^src\/(?:components|lib)\//u;
 /** A kernel write living beside the session it ends. */
 const LIB_ACTION = /^src\/lib\/.*-action\.ts$/u;
+
+/** A `mock.module` / `vi.mock` / `jest.mock` call naming `src/lib`, by alias or path. */
+const MOCK_CALL = String.raw`\b(?:mock\.module|(?:vi|jest)\.(?:mock|doMock))\(\s*`;
+const LIB_SPECIFIER = String.raw`["'](?<specifier>@\/lib(?:\/[^"']*)?|[^"']*\bsrc\/lib\/[^"']*)["']`;
+const LIB_MOCK = new RegExp(MOCK_CALL + LIB_SPECIFIER, "gu");
 
 const RULES = [
   {
@@ -123,7 +130,18 @@ for (const file of files) {
   }
 }
 
-const summary = `${features.length} features, ${directories.length} directories, ${files.length} files`;
+const componentSpecs = [];
+collectFiles(join(root, "tests/components"), componentSpecs);
+
+for (const spec of componentSpecs) {
+  for (const match of readFileSync(spec, "utf-8").matchAll(LIB_MOCK)) {
+    failures.push(
+      `${toRepo(spec)}: mocks "${match.groups.specifier}" — a component spec must not stub src/lib; without per-file isolation the mock leaks into every later file (#343). Inject the dependency as a prop instead.`
+    );
+  }
+}
+
+const summary = `${features.length} features, ${directories.length} directories, ${files.length + componentSpecs.length} files`;
 
 if (failures.length > 0) {
   console.error(`Feature structure checks failed (${summary}):`);
@@ -152,7 +170,7 @@ function walk(dir) {
 }
 
 /** Collect source files under a root that holds no slot rules, such as src/lib. */
-function collectFiles(dir) {
+function collectFiles(dir, into = files) {
   if (!existsSync(dir)) {
     return;
   }
@@ -161,9 +179,9 @@ function collectFiles(dir) {
     const full = join(dir, entry.name);
 
     if (entry.isDirectory()) {
-      collectFiles(full);
+      collectFiles(full, into);
     } else if (entry.isFile() && SOURCE.test(entry.name)) {
-      files.push(full);
+      into.push(full);
     }
   }
 }
