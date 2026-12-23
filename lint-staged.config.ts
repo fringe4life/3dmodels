@@ -68,7 +68,8 @@ const config = {
   // ADR frontmatter: once per commit, not once per file.
   "docs/adr/*.md": adrChecks,
   // Structure rules travel with the trees they constrain.
-  "{src/features/**,src/components/**,src/lib/**}": featureChecks,
+  "{src/features/**,src/components/**,src/lib/**,tests/components/**}":
+    featureChecks,
   "{.gitignore,.agents/skills/**,skills-lock.json}": skillChecks,
   "*.{js,jsx,ts,tsx,json,jsonc,css,scss,md,mdx}": ["bun fix"],
   // Function form = once per commit (not once per file). --staged = git index only.

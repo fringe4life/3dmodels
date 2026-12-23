@@ -28,8 +28,11 @@ minimumReleaseAgeExcludes = [
 ]
 
 [test]
-# `bun test` keeps one module registry for the whole run, so a component spec's
-# `vi.mock` leaks into a later spec that wants the real module (#343).
+# Bun documents that `bun test` shares modules and globals across files unless
+# `--isolate`/`--parallel` is set, so a component spec's `vi.mock` can leak into
+# a later spec that wants the real module (#343). 1.5.0 happens not to leak
+# module mocks in a bare run, but nothing promises that; tests/unit/isolation
+# fails the day it stops (#362).
 # Isolation is CLI-only: 1.4.5 ignores `isolate`/`parallel` in this file
 # (verified), so the flags live in the `test*` scripts instead.
 preload = [
