@@ -43,7 +43,7 @@ export const toolbar = style({
 });
 export const title = style({
   fontSize: vars.fontSizes.xl,
-  fontWeight: vars.fontWeights.bold,
+  fontWeight: vars.fontWeights.heading,
   "@media": { [lg]: { fontSize: vars.fontSizes["3xl"] } },
 });
 export const titleSkeleton = style({

@@ -67,7 +67,7 @@ export const link = style([
   sprinkles({
     display: "inline-flex",
     alignItems: "center",
-    fontWeight: "semibold",
+    fontWeight: "strong",
   }),
   {
     color: colors["text.secondary"],

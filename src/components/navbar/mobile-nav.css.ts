@@ -122,7 +122,7 @@ export const header = style({
   paddingInline: spacing[4],
 });
 export const title = style([
-  sprinkles({ color: "text.muted", fontSize: "xs", fontWeight: "semibold" }),
+  sprinkles({ color: "text.muted", fontSize: "xs", fontWeight: "strong" }),
   { letterSpacing: "0.025em", textTransform: "uppercase" },
 ]);
 export const list = style({
@@ -143,7 +143,7 @@ const link = style([
     display: "flex",
     alignItems: "center",
     borderRadius: "md",
-    fontWeight: "semibold",
+    fontWeight: "strong",
   }),
   {
     gap: spacing[3],
@@ -186,5 +186,5 @@ export const account = style([
 export const accountLabel = sprinkles({
   color: "text.secondary",
   fontSize: "sm",
-  fontWeight: "semibold",
+  fontWeight: "strong",
 });

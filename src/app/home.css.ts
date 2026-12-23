@@ -44,7 +44,7 @@ export const headingGroup = style({
 });
 
 export const eyebrow = style([
-  sprinkles({ color: "text.secondary", fontWeight: "medium" }),
+  sprinkles({ color: "text.secondary", fontWeight: "label" }),
   {
     fontSize: 15,
     lineHeight: 1.4,

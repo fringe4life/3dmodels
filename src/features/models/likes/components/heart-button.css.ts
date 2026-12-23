@@ -73,7 +73,7 @@ export const heartSignInHintClassName = style({
   boxShadow: vars.shadows.md,
   color: colors["text.secondary"],
   fontSize: vars.fontSizes.xs,
-  fontWeight: vars.fontWeights.medium,
+  fontWeight: vars.fontWeights.label,
   marginInline: 0,
   marginBlock: spacing[1],
   maxInlineSize: sizes[64],

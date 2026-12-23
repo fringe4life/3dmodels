@@ -10,7 +10,7 @@ import { vars } from "@/styles/theme.css";
 export const sectionHeadingClassName = style({
   fontFamily: vars.fonts.display,
   fontSize: vars.fontSizes["2xl"],
-  fontWeight: vars.fontWeights.semibold,
+  fontWeight: vars.fontWeights.strong,
   lineHeight: "1.2",
   margin: 0,
 });

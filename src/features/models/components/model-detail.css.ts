@@ -98,7 +98,7 @@ const modelDetailContent = style({
 
 const modelDetailTitle = style({
   fontSize: "clamp(1.75rem, 6.8cqi, 2.5rem)",
-  fontWeight: vars.fontWeights.bold,
+  fontWeight: vars.fontWeights.heading,
   lineHeight: vars.lineHeights.tight,
   marginBlockEnd: spacing[6],
 });
