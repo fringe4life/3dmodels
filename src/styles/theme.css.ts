@@ -67,7 +67,7 @@ export const vars = createGlobalTheme(":root", {
     "8xl": "6rem",
     "9xl": "8rem",
   },
-  // Hierarchy must survive two-weight faces, where label → 400 and strong → 700.
+  // Hierarchy must survive faces with only 400/700, which render label as 400 and strong as 700.
   fontWeights: {
     regular: "400",
     label: "500",

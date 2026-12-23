@@ -6,7 +6,7 @@ import { vars } from "../../styles/theme.css";
 const { colors, spacing } = vars;
 
 export const field = style({ border: "none", margin: 0, padding: 0 });
-// 700 renders the same on every face; size and tracking set it apart from body.
+// Every face ships 700, so the label never substitutes; size and tracking set it apart from body.
 export const label = style([
   sprinkles({
     color: "text.secondary",
