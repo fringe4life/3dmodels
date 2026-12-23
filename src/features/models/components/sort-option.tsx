@@ -24,6 +24,7 @@ const SortOption = ({ href, label, selected, value }: SortOptionProps) => (
     href={href}
     replace
     scroll={false}
+    suppressHydrationWarning
   >
     {label}
   </Link>
