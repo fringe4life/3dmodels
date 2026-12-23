@@ -1,5 +1,7 @@
 import { ViewTransition } from "react";
+
 import type { Children } from "@/types";
+
 import { searchSpinnerQuick, searchSpinnerStandard } from "./search-input.css";
 
 const SearchInputTransition = ({ children }: Children) => (

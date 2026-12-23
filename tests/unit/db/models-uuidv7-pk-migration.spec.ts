@@ -3,13 +3,14 @@ import { Database } from "bun:sqlite";
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+
 import { UUID_V7_REGEX } from "../../../src/db/constants";
 import type { ModelId } from "../../../src/db/types";
 import { parseModelId } from "../../../src/db/utils/parse-model-id";
 
 const MIGRATION_PATH = join(
   import.meta.dir,
-  "../../../src/db/migrations/20260916193419_models_uuidv7_pk/migration.sql",
+  "../../../src/db/migrations/20260916193419_models_uuidv7_pk/migration.sql"
 );
 
 const statementsFromMigration = (sql: string): string[] =>
@@ -78,14 +79,14 @@ describe("models uuidv7 pk migration", () => {
     const sqlite = new Database(":memory:");
     applyLegacyCatalog(sqlite);
 
-    const sql = readFileSync(MIGRATION_PATH, "utf8");
+    const sql = readFileSync(MIGRATION_PATH, "utf-8");
     for (const statement of statementsFromMigration(sql)) {
       sqlite.exec(statement);
     }
 
     const model = sqlite
       .query(
-        "SELECT id, slug, likes, name FROM models WHERE slug = 'articulated-dragon'",
+        "SELECT id, slug, likes, name FROM models WHERE slug = 'articulated-dragon'"
       )
       .get() as {
       id: ModelId;
@@ -102,14 +103,14 @@ describe("models uuidv7 pk migration", () => {
 
     const likeCount = sqlite
       .query(
-        "SELECT COUNT(*) AS n FROM likes WHERE model_slug = 'articulated-dragon'",
+        "SELECT COUNT(*) AS n FROM likes WHERE model_slug = 'articulated-dragon'"
       )
       .get() as { n: number };
     expect(likeCount.n).toBe(1);
 
     const tableNames = sqlite
       .query(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('models', 'likes')",
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('models', 'likes')"
       )
       .all() as { name: string }[];
     expect(tableNames.map((row) => row.name).sort()).toEqual([
@@ -139,14 +140,14 @@ describe("models uuidv7 pk migration", () => {
       );
     `);
 
-    const sql = readFileSync(MIGRATION_PATH, "utf8");
+    const sql = readFileSync(MIGRATION_PATH, "utf-8");
     for (const statement of statementsFromMigration(sql)) {
       sqlite.exec(statement);
     }
 
     const likesTable = sqlite
       .query(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'likes'",
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'likes'"
       )
       .get();
     expect(likesTable).toBeDefined();

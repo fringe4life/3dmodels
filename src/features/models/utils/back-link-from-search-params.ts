@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import type { SearchParams } from "nuqs/server";
 import { createLoader, createSerializer, parseAsString } from "nuqs/server";
+
 import { isModelSlug } from "@/db/utils/model-slug";
 import {
   DEFAULT_LISTING_HREF,
@@ -15,7 +16,7 @@ const fromSearchParamsParsers = {
 const loadFromSearchParams = createLoader(fromSearchParamsParsers);
 
 const serializeModelDetailSearchParams = createSerializer(
-  fromSearchParamsParsers,
+  fromSearchParamsParsers
 );
 
 const MODEL_DETAIL_PATH = /^\/3d-models\/(?<slug>[^/]+)$/u;
@@ -62,12 +63,12 @@ export const modelDetailHref = (slug: string, returnTo: Route): Route => {
     serializeModelDetailSearchParams(`/3d-models/${slug}`, {
       from: returnTo,
     }),
-    slug,
+    slug
   );
 };
 
 export const resolveBackHref = async (
-  searchParams: Promise<SearchParams>,
+  searchParams: Promise<SearchParams>
 ): Promise<Route> => {
   const { from } = await loadFromSearchParams(searchParams);
   return toListingRoute(from ?? "");

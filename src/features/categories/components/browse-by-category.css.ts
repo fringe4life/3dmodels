@@ -1,5 +1,7 @@
 import { globalStyle, keyframes, style } from "@vanilla-extract/css";
+
 import { CATEGORIES } from "@/db/constants";
+
 import { vars } from "@/styles/theme.css";
 
 const { colors, spacing, sizes } = vars;
@@ -96,7 +98,7 @@ globalStyle(
   {
     outline: `3px solid ${colors["brand.ring"]}`,
     outlineOffset: 2,
-  },
+  }
 );
 globalStyle(`${sectionClassName} [data-gate-run]`, {
   "@media": { "(prefers-reduced-motion: reduce)": { animationName: "none" } },
@@ -153,7 +155,7 @@ export const pauseInputClassName = style({
   "@media": {
     [finePointerMotion]: {
       borderWidth: 0,
-      clip: "rect(0, 0, 0, 0)",
+      clipPath: "inset(50%)",
       display: "block",
       height: "1px",
       margin: "-1px",
@@ -512,7 +514,7 @@ export const plateClasses = CATEGORIES.map((_, index) =>
     {
       animationDelay: `calc(${index * GATE_SECONDS_PER_PLATE}s - ${duration} / 2)`,
     },
-  ]),
+  ])
 );
 export const skeletonWindow = style([
   windowClassName,

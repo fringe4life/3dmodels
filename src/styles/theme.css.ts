@@ -1,5 +1,7 @@
 import { createGlobalTheme } from "@vanilla-extract/css";
+
 import { easings, fonts } from "./typography-motion";
+
 export const vars = createGlobalTheme(":root", {
   "@layer": "tokens",
   fonts,

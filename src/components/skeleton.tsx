@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
+
 import type { Children, Prettify } from "@/types";
+
 import { skeleton } from "./skeleton.css";
 
 type SkeletonStyle = CSSProperties & {
@@ -17,7 +19,7 @@ type SkeletonProps = Prettify<
 
 const skeletonStyle = (
   color?: string,
-  highlightColor?: string,
+  highlightColor?: string
 ): SkeletonStyle => {
   const style: SkeletonStyle = {};
   if (color) {

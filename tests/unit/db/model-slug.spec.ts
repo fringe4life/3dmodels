@@ -1,7 +1,9 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import slugify from "slugify";
 import { safeParse } from "valibot";
+
 import { modelSlugSchema } from "../../../src/db/brand-schemas/model-slug";
 import { modelsData } from "../../../src/db/seed-data/models";
 import {
@@ -15,7 +17,7 @@ describe("isModelSlug", () => {
     expect(isModelSlug("articulated-dragon")).toBe(true);
     expect(isModelSlug("3d-printer")).toBe(true);
     expect(
-      isModelSlug(slugify("Articulated Dragon", MODEL_SLUGIFY_OPTIONS)),
+      isModelSlug(slugify("Articulated Dragon", MODEL_SLUGIFY_OPTIONS))
     ).toBe(true);
   });
 
@@ -53,7 +55,7 @@ describe("parseModelSlugOrThrow", () => {
 
   it("throws instead of handing back an unstable slug", () => {
     expect(() => parseModelSlugOrThrow("Cool-Model")).toThrow(
-      "Not a slugify-stable model slug",
+      "Not a slugify-stable model slug"
     );
   });
 });

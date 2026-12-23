@@ -1,6 +1,7 @@
 import { globalStyle, keyframes, style } from "@vanilla-extract/css";
-import { vars } from "@/styles/theme.css";
+
 import * as card from "./card-parts.css";
+import { vars } from "@/styles/theme.css";
 
 const { sizes, spacing, fontSizes, durations } = vars;
 const split = "models-grid (min-inline-size: 28rem)";

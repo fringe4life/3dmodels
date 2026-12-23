@@ -1,6 +1,8 @@
 import type { Route } from "next";
 import Link from "next/link";
+
 import type { LimitItem } from "@/lib/pagination/types";
+
 import { limitControl, limitOption } from "./pagination.css";
 
 interface LimitOption {

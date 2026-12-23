@@ -11,7 +11,7 @@ interface Failure<out E = unknown> {
 type Result<T, E = unknown> = Success<T> | Failure<E>;
 
 export const tryCatch = async <T>(
-  operation: () => Promise<T>,
+  operation: () => Promise<T>
 ): Promise<Result<T>> => {
   try {
     const data = await operation();
@@ -19,4 +19,13 @@ export const tryCatch = async <T>(
   } catch (error) {
     return { data: null, error };
   }
+};
+
+/** Narrow a `tryCatch` result to its payload, or throw. */
+export const unwrap = <T>(result: Result<T>, message: string): T => {
+  if (result.error !== null || result.data === null) {
+    throw result.error instanceof Error ? result.error : new Error(message);
+  }
+
+  return result.data;
 };

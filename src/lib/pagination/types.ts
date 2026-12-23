@@ -60,7 +60,9 @@ export type PaginatedResultSuccess<out T> = Prettify<
 >;
 
 export type PaginatedResult<T> =
-  PaginatedResultError | PaginatedResultEmpty | PaginatedResultSuccess<T>;
+  | PaginatedResultError
+  | PaginatedResultEmpty
+  | PaginatedResultSuccess<T>;
 
 interface ListObject<out T> {
   items: List<T>;

@@ -1,11 +1,10 @@
-// biome-ignore lint/correctness/noUndeclaredDependencies: Next compiler alias, not an npm package
 import "server-only";
-
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { betterAuth } from "better-auth/minimal";
 import { nextCookies } from "better-auth/next-js";
 import { openAPI } from "better-auth/plugins";
 import { ENV } from "varlock/env";
+
 import { db } from "@/db";
 import { schema } from "@/db/schema";
 
@@ -26,12 +25,13 @@ export const auth = betterAuth({
     autoSignIn: true,
     enabled: true,
   },
-  plugins: [openAPI(), nextCookies()], // cookies must be last plugin to avoid issues with cache invalidation
+  // cookies must be last plugin to avoid issues with cache invalidation
+  plugins: [openAPI(), nextCookies()],
   secret: ENV.BETTER_AUTH_SECRET,
   session: {
     cookieCache: {
       enabled: true,
-      maxAge: 5 * 60, // 5 minutes
+      maxAge: 5 * 60,
     },
   },
   // When adding a provider, add a matching `images.remotePatterns` entry in

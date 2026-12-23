@@ -1,4 +1,5 @@
 import slugify from "slugify";
+
 import type { Model } from "@/db/schema/models";
 import type { Category } from "@/db/types";
 import { MODEL_SLUGIFY_OPTIONS } from "@/lib/slugify";

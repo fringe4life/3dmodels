@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+
 import type { UnsuccessfulStateListItemProps } from "@/components/not-found/unsuccessful-state-list-item";
 
 export const MODEL_NOT_FOUND: Metadata = {

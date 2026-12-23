@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import type { ModelId } from "../../../src/db/types";
 import { parseModelId } from "../../../src/db/utils/parse-model-id";
 import { DEFAULT_SORT } from "../../../src/features/models/constants";
@@ -25,7 +26,7 @@ describe("listingHref", () => {
         cursor: null,
         direction: DEFAULT_DIRECTION,
         query: "dragon",
-      },
+      }
     );
 
     expect(href).toBe("/3d-models?query=dragon");
@@ -39,8 +40,8 @@ describe("listingHref", () => {
           cursor: null,
           direction: DEFAULT_DIRECTION,
           sort: "popular",
-        },
-      ),
+        }
+      )
     ).toBe("/3d-models?query=dragon&sort=popular");
   });
 });
@@ -71,10 +72,10 @@ describe("listingPaginationHrefs", () => {
 
     expect(hrefs.nextHref).toBe(`/3d-models?cursor=${lastId}`);
     expect(hrefs.previousHref).toBe(
-      `/3d-models?cursor=${firstId}&direction=backward`,
+      `/3d-models?cursor=${firstId}&direction=backward`
     );
     expect(hrefs.limitOptions.find((o) => o.value === 20)?.href).toBe(
-      "/3d-models?limit=20",
+      "/3d-models?limit=20"
     );
   });
 });

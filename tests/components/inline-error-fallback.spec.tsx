@@ -1,8 +1,9 @@
-/** biome-ignore-all lint/performance/useTopLevelRegex: test */
 import "../setup/test-globals";
 import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+
 import { InlineErrorFallback } from "../../src/components/inline-error-fallback";
 
 afterEach(() => {

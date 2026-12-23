@@ -1,6 +1,8 @@
 import "../../../tests/setup/test-globals";
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+
 import { cleanup, render, screen } from "@testing-library/react";
+
 import { ModelsSortControls } from "../../../src/features/models/components/models-sort-controls";
 
 afterEach(() => {
@@ -18,7 +20,7 @@ describe("ModelsSortControls", () => {
     render(<ModelsSortControls />);
 
     expect(
-      screen.getByRole("link", { name: "Recent" }).getAttribute("aria-current"),
+      screen.getByRole("link", { name: "Recent" }).getAttribute("aria-current")
     ).toBe("true");
   });
 
@@ -26,7 +28,7 @@ describe("ModelsSortControls", () => {
     window.history.replaceState(
       {},
       "",
-      "/3d-models?query=dragon&cursor=01900000-0000-7000-8000-000000000001&direction=backward&sort=alphabetic",
+      "/3d-models?query=dragon&cursor=01900000-0000-7000-8000-000000000001&direction=backward&sort=alphabetic"
     );
 
     render(<ModelsSortControls />);

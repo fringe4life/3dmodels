@@ -1,4 +1,5 @@
 import { defineRelations } from "drizzle-orm";
+
 import { schema } from ".";
 
 export const relations = defineRelations(schema, (r) => ({

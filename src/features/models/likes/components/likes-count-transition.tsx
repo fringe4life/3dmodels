@@ -1,6 +1,9 @@
 import { ViewTransition } from "react";
+
 import type { Children, Prettify } from "@/types";
+
 import type { Likes } from "../types";
+
 import {
   likesUpdateDecrease,
   likesUpdateIncrease,

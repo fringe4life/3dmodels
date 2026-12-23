@@ -1,5 +1,6 @@
 import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
+
 import { isCategorySlug } from "@/db/utils/category-slug";
 import { CategoriesBlockTransition } from "@/features/categories/components/categories-block-transition";
 import { CATEGORY_NOT_FOUND } from "@/features/categories/constants";

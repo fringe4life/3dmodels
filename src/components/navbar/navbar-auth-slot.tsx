@@ -1,4 +1,5 @@
 import { HasAuthSuspense } from "@/lib/auth/has-auth";
+
 import { AuthButtons } from "./auth-buttons";
 import { AuthButtonsSkeleton } from "./auth-buttons-skeleton";
 import { Avatar } from "./avatar";

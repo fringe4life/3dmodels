@@ -1,6 +1,8 @@
 import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it } from "bun:test";
+
 import { cleanup, render, screen } from "@testing-library/react";
+
 import { FormError } from "../../../src/components/form/form-error";
 
 const FORM_ERROR_MESSAGE = "Invalid email or password";

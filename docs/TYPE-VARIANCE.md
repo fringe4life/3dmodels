@@ -25,14 +25,14 @@ interface BaseTransformation<in out TInput, out TOutput, out TIssue extends Base
 
 ## How a position is measured
 
-| Position in the declaration                        | Measured as   | Consequence                                                       |
-| -------------------------------------------------- | ------------- | ----------------------------------------------------------------- |
-| property, `readonly` or not                        | covariant     | `out` accepted on a mutable `value: T`                            |
-| accessor — getter or setter                        | covariant     | `in` rejected on either; both are `out`                           |
-| method parameter — `accept(value: T): void`        | bivariant     | `out` accepted on a type that consumes `T` through a method       |
-| function property parameter — `(value: T) => void` | contravariant | `out` rejected (`TS2636`)                                         |
-| constructor parameter                              | ignored       | `class Box<out T> { constructor(readonly value: T) {} }` compiles |
-| static member                                      | out of scope  | `static value: T` is `TS2302`                                     |
+| Position in the declaration | Measured as | Consequence |
+| --- | --- | --- |
+| property, `readonly` or not | covariant | `out` accepted on a mutable `value: T` |
+| accessor — getter or setter | covariant | `in` rejected on either; both are `out` |
+| method parameter — `accept(value: T): void` | bivariant | `out` accepted on a type that consumes `T` through a method |
+| function property parameter — `(value: T) => void` | contravariant | `out` rejected (`TS2636`) |
+| constructor parameter | ignored | `class Box<out T> { constructor(readonly value: T) {} }` compiles |
+| static member | out of scope | `static value: T` is `TS2302` |
 
 The first two rows are the surprise: **`out` does not mean `readonly`.** TypeScript measures properties covariantly whether or not they are writable, so `interface Mutable<out T> { value: T }` compiles. An `out` annotation rejects a T-consuming _function property_; it does not stop a field being overwritten, and it does not stop a method from consuming `T`, because method parameters are bivariant.
 
@@ -40,13 +40,13 @@ That makes the annotation a narrow guard. On a type that already only produces `
 
 ## Where the annotation is legal
 
-| Declaration                                                                                             | `in` / `out` | Error otherwise |
-| ------------------------------------------------------------------------------------------------------- | ------------ | --------------- |
-| `interface` type parameter                                                                              | allowed      | —               |
-| `class` type parameter                                                                                  | allowed      | —               |
-| type alias whose body resolves to an object, function, constructor or mapped type                       | allowed      | —               |
-| type alias whose body resolves to a union, an intersection, a conditional or a bare interface reference | not allowed  | `TS2637`        |
-| function, method or arrow generic                                                                       | not allowed  | `TS1274`        |
+| Declaration | `in` / `out` | Error otherwise |
+| --- | --- | --- |
+| `interface` type parameter | allowed | — |
+| `class` type parameter | allowed | — |
+| type alias whose body resolves to an object, function, constructor or mapped type | allowed | — |
+| type alias whose body resolves to a union, an intersection, a conditional or a bare interface reference | not allowed | `TS2637` |
+| function, method or arrow generic | not allowed | `TS1274` |
 
 The mapped-type row is why `PaginatedResultSuccess<T>` and `ToPaginationParams<T>` can carry an annotation through `Prettify<…>`, while `RawPaginatedResult<T> = ListObject<T>` cannot: `Prettify` resolves to a mapped type, a bare reference to an interface does not. Union bodies are the common blocker — `PaginatedResult<T>` and `Result<T, E>` are unions, so the annotation is simply unavailable there. Do not reshape a union to get the syntax back.
 
@@ -92,12 +92,12 @@ Modifiers read `const`, then `in`, then `out`. `<out in T>` is `TS1029`. On an i
 
 What `const` changes, measured:
 
-| Call                                    | `<T>`           | `<const T>`         |
-| --------------------------------------- | --------------- | ------------------- |
-| `f({ x: 1 })`                           | `{ x: number }` | `{ readonly x: 1 }` |
-| `f([1, 2])`                             | `number[]`      | `readonly [1, 2]`   |
-| `f<T extends readonly string[]>(["a"])` | `string[]`      | `readonly ["a"]`    |
-| `new Box("a").value`                    | `string`        | `"a"`               |
+| Call | `<T>` | `<const T>` |
+| --- | --- | --- |
+| `f({ x: 1 })` | `{ x: number }` | `{ readonly x: 1 }` |
+| `f([1, 2])` | `number[]` | `readonly [1, 2]` |
+| `f<T extends readonly string[]>(["a"])` | `string[]` | `readonly ["a"]` |
+| `new Box("a").value` | `string` | `"a"` |
 
 A constraint is not a substitute: `<T extends readonly string[]>` still infers `string[]`.
 
@@ -113,15 +113,15 @@ pick("a", "b"); // T is "a", so "b" fails as TS2345 rather than widening T
 
 ## In this repo
 
-| Type                                                                                                              | Annotation | Why                                                                                                  |
-| ----------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
-| `Success<out T>`, `Failure<out E>` — `src/utils/try-catch.ts`                                                     | `out`      | `data` and `error` are the only uses                                                                 |
-| `ListObject<out T>`, `PaginatedResultSuccess<out T>`, `ToPaginationParams<out T>` — `src/lib/pagination/types.ts` | `out`      | `items` is the only use; bodies are an interface and two `Prettify<…>` mapped types                  |
-| `ToPaginationResult<out T>` — `src/lib/pagination/utils/to-pagination.ts`                                         | `out`      | same                                                                                                 |
-| `FormDataObjectSchema<out TOutput>` — `src/lib/safe-action.ts`                                                    | `out`      | mirrors Valibot's `StandardProps<out TInput, out TOutput>`, the type this shim stands in for         |
-| `PaginatedResult<T>`, `Result<T, E>`                                                                              | none       | union bodies — `TS2637`                                                                              |
-| `RawPaginatedResult<T>`, `Maybe<T>`, `List<T>`                                                                    | none       | bodies resolve to a bare reference or a union — `TS2637`                                             |
-| `GenericComponentProps<T, P, E>`                                                                                  | none       | `T` arrives through `renderProps` and leaves through `items`; `in out` is honest and asserts nothing |
+| Type | Annotation | Why |
+| --- | --- | --- |
+| `Success<out T>`, `Failure<out E>` — `src/utils/try-catch.ts` | `out` | `data` and `error` are the only uses |
+| `ListObject<out T>`, `PaginatedResultSuccess<out T>`, `ToPaginationParams<out T>` — `src/lib/pagination/types.ts` | `out` | `items` is the only use; bodies are an interface and two `Prettify<…>` mapped types |
+| `ToPaginationResult<out T>` — `src/lib/pagination/utils/to-pagination.ts` | `out` | same |
+| `FormDataObjectSchema<out TOutput>` — `src/lib/safe-action.ts` | `out` | mirrors Valibot's `StandardProps<out TInput, out TOutput>`, the type this shim stands in for |
+| `PaginatedResult<T>`, `Result<T, E>` | none | union bodies — `TS2637` |
+| `RawPaginatedResult<T>`, `Maybe<T>`, `List<T>` | none | bodies resolve to a bare reference or a union — `TS2637` |
+| `GenericComponentProps<T, P, E>` | none | `T` arrives through `renderProps` and leaves through `items`; `in out` is honest and asserts nothing |
 
 `in` has no site in `src/`: every generic container here produces its payload, and the only T-consuming shapes are method parameters (bivariant) and `FormDataObjectSchema.validate`, whose argument is `unknown`.
 

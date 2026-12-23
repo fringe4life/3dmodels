@@ -1,12 +1,15 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ViewTransition } from "react";
+
 import { Pill } from "@/components/pill";
 import type { Likes } from "@/features/models/likes/types";
 import { PLACEHOLDER_IMAGE_SRC } from "@/lib/placeholder-image";
 import type { Children, Prettify } from "@/types";
 import { sanitiseName } from "@/utils/sanitise-name";
+
 import type { getModelBySlug } from "../queries/get-model-by-slug";
+
 import {
   MODEL_DETAIL_IMAGE_SIZES,
   modelDetailCategory,
@@ -51,7 +54,7 @@ const ModelDetail = ({
               alt={description}
               className={modelDetailImage}
               fill
-              priority
+              preload
               sizes={MODEL_DETAIL_IMAGE_SIZES}
               src={image || PLACEHOLDER_IMAGE_SRC}
             />

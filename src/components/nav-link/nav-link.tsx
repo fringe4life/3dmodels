@@ -4,14 +4,16 @@ import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { MouseEvent, ReactNode } from "react";
+
 import { Suspend } from "../suspend";
-import * as styles from "./nav-link.css";
 import { NavLinkSkeleton } from "./nav-link-skeleton";
 import type {
   BorderPosition,
   MatchStrategy,
   NextLinkComponentProps,
 } from "./types";
+
+import * as styles from "./nav-link.css";
 
 export type NavLinkProps = NextLinkComponentProps &
   Partial<BorderPosition> &
@@ -39,6 +41,8 @@ const getSkeletonCh = (children: ReactNode, skeletonCh?: number) => {
   if (typeof children === "string") {
     return children.length;
   }
+
+  return 0;
 };
 
 const NavLinkInner = ({

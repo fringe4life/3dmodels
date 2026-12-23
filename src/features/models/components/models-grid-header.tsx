@@ -1,7 +1,9 @@
 import { SearchInput } from "@/components/search-input/search-input";
-import { header, search, toolbar } from "./models-grid.css";
+
 import { ModelsGridTitle } from "./models-grid-title";
 import { ModelsSortControls } from "./models-sort-controls";
+
+import { header, search, toolbar } from "./models-grid.css";
 
 interface ModelsGridHeaderProps {
   fallbackTitle: string;

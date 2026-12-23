@@ -1,7 +1,6 @@
 import type { ReactDoctorConfig } from "react-doctor/api";
 
 export default {
-  deadCode: false,
   ignore: {
     // Generated / local-only trees (also gitignored). Without this, leftover
     // Playwright HTML-report bundles are scanned as app JS and trip

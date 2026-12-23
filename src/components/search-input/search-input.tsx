@@ -2,10 +2,13 @@
 
 import { Activity } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+
 import { SeedFromSearchParam } from "@/components/scripts/seed-from-search-param";
-import { input, spinner } from "./search-input.css";
+
 import { SearchInputTransition } from "./search-input-transition";
 import { useListingSearchInput } from "./use-listing-search-input";
+
+import { input, spinner } from "./search-input.css";
 
 const SearchInput = () => {
   const { inputId, inputRef, isPending, onChange, onKeyDown } =

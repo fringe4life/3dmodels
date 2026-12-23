@@ -1,7 +1,10 @@
 import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it } from "bun:test";
+
 import { cleanup, render, screen } from "@testing-library/react";
+
 import { ModelCard } from "../../../src/features/models/components/model-card";
+
 import { MODEL_CARD_IMAGE_SIZES } from "../../../src/features/models/components/model-card.css";
 
 const model = {
@@ -29,27 +32,27 @@ describe("ModelCard", () => {
         href="/3d-models/articulated-dragon"
         isAuthenticated={false}
         model={model}
-      />,
+      />
     );
 
     expect(
       screen
         .getByRole("link", { name: "Articulated Dragon" })
-        .getAttribute("href"),
+        .getAttribute("href")
     ).toBe("/3d-models/articulated-dragon");
     expect(
-      screen.getByRole("img", { name: "Articulated Dragon" }),
+      screen.getByRole("img", { name: "Articulated Dragon" })
     ).toBeDefined();
     expect(
       screen
         .getByRole("img", { name: "Articulated Dragon" })
-        .getAttribute("sizes"),
+        .getAttribute("sizes")
     ).toBe(MODEL_CARD_IMAGE_SIZES);
     expect(screen.getByText("Toys & Games")).toBeDefined();
     expect(
       screen
         .getByRole("link", { name: "Sign in to like this model" })
-        .getAttribute("href"),
+        .getAttribute("href")
     ).toBe("/signin");
     const hint = document.querySelector("[popover='hint']");
     expect(hint).not.toBeNull();
@@ -62,14 +65,14 @@ describe("ModelCard", () => {
         href="/3d-models/articulated-dragon"
         isAuthenticated={true}
         model={model}
-      />,
+      />
     );
 
     expect(
-      screen.getByRole("button", { name: "Like this model" }),
+      screen.getByRole("button", { name: "Like this model" })
     ).toBeDefined();
     expect(
-      screen.queryByRole("link", { name: "Sign in to like this model" }),
+      screen.queryByRole("link", { name: "Sign in to like this model" })
     ).toBeNull();
     expect(screen.queryByText("Sign in to like this model")).toBeNull();
     expect(document.querySelector("[popover]")).toBeNull();

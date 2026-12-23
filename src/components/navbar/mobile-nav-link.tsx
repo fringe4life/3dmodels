@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import { FaArrowUpRightFromSquare } from "react-icons/fa6";
+
 import { NavLink } from "@/components/nav-link/nav-link";
-import * as styles from "./mobile-nav.css";
+
 import type { NavbarNavLinkConfig } from "./types";
+
+import * as styles from "./mobile-nav.css";
 
 interface MobileNavLinkProps extends NavbarNavLinkConfig {
   className?: string;
@@ -22,7 +25,7 @@ const MobileNavLink = ({
   <NavLink
     {...linkConfig}
     borderPosition={borderPosition}
-    className={`${leadingIcon ? styles.leading : styles.trailing} ${className ?? ""}`}
+    className={`${leadingIcon === undefined ? styles.trailing : styles.leading} ${className ?? ""}`}
     closePopoverOnClick={closePopoverOnClick}
   >
     {leadingIcon}

@@ -1,7 +1,6 @@
 import { Button } from "@/components/button";
 
-interface ResetButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {}
+type ResetButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 const ResetButton = ({ onClick, ...props }: ResetButtonProps) => (
   <Button onClick={onClick} type="button" {...props}>

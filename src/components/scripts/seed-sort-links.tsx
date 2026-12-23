@@ -8,7 +8,6 @@ const SEED_SORT_LINKS_SCRIPT =
 
 const SeedSortLinks = () => (
   <script
-    // biome-ignore lint/security/noDangerouslySetInnerHtml: intentional pre-paint seed
     dangerouslySetInnerHTML={{ __html: SEED_SORT_LINKS_SCRIPT }}
     suppressHydrationWarning
     type={typeof window === "undefined" ? "text/javascript" : "text/plain"}

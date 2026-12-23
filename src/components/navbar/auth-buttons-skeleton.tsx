@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/skeleton";
-import { vars } from "@/styles/theme.css";
+
 import * as styles from "./auth.css";
+import { vars } from "@/styles/theme.css";
 
 const AuthButtonsSkeleton = () => (
   <div aria-hidden="true" className={styles.row}>

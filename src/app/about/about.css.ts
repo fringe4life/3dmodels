@@ -1,4 +1,5 @@
 import { globalStyle, style } from "@vanilla-extract/css";
+
 import * as marketing from "../../components/marketing/marketing.css";
 import { sprinkles } from "../../styles/sprinkles.css";
 import { vars } from "../../styles/theme.css";
@@ -175,7 +176,7 @@ function steppedPillar(
   gridColumn: string,
   marginBlockStart: string,
   inlineSize: string,
-  fontSize: string,
+  fontSize: string
 ) {
   const column = style([
     pillar,
@@ -198,19 +199,19 @@ export const pillarFirst = steppedPillar(
   "1 / 5",
   spacing[0],
   sizes[24],
-  fontSizes["4xl"],
+  fontSizes["4xl"]
 );
 export const pillarSecond = steppedPillar(
   "5 / 9",
   spacing[10],
   sizes[16],
-  "2.0625rem",
+  "2.0625rem"
 );
 export const pillarThird = steppedPillar(
   "9 / 13",
   spacing[20],
   sizes[10],
-  fontSizes["3xl"],
+  fontSizes["3xl"]
 );
 
 // Bleed through the site container gutters, keeping the content aligned.

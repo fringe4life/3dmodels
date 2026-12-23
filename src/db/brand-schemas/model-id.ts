@@ -1,4 +1,5 @@
 import { brand, pipe, regex, string } from "valibot";
+
 import { UUID_V7_REGEX } from "@/db/constants";
 
 /**
@@ -9,5 +10,5 @@ import { UUID_V7_REGEX } from "@/db/constants";
 export const modelIdSchema = pipe(
   string(),
   regex(UUID_V7_REGEX, "A valid UUID v7 string"),
-  brand("ModelId"),
+  brand("ModelId")
 );

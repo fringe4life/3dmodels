@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
+
 import { db } from "@/db";
 import type { DbCategory } from "@/db/schema/models";
 import type { CategorySlug } from "@/db/types";
@@ -14,23 +15,23 @@ export const getCategoryBySlug = cache(
     cacheTag("categories", `category-${slug}`);
     cacheLife("max");
 
-    const { data, error } = await tryCatch(() =>
+    const result = await tryCatch(() =>
       db.query.categories.findFirst({
         columns: {
           displayName: true,
         },
         where: { slug },
-      }),
+      })
     );
 
-    if (error) {
+    if (result.error !== null) {
       throw new Error("Failed to load category");
     }
 
-    if (!data) {
+    if (result.data === null) {
       return null;
     }
 
-    return data;
-  },
+    return result.data;
+  }
 );

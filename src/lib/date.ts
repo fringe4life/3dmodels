@@ -6,7 +6,7 @@ import { cacheLife } from "next/cache";
  * The cache will be invalidated once per day
  */
 
-// biome-ignore lint/suspicious/useAwait: needed for use cache
+// oxlint-disable-next-line require-await -- `use cache` requires an async function
 export async function getCurrentYear() {
   "use cache: remote";
   cacheLife("days");

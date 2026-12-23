@@ -5,10 +5,10 @@ name: Zizmor
 
 on:
   pull_request:
-    paths: [ ".github/**" ]
+    paths: [".github/**"]
   push:
-    branches: [ main ]
-    paths: [ ".github/**" ]
+    branches: [main]
+    paths: [".github/**"]
 
 permissions: {}
 

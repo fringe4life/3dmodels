@@ -5,7 +5,7 @@ export interface GenericListItemKey {
 }
 
 const getItemKey = (item: GenericListItemKey, index: number): React.Key =>
-  item.id ?? (item.slug || index);
+  item.id ?? item.slug ?? index;
 
 interface GenericComponentProps<
   T extends GenericListItemKey,

@@ -1,10 +1,13 @@
 import { Suspense } from "react";
-import { sectionHeadingClassName } from "@/components/section-heading.css";
+
 import { SectionLink } from "@/components/section-link";
 import { toListingRoute } from "@/features/models/utils/listing-path";
-import { headerClassName, sectionClassName } from "./most-liked.css";
+
 import { MostLikedList } from "./most-liked-list";
 import { MostLikedSkeleton } from "./most-liked-skeleton";
+
+import { headerClassName, sectionClassName } from "./most-liked.css";
+import { sectionHeadingClassName } from "@/components/section-heading.css";
 
 /** The listing's own sort label is "Popular"; the link says so. */
 const MOST_LIKED_HREF = toListingRoute("/3d-models?sort=popular");

@@ -25,7 +25,6 @@ const SeedFromSearchParam = ({
 }: SeedFromSearchParamProps) => (
   <script
     // text/plain on the client avoids re-running after hydration; SSR emits JS.
-    // biome-ignore lint/security/noDangerouslySetInnerHtml: intentional pre-paint seed
     dangerouslySetInnerHTML={{ __html: SEED_FROM_SEARCH_PARAM_SCRIPT }}
     data-mode={mode}
     data-param={param}

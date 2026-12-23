@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { FaArrowRight } from "react-icons/fa6";
-import { arrowRecipe } from "@/components/arrow-recipe.css";
+
 import {
   MarketingHeroImage,
   MarketingHeroImagePreload,
@@ -14,8 +14,10 @@ import {
   MARKETING_HERO_LEDE_TRANSITION,
   MARKETING_HERO_TITLE_TRANSITION,
 } from "@/lib/marketing-view-transitions";
-import { visuallyHidden } from "@/styles/layout.css";
+
 import * as styles from "./about.css";
+import { arrowRecipe } from "@/components/arrow-recipe.css";
+import { visuallyHidden } from "@/styles/layout.css";
 
 // Marketing: static shell + Link prefetch={true}. Session deferred via
 // getUser() → navigation() so this route stays statically prerenderable.

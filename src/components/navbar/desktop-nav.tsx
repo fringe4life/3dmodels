@@ -1,7 +1,9 @@
 import { NavLinkListItem } from "@/components/nav-link/nav-link-list-item";
+
 import { PRIMARY_NAV_LINKS } from "./constants";
-import * as styles from "./navbar.css";
 import { NavbarAuthSlot } from "./navbar-auth-slot";
+
+import * as styles from "./navbar.css";
 
 const DesktopNav = () => (
   <ul className={styles.desktop}>

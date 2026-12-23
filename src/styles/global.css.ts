@@ -1,4 +1,5 @@
 import { globalKeyframes, globalStyle } from "@vanilla-extract/css";
+
 import { vars } from "./theme.css";
 
 globalStyle("html", {

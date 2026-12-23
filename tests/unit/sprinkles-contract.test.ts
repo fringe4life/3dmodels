@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+
 import { endFileScope, setFileScope } from "@vanilla-extract/css/fileScope";
 
 // Independent #272 allowlist. Compare names, never generated CSS or hashes.
@@ -79,9 +80,8 @@ test("Sprinkles exposes exactly the approved properties and breakpoints", async 
   // Bun runs without the Next loader that normally scopes .css.ts files.
   setFileScope("src/styles/sprinkles.css.ts");
   try {
-    const { sprinkles, conditionNames } = await import(
-      "@/styles/sprinkles.css"
-    );
+    const { sprinkles, conditionNames } =
+      await import("@/styles/sprinkles.css");
     expect([...sprinkles.properties].sort()).toEqual(properties);
     expect([...conditionNames].sort()).toEqual(conditions);
   } finally {

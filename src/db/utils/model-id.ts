@@ -1,6 +1,6 @@
-// biome-ignore lint/correctness/noUndeclaredDependencies: Next compiler alias, not an npm package
 import "server-only";
 import { uuidv7 } from "uuidv7";
+
 import type { ModelId } from "@/db/types";
 import { parseModelId } from "@/db/utils/parse-model-id";
 

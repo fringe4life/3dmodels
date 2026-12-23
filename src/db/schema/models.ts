@@ -1,4 +1,5 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
 import { CATEGORY_SLUGS, UUID_V7_LENGTH } from "@/db/constants";
 import { user } from "@/db/schema/auth";
 import type { CategorySlug, ModelId, ModelSlug, UserId } from "@/db/types";
@@ -44,19 +45,19 @@ export const models = sqliteTable(
     index("models_category_date_added_id_idx").on(
       table.categorySlug,
       table.dateAdded,
-      table.id,
+      table.id
     ),
     index("models_category_likes_id_idx").on(
       table.categorySlug,
       table.likes,
-      table.id,
+      table.id
     ),
     index("models_category_name_id_idx").on(
       table.categorySlug,
       table.name,
-      table.id,
+      table.id
     ),
-  ],
+  ]
 );
 
 export type DbCategory = typeof categories.$inferSelect;

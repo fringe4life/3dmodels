@@ -1,15 +1,20 @@
 import type { SQL } from "drizzle-orm";
 import { and, eq, getTableColumns } from "drizzle-orm";
+
 import { db } from "@/db";
-import type { Model } from "@/db/schema/models";
-import { categories, models } from "@/db/schema/models";
+import { categories, models, type Model } from "@/db/schema/models";
 import type { SortList } from "@/features/models/constants";
-import type { ModelWithCategory } from "@/features/models/types";
 import type { PaginationType } from "@/lib/pagination/types";
 import { createKeysetCursorPredicate } from "@/lib/pagination/utils/create-keyset-cursor";
 import { toEffectivePagination } from "@/lib/pagination/utils/to-effective-pagination";
 import type { List, Prettify } from "@/types";
-import type { CategoryFilter, QueryPagination, SearchPattern } from "../types";
+
+import type {
+  CategoryFilter,
+  ModelWithCategory,
+  QueryPagination,
+  SearchPattern,
+} from "../types";
 import {
   orderByForSort,
   sortColumnForSort,
@@ -34,17 +39,23 @@ type CursorRow = Pick<Model, "dateAdded" | "likes" | "name">;
 
 const sortValueFromRow = (sort: SortList, row: CursorRow) => {
   switch (sort) {
-    case "popular":
+    case "popular": {
       return row.likes;
-    case "recent":
+    }
+    case "recent": {
       return row.dateAdded;
-    default:
+    }
+    case "alphabetic": {
       return row.name;
+    }
+    default: {
+      return sort satisfies never;
+    }
   }
 };
 
 const getCursorRow = async (
-  cursorId: NonNullable<QueryPagination["cursor"]>,
+  cursorId: NonNullable<QueryPagination["cursor"]>
 ): Promise<CursorRow | undefined> => {
   const [row] = await db
     .select({

@@ -1,8 +1,10 @@
 import { Skeleton } from "@/components/skeleton";
-import { vars } from "@/styles/theme.css";
 import type { Prettify } from "@/types";
-import * as styles from "./nav-link.css";
+
 import type { BorderPosition } from "./types";
+
+import * as styles from "./nav-link.css";
+import { vars } from "@/styles/theme.css";
 
 type NavLinkSkeletonProps = Prettify<
   Partial<BorderPosition> & {
@@ -19,14 +21,15 @@ const NavLinkSkeleton = ({
   variant = "text",
 }: NavLinkSkeletonProps) => {
   switch (variant) {
-    case "icon":
+    case "icon": {
       return (
         <Skeleton
           className={`${styles.icon} ${className ?? ""}`}
           color={vars.colors["bg.muted"]}
         />
       );
-    case "text":
+    }
+    case "text": {
       return (
         <Skeleton
           className={`${styles.text} ${borderPosition === "bottom" ? styles.bottom : ""} ${className ?? ""}`}
@@ -36,8 +39,10 @@ const NavLinkSkeleton = ({
           <span className={styles.measure}>{"0".repeat(ch)}</span>
         </Skeleton>
       );
-    default:
-      throw new Error(`Invalid variant: ${variant satisfies never}`);
+    }
+    default: {
+      throw new Error(`Invalid variant: ${String(variant satisfies never)}`);
+    }
   }
 };
 

@@ -10,5 +10,5 @@ import { brand, minLength, pipe, string } from "valibot";
 export const userIdSchema = pipe(
   string(),
   minLength(1, "A non-empty user id"),
-  brand("UserId"),
+  brand("UserId")
 );

@@ -1,9 +1,9 @@
-/** biome-ignore-all lint/suspicious/useAwait: test */
-/** biome-ignore-all lint/performance/useTopLevelRegex: test */
 import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+
 import SignUpPage from "../../../src/app/(auth)/signup/page";
 import { signUpAction as signUpActionImport } from "../../../src/features/auth/actions/sign-up";
 
@@ -13,11 +13,9 @@ afterEach(() => {
 
 /** Email/password form uses `signUpAction`; mock so tests don't hit real auth/DB. */
 vi.mock("@/features/auth/actions/sign-up", () => ({
-  signUpAction: vi.fn(
-    async (): Promise<unknown> => ({
-      serverError: "Unable to create account",
-    }),
-  ),
+  signUpAction: vi.fn(async (): Promise<unknown> => ({
+    serverError: "Unable to create account",
+  })),
 }));
 const signUpAction = signUpActionImport as unknown as ReturnType<
   typeof vi.fn<() => Promise<unknown>>
@@ -32,10 +30,10 @@ describe("SignUpPage", () => {
     expect(screen.getByLabelText(/password/iu)).toBeTruthy();
     expect(screen.getByRole("button", { name: /^sign up$/iu })).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Sign in" }).getAttribute("href"),
+      screen.getByRole("link", { name: "Sign in" }).getAttribute("href")
     ).toBe("/signin");
     expect(
-      screen.queryByRole("button", { name: /sign in with github/iu }),
+      screen.queryByRole("button", { name: /sign in with github/iu })
     ).toBeNull();
   });
 

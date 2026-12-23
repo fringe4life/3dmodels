@@ -1,4 +1,5 @@
 import { email, examples, maxLength, minLength, pipe, string } from "valibot";
+
 import {
   MAX_EMAIL_LENGTH,
   MAX_NAME_LENGTH,
@@ -20,23 +21,23 @@ export const emailSchema = pipe(
   string("Email must be a string"),
   email("Enter a valid email address"),
   maxLength(MAX_EMAIL_LENGTH, "Email is too long"),
-  examples(["john@gmail.com", "jane@protonmail.com", "mike@yahoo.com"]),
+  examples(["john@gmail.com", "jane@protonmail.com", "mike@yahoo.com"])
 );
 
 export const passwordSchema = pipe(
   string("Password must be a string"),
   minLength(
     MIN_PASSWORD_LENGTH,
-    `Password must be at least ${MIN_PASSWORD_LENGTH} characters`,
+    `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
   ),
   maxLength(
     MAX_PASSWORD_LENGTH,
-    `Password must be at most ${MAX_PASSWORD_LENGTH} characters`,
-  ),
+    `Password must be at most ${MAX_PASSWORD_LENGTH} characters`
+  )
 );
 
 export const nameSchema = pipe(
   string("Name must be a string"),
   minLength(MIN_NAME_LENGTH, "Name is required"),
-  maxLength(MAX_NAME_LENGTH, "Name is too long"),
+  maxLength(MAX_NAME_LENGTH, "Name is too long")
 );

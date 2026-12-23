@@ -1,8 +1,10 @@
 "use client";
 
 import { useId, useState } from "react";
+
 import { SeedFromSearchParam } from "@/components/scripts/seed-from-search-param";
 import { useSyncSearchParamValue } from "@/hooks/use-sync-search-param";
+
 import { title as titleClass } from "./models-grid.css";
 
 interface ModelsGridTitleProps {

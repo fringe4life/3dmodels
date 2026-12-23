@@ -2,8 +2,10 @@
 
 import { useOptimisticStateAction } from "next-safe-action/hooks";
 import { addTransitionType, useMemo } from "react";
+
 import type { ActionFieldErrorsOf } from "@/components/form/field-errors";
 import type { Prettify } from "@/types";
+
 import type { HeartButtonClientProps } from "../components/heart-button-client";
 import type { HeartVisualState } from "../types";
 import type { HeartLikeOptimisticState } from "./heart-like-optimistic";
@@ -33,7 +35,7 @@ const useHeartLike = ({
 }: UseHeartLikeParams): UseHeartLikeReturn => {
   const currentState = useMemo(
     (): HeartLikeOptimisticState => ({ hasLiked, likes }),
-    [hasLiked, likes],
+    [hasLiked, likes]
   );
 
   const {

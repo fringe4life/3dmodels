@@ -1,7 +1,9 @@
 import "../../setup/test-globals";
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+
 import { SearchInput } from "../../../src/components/search-input/search-input";
 import { navigationReplace } from "../../setup/next-mocks";
 
@@ -21,7 +23,7 @@ describe("SearchInput", () => {
     render(<SearchInput />);
 
     expect(
-      screen.getByRole("textbox", { name: "Search models" }),
+      screen.getByRole("textbox", { name: "Search models" })
     ).toHaveProperty("value", "dragon");
   });
 
@@ -59,7 +61,7 @@ describe("SearchInput", () => {
     window.history.replaceState(
       {},
       "",
-      "/3d-models?cursor=01900000-0000-7000-8000-000000000001&direction=backward",
+      "/3d-models?cursor=01900000-0000-7000-8000-000000000001&direction=backward"
     );
 
     render(<SearchInput />);

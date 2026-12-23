@@ -1,5 +1,6 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import { CATEGORIES } from "../../../src/db/constants";
 import {
   isCategorySlug,
@@ -39,7 +40,7 @@ describe("parseCategorySlugOrThrow", () => {
 
   it("throws on a slug outside the constant", () => {
     expect(() => parseCategorySlugOrThrow("unknown-category")).toThrow(
-      "Unknown category slug",
+      "Unknown category slug"
     );
   });
 });

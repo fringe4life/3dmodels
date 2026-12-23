@@ -1,9 +1,10 @@
-/** biome-ignore-all lint/performance/useTopLevelRegex: test */
 import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
+
 import { AuthButtons } from "../../../src/components/navbar/auth-buttons";
 
 type SignOut = NonNullable<ComponentProps<typeof AuthButtons>["signOut"]>;
@@ -28,7 +29,7 @@ const renderAuthButtons = () => {
   render(
     <AuthButtons signOut={signOut} transitionName="navbar-sign-out-desktop">
       <span>User avatar</span>
-    </AuthButtons>,
+    </AuthButtons>
   );
 };
 

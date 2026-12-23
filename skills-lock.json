@@ -1,11 +1,53 @@
 {
   "skills": {
+    "drizzle": {
+      "computedHash": "c91331769b0cf9a9f5592d9ea5cf0998fdfcd81c4ed1fb0d8784ada819a797e9",
+      "skillPath": "skills/drizzle/SKILL.md",
+      "source": "drizzle-kit",
+      "sourceType": "node_modules",
+      "version": "1.0.0-rc.6"
+    },
     "elysiajs": {
       "commit": "1466d85aa4f2a0fec91f71311e65bbfa91aa7dc5",
       "computedHash": "a6c0405d2b902e2fe6227d612812d376f5ebb568ea55ec28634f92abf16485c4",
       "skillPath": "elysia/SKILL.md",
       "source": "elysiajs/skills",
       "sourceType": "github"
+    },
+    "fallow-setup": {
+      "computedHash": "6c369b666fe87f820ed470ec7fd3fac0b42ea99c21e177dfbc23c3e43f61893c",
+      "skillPath": "skills/fallow-setup/SKILL.md",
+      "source": "fallow",
+      "sourceType": "node_modules",
+      "version": "3.58.0"
+    },
+    "improve-react": {
+      "computedHash": "7a5c6bed331b17132d021e199a0871abafc57ecc32ef005178279b1440279ab5",
+      "skillPath": "dist/skills/improve-react/SKILL.md",
+      "source": "react-doctor",
+      "sourceType": "node_modules",
+      "version": "0.9.23"
+    },
+    "improve-threejs": {
+      "computedHash": "78e1386e4f20b35a1eeed817064df9194062934e37fd06d4087872238181a537",
+      "skillPath": "dist/skills/improve-threejs/SKILL.md",
+      "source": "react-doctor",
+      "sourceType": "node_modules",
+      "version": "0.9.23"
+    },
+    "performance": {
+      "computedHash": "49480e9e69346c4f371bce3698b91822447f4104dddf07dd73f9c531fb1b149e",
+      "skillPath": "dist/skills/performance/SKILL.md",
+      "source": "react-doctor",
+      "sourceType": "node_modules",
+      "version": "0.9.23"
+    },
+    "react-doctor": {
+      "computedHash": "c67a5188fbfee848cbd358a570d946e4612e440dd1f15715cc57c73d1acadd5a",
+      "skillPath": "dist/skills/react-doctor/SKILL.md",
+      "source": "react-doctor",
+      "sourceType": "node_modules",
+      "version": "0.9.23"
     },
     "safe-action-advanced": {
       "commit": "552724c9b3fd2add5852367ed7107874dd69f44e",
@@ -69,6 +111,20 @@
       "skillPath": "skills/safe-action-validation-errors/SKILL.md",
       "source": "next-safe-action/skills",
       "sourceType": "github"
+    },
+    "ultracite": {
+      "computedHash": "30a634141d0b85e8d149811e80c98e045d28ddbd132217f38f461c6aaacf2951",
+      "skillPath": "skills/ultracite/SKILL.md",
+      "source": "ultracite",
+      "sourceType": "node_modules",
+      "version": "8.3.2"
+    },
+    "varlock": {
+      "computedHash": "4f3e6c5a0d14b423e905561020a9dcfa77cfe8b645fe448b6edcdb1681b42949",
+      "skillPath": "skills/varlock/SKILL.md",
+      "source": "varlock",
+      "sourceType": "node_modules",
+      "version": "1.26.0"
     },
     "vercel-composition-patterns": {
       "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",

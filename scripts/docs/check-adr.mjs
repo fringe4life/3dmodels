@@ -15,10 +15,9 @@
  * no YAML dependency here on purpose: CI installs nothing for this gate.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const root = resolve(import.meta.dirname, "../..");
 const adrDir = resolve(root, "docs/adr");
 const statuses = new Set(["proposed", "accepted", "deprecated", "superseded"]);
 const fileName = /^(?<number>\d{4})-[^/]+\.md$/u;
@@ -32,7 +31,7 @@ if (!existsSync(adrDir)) {
   process.exit(0);
 }
 
-for (const name of readdirSync(adrDir).sort()) {
+for (const name of readdirSync(adrDir).toSorted()) {
   const match = fileName.exec(name);
 
   if (!match?.groups) {
@@ -43,7 +42,7 @@ for (const name of readdirSync(adrDir).sort()) {
 
   if (adrs.has(number)) {
     failures.push(
-      `${name} reuses number ${number}, already taken by ${adrs.get(number).name}.`,
+      `${name} reuses number ${number}, already taken by ${adrs.get(number).name}.`
     );
     continue;
   }
@@ -56,7 +55,7 @@ for (const adr of adrs.values()) {
 }
 
 const superseded = [...adrs.values()].filter(
-  (adr) => adr.fields?.get("status") === "superseded",
+  (adr) => adr.fields?.get("status") === "superseded"
 ).length;
 const summary = `${adrs.size} ADRs, ${superseded} superseded`;
 
@@ -72,7 +71,7 @@ console.log(`ADR checks passed (${summary}).`);
 
 /** The flat `key: value` frontmatter this repo writes, or null when absent. */
 function frontmatter(file) {
-  const lines = readFileSync(resolve(adrDir, file), "utf8").split("\n");
+  const lines = readFileSync(resolve(adrDir, file), "utf-8").split("\n");
 
   if (lines[0]?.trim() !== "---") {
     return null;
@@ -104,7 +103,7 @@ function check(adr) {
 
   if (fields === null) {
     failures.push(
-      `${name} has no frontmatter; add \`status:\` above the title (docs/agents/domain.md).`,
+      `${name} has no frontmatter; add \`status:\` above the title (docs/agents/domain.md).`
     );
     return;
   }
@@ -114,14 +113,14 @@ function check(adr) {
 
   if (!status) {
     failures.push(
-      `${name} has no \`status\`; use one of ${[...statuses].join(", ")}.`,
+      `${name} has no \`status\`; use one of ${[...statuses].join(", ")}.`
     );
     return;
   }
 
   if (!statuses.has(status)) {
     failures.push(
-      `${name} has status \`${status}\`; use one of ${[...statuses].join(", ")}.`,
+      `${name} has status \`${status}\`; use one of ${[...statuses].join(", ")}.`
     );
     return;
   }
@@ -129,7 +128,7 @@ function check(adr) {
   if (status !== "superseded") {
     if (pointer !== undefined) {
       failures.push(
-        `${name} carries \`superseded-by: ${pointer}\` but its status is \`${status}\`.`,
+        `${name} carries \`superseded-by: ${pointer}\` but its status is \`${status}\`.`
       );
     }
     return;
@@ -142,7 +141,7 @@ function check(adr) {
 
   if (!adrNumber.test(pointer)) {
     failures.push(
-      `${name} points at "${pointer}", which is not a four-digit ADR number.`,
+      `${name} points at "${pointer}", which is not a four-digit ADR number.`
     );
     return;
   }
@@ -156,7 +155,7 @@ function check(adr) {
 
   if (!target) {
     failures.push(
-      `${name} points at ADR-${pointer}, which does not exist in docs/adr/.`,
+      `${name} points at ADR-${pointer}, which does not exist in docs/adr/.`
     );
     return;
   }
@@ -165,7 +164,7 @@ function check(adr) {
 
   if (targetStatus !== "accepted") {
     failures.push(
-      `${name} points at ADR-${pointer}, which is ${targetStatus ?? "missing a status"}; point at the accepted ADR that replaced it.`,
+      `${name} points at ADR-${pointer}, which is ${targetStatus ?? "missing a status"}; point at the accepted ADR that replaced it.`
     );
   }
 }

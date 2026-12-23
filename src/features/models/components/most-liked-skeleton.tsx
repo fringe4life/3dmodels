@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/skeleton";
 import { MOST_LIKED_LIMIT } from "@/features/models/constants";
 import { HeartButtonSkeleton } from "@/features/models/likes/components/heart-button-skeleton";
-import { vars } from "@/styles/theme.css";
+
 import * as card from "./card-parts.css";
 import {
   cardContainerClassName,
@@ -15,10 +15,11 @@ import {
   mostLikedSkeletonTitle,
   titleClassName,
 } from "./most-liked.css";
+import { vars } from "@/styles/theme.css";
 
 const SKELETON_SLOTS = Array.from(
   { length: MOST_LIKED_LIMIT },
-  (_, index) => `most-liked-slot-${index}`,
+  (_, index) => `most-liked-slot-${index}`
 );
 
 /** Matches the card's own grid, so the cached row swaps in without moving. */

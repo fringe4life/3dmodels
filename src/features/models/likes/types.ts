@@ -1,5 +1,6 @@
 import type { ModelSlug } from "@/db/types";
 import type { Prettify } from "@/types";
+
 import type { toggleLike } from "./actions/toggle-like";
 
 export interface HasLiked {

@@ -4,7 +4,7 @@ import type { UserAuthState } from "@/lib/auth/types";
 import type { Prettify } from "@/types";
 
 type HasAuthChildren = (
-  auth: UserAuthState,
+  auth: UserAuthState
 ) => React.ReactNode | Promise<React.ReactNode>;
 
 interface HasAuthProps {

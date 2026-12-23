@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/performance/useTopLevelRegex: test */
 import { expect, test } from "@playwright/test";
 
 const VALID_EMAIL = "test@example.com";

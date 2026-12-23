@@ -2,8 +2,10 @@ import { cors } from "@elysiajs/cors";
 import { openapi } from "@elysiajs/openapi";
 import { status } from "elysia";
 import { ENV } from "varlock/env";
+
 import { app } from "@/lib/api";
 import { auth } from "@/lib/auth";
+
 import { OpenAPI } from "./better-auth-openapi";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -16,7 +18,7 @@ app
         paths: await OpenAPI.getPaths(),
       },
       enabled: isDev,
-    }),
+    })
   )
   .use(
     cors({
@@ -24,7 +26,7 @@ app
       credentials: true,
       methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
       origin: ENV.NEXT_PUBLIC_SITE_URL,
-    }),
+    })
   )
   .mount(auth.handler)
   .onError(({ error }) => {

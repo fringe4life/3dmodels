@@ -6,25 +6,25 @@ env = false
 linker = "isolated"
 minimumReleaseAge = 259200
 minimumReleaseAgeExcludes = [
-    "next",
-    "@next/playwright",
-    "@next/swc",
-    "@next/swc-linux-x64-gnu",
-    # next@16.5+ pulls these for experimental.imgOptSafeMode / default image stack.
-    # Same dogfood exception as `next` itself; drop once the 3-day age gate clears.
-    "@next/safe-image-optimization",
-    "@next/safe-image-optimization-wasm32",
-    "@next/safe-image-optimization-linux-x64-gnu",
-    "@next/safe-image-optimization-linux-x64-musl",
-    "@next/safe-image-optimization-linux-arm64-gnu",
-    "@next/safe-image-optimization-linux-arm64-musl",
-    "@next/safe-image-optimization-darwin-arm64",
-    "@next/safe-image-optimization-darwin-x64",
-    "@next/safe-image-optimization-win32-x64-msvc",
-    "@next/safe-image-optimization-win32-arm64-msvc",
-    "@next/safe-image-optimization-linux-riscv64-gnu",
-    "@next/safe-image-optimization-freebsd-wasm",
-    "@next/safe-image-optimization-webcontainers-wasm",
+  "next",
+  "@next/playwright",
+  "@next/swc",
+  "@next/swc-linux-x64-gnu",
+  # next@16.5+ pulls these for experimental.imgOptSafeMode / default image stack.
+  # Same dogfood exception as `next` itself; drop once the 3-day age gate clears.
+  "@next/safe-image-optimization",
+  "@next/safe-image-optimization-wasm32",
+  "@next/safe-image-optimization-linux-x64-gnu",
+  "@next/safe-image-optimization-linux-x64-musl",
+  "@next/safe-image-optimization-linux-arm64-gnu",
+  "@next/safe-image-optimization-linux-arm64-musl",
+  "@next/safe-image-optimization-darwin-arm64",
+  "@next/safe-image-optimization-darwin-x64",
+  "@next/safe-image-optimization-win32-x64-msvc",
+  "@next/safe-image-optimization-win32-arm64-msvc",
+  "@next/safe-image-optimization-linux-riscv64-gnu",
+  "@next/safe-image-optimization-freebsd-wasm",
+  "@next/safe-image-optimization-webcontainers-wasm",
 ]
 
 [test]
@@ -32,5 +32,9 @@ minimumReleaseAgeExcludes = [
 # `vi.mock` leaks into a later spec that wants the real module (#343).
 # Isolation is CLI-only: 1.4.5 ignores `isolate`/`parallel` in this file
 # (verified), so the flags live in the `test*` scripts instead.
-preload = ["./tests/setup/varlock-test-env.ts", "varlock/auto-load", "./tests/setup/test-preload.ts"]
+preload = [
+  "./tests/setup/varlock-test-env.ts",
+  "varlock/auto-load",
+  "./tests/setup/test-preload.ts",
+]
 pathIgnorePatterns = ["tests/e2e/**"]

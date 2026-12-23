@@ -1,7 +1,8 @@
-/** biome-ignore-all lint/performance/useTopLevelRegex: test */
 import "../setup/test-globals";
 import { afterEach, describe, expect, it } from "bun:test";
+
 import { cleanup, render, screen } from "@testing-library/react";
+
 import { PendingButton } from "../../src/components/pending-button";
 
 afterEach(() => {

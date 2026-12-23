@@ -11,7 +11,6 @@
  * Deliberately skips asserting session auth chrome (Sign In / avatar) as
  * instant — getUser() awaits navigation(), so that UI fills after navigate.
  */
-/** biome-ignore-all lint/performance/useTopLevelRegex: test */
 
 import { instant } from "@next/playwright";
 import { expect, test } from "@playwright/test";
@@ -32,12 +31,12 @@ test.describe("instant marketing / auth shells", () => {
       await primaryNavigation.getByRole("link", { name: /^about$/iu }).click();
       await page.waitForURL((url) => url.pathname === "/about");
       await expect(
-        page.getByRole("heading", { name: /about printforge/iu }),
+        page.getByRole("heading", { name: /about printforge/iu })
       ).toBeVisible();
       await expect(
         page.getByRole("heading", {
           name: /empowering makers to create and share/iu,
-        }),
+        })
       ).toBeVisible();
     });
   });
@@ -54,7 +53,7 @@ test.describe("instant marketing / auth shells", () => {
       await primaryNavigation.getByRole("link", { name: /sign in/iu }).click();
       await page.waitForURL((url) => url.pathname === "/signin");
       await expect(
-        page.getByRole("heading", { name: /sign in to your account/iu }),
+        page.getByRole("heading", { name: /sign in to your account/iu })
       ).toBeVisible();
       await expect(page.getByLabel(/email address/iu)).toBeVisible();
     });
@@ -80,10 +79,10 @@ test.describe("instant marketing / auth shells", () => {
       await expect(
         page.getByRole("heading", {
           name: /discover what's possible with 3d printing/iu,
-        }),
+        })
       ).toBeVisible();
       await expect(
-        page.getByText(/your go-to platform for 3d printing files/iu),
+        page.getByText(/your go-to platform for 3d printing files/iu)
       ).toBeVisible();
     });
   });
@@ -94,15 +93,15 @@ test.describe("instant marketing / auth shells", () => {
       async () => {
         await page.goto("/about");
         await expect(
-          page.getByRole("heading", { name: /about printforge/iu }),
+          page.getByRole("heading", { name: /about printforge/iu })
         ).toBeVisible();
         await expect(
           page.getByRole("heading", {
             name: /empowering makers to create and share/iu,
-          }),
+          })
         ).toBeVisible();
       },
-      { baseURL: baseURL ?? undefined },
+      { baseURL: baseURL ?? undefined }
     );
   });
 });

@@ -24,10 +24,10 @@ name: README checks
 
 on:
   pull_request:
-    types: [ opened, synchronize, reopened, ready_for_review ]
-    branches: [ main ]
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
   push:
-    branches: [ main ]
+    branches: [main]
 
 permissions: {}
 
@@ -55,7 +55,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2.2.0
         with:
           # Keep in step with bun-deps.yml and static.yml.
-          bun-version: "1.4.4"
+          bun-version: "1.5.0"
 
       # No dependency install: the scripts import node builtins only. Same
       # commands as the lint-staged hooks, so local and CI cannot drift.

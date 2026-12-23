@@ -1,5 +1,6 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import { toPagination } from "../../../src/lib/pagination/utils/to-pagination";
 
 const a = { id: "a" };
@@ -43,7 +44,7 @@ describe("toPagination", () => {
         direction: "backward",
         items: [],
         limit: 2,
-      }),
+      })
     ).toEqual({
       items: [],
       metadata: {
@@ -60,7 +61,7 @@ describe("toPagination", () => {
         direction: "forward",
         items: [a, b, c],
         limit: 2,
-      }),
+      })
     ).toEqual({
       items: [a, b],
       metadata: {
@@ -77,7 +78,7 @@ describe("toPagination", () => {
         direction: "forward",
         items: [a, b, c],
         limit: 2,
-      }),
+      })
     ).toEqual({
       items: [a, b],
       metadata: {
@@ -94,7 +95,7 @@ describe("toPagination", () => {
         direction: "backward",
         items: [a, b, c],
         limit: 2,
-      }),
+      })
     ).toEqual({
       items: [b, a],
       metadata: {

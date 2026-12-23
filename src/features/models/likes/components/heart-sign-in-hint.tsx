@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
+
 import type { ModelSlug } from "@/db/types";
 import { sanitiseName } from "@/utils/sanitise-name";
+
 import { heartSignInHintClassName } from "./heart-button.css";
 
 type HeartAnchorStyle = CSSProperties & { "--model-heart-anchor": string };

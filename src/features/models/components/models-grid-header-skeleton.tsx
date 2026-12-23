@@ -1,6 +1,7 @@
 import { SearchInputSkeleton } from "@/components/search-input/search-input-skeleton";
 import { ModelsGridTitleSkeleton } from "@/features/models/components/models-grid-title-skeleton";
 import { ModelsSortControlsSkeleton } from "@/features/models/components/models-sort-controls-skeleton";
+
 import { header, headerSkeleton, searchSlot, toolbar } from "./models-grid.css";
 
 const ModelsGridHeaderSkeleton = () => (

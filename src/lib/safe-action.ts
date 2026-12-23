@@ -1,6 +1,4 @@
-// biome-ignore lint/correctness/noUndeclaredDependencies: Next compiler alias, not an npm package
 import "server-only";
-
 import { APIError } from "better-auth/api";
 import {
   createSafeActionClient,
@@ -9,6 +7,7 @@ import {
 } from "next-safe-action";
 import type { GenericSchema, InferOutput } from "valibot";
 import { instance } from "valibot";
+
 import { EMPTY_LIST_LENGTH } from "@/constants";
 import { getUser } from "@/lib/auth/get-user";
 
@@ -43,7 +42,8 @@ interface StandardIssue {
 }
 
 type StandardResult<TOutput> =
-  { readonly issues: readonly StandardIssue[] } | { readonly value: TOutput };
+  | { readonly issues: readonly StandardIssue[] }
+  | { readonly value: TOutput };
 
 /** `out` mirrors Valibot's `StandardProps<out TInput, out TOutput>`. See `docs/TYPE-VARIANCE.md`. */
 interface FormDataObjectSchema<out TOutput> {
@@ -53,7 +53,7 @@ interface FormDataObjectSchema<out TOutput> {
       output: TOutput;
     };
     readonly validate: (
-      value: unknown,
+      value: unknown
     ) => Promise<StandardResult<TOutput>> | StandardResult<TOutput>;
     readonly vendor: "valibot";
     readonly version: 1;
@@ -66,7 +66,7 @@ type FormDataObjectValue = FormDataEntryValue | FormDataEntryValue[];
  * Map FormData to a plain object. Repeated keys stay arrays; File/Blob stay as-is.
  */
 const formDataToObject = (
-  formData: FormData,
+  formData: FormData
 ): Record<string, FormDataObjectValue> => {
   const data: Record<string, FormDataObjectValue> = {};
   for (const key of new Set(formData.keys())) {
@@ -84,18 +84,16 @@ const formDataToObject = (
  * Map FormData from `<form action={formAction}>` into a Valibot object schema.
  */
 const formDataInput = <TSchema extends GenericSchema>(
-  schema: TSchema,
+  schema: TSchema
 ): FormDataObjectSchema<InferOutput<TSchema>> => ({
   "~standard": {
     types: {
       input: undefined as unknown as FormData,
-      output: undefined as unknown as InferOutput<TSchema>,
+      output: undefined,
     },
-    validate: (value) => {
+    validate: async (value) => {
       const data = value instanceof FormData ? formDataToObject(value) : value;
-      return schema["~standard"].validate(data) as
-        | Promise<StandardResult<InferOutput<TSchema>>>
-        | StandardResult<InferOutput<TSchema>>;
+      return await schema["~standard"].validate(data);
     },
     vendor: "valibot",
     version: 1,
@@ -113,7 +111,7 @@ const authActionClient = actionClient.use(async ({ next }) => {
     returnServerError("Authentication required");
   }
 
-  return next({
+  return await next({
     ctx: { user: auth.user },
   });
 });

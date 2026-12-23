@@ -1,6 +1,7 @@
 "use client";
 
 import type { ErrorInfo } from "next/error";
+
 import { ResetButton } from "@/components/form/reset-button";
 import { UnsuccessfulState } from "@/components/not-found/unsuccessful-state";
 import { MODELS_ERROR_LIST } from "@/features/models/constants";
@@ -11,7 +12,7 @@ const ModelDetailError = ({ retry }: ErrorInfo) => (
     heading="Failed to load Model"
     isError
     listItems={MODELS_ERROR_LIST}
-    subheading={"Something went wrong while loading the model."}
+    subheading="Something went wrong while loading the model."
   />
 );
 

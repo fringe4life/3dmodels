@@ -13,7 +13,7 @@ import {
 
 export const transformToPaginatedResult = <T>(
   { items }: RawPaginatedResult<T>,
-  pagination: PaginationType,
+  pagination: PaginationType
 ): PaginatedResult<T> => {
   const paged = toPagination({ ...pagination, items });
 

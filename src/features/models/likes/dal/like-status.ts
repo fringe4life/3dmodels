@@ -2,6 +2,7 @@ import { EMPTY_LIST_LENGTH } from "@/constants";
 import { db } from "@/db";
 import type { ModelSlug, UserId } from "@/db/types";
 import { tryCatch } from "@/utils/try-catch";
+
 import { DEFAULT_HAS_LIKED } from "../constants";
 import type { HasLiked } from "../types";
 
@@ -13,13 +14,13 @@ import type { HasLiked } from "../types";
  */
 export const getLikedSlugsForUser = async (
   userId: UserId,
-  slugs: ModelSlug[],
+  slugs: ModelSlug[]
 ): Promise<Set<ModelSlug>> => {
   if (slugs.length === EMPTY_LIST_LENGTH) {
     return new Set();
   }
 
-  const { data, error } = await tryCatch(() =>
+  const result = await tryCatch(() =>
     db.query.likes.findMany({
       columns: {
         modelSlug: true,
@@ -28,14 +29,14 @@ export const getLikedSlugsForUser = async (
         modelSlug: { in: slugs },
         userId: { eq: userId },
       },
-    }),
+    })
   );
 
-  if (error || !data) {
+  if (result.error !== null || result.data === null) {
     return new Set();
   }
 
-  return new Set(data.map((row) => row.modelSlug));
+  return new Set(result.data.map((row) => row.modelSlug));
 };
 
 /**
@@ -43,21 +44,21 @@ export const getLikedSlugsForUser = async (
  */
 export const getHasLikedStatus = async (
   slug: ModelSlug,
-  userId: UserId,
+  userId: UserId
 ): Promise<HasLiked> => {
-  const { data, error } = await tryCatch(() =>
+  const result = await tryCatch(() =>
     db.query.likes.findFirst({
       where: {
         modelSlug: slug,
         userId,
       },
-    }),
+    })
   );
 
-  if (!data || error) {
+  if (result.error !== null) {
     return DEFAULT_HAS_LIKED;
   }
-  const hasLiked = data !== null;
+  const hasLiked = result.data !== null;
 
   return { hasLiked };
 };

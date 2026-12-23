@@ -1,5 +1,5 @@
-/** biome-ignore-all lint/suspicious/noConsole: seed file for dummy data */
 import { sql } from "drizzle-orm";
+
 import { EMPTY_LIST_LENGTH } from "@/constants";
 import { db } from "@/db";
 import { CATEGORIES } from "@/db/constants";
@@ -26,7 +26,7 @@ async function seed() {
     const existingUsers = await db.query.user.findMany();
     if (existingUsers.length === EMPTY_LIST_LENGTH) {
       throw new Error(
-        "No users found in database. Please create users manually before running seed.",
+        "No users found in database. Please create users manually before running seed."
       );
     }
     console.log(`✅ Found ${existingUsers.length} users`);
@@ -37,7 +37,7 @@ async function seed() {
       CATEGORIES.map(({ slug, ...rest }) => ({
         slug: parseCategorySlugOrThrow(slug),
         ...rest,
-      })),
+      }))
     );
     console.log(`✅ Successfully seeded ${CATEGORIES.length} categories`);
 
@@ -95,9 +95,8 @@ async function seed() {
 
     // Best-effort: no-op outside a Next request/cache runtime (local CLI seed).
     try {
-      const { invalidateAllModels, invalidateSitemap } = await import(
-        "@/utils/cache-invalidation"
-      );
+      const { invalidateAllModels, invalidateSitemap } =
+        await import("@/utils/cache-invalidation");
       invalidateAllModels();
       invalidateSitemap();
     } catch {
@@ -113,14 +112,17 @@ async function seed() {
 
 // Run the seed function if this file is executed directly
 
-seed()
-  .then(() => {
+const runSeed = async () => {
+  try {
+    await seed();
     console.log("🎉 Seeding completed successfully");
     process.exit(0);
-  })
-  .catch((error) => {
+  } catch (error: unknown) {
     console.error("💥 Seeding failed:", error);
     process.exit(1);
-  });
+  }
+};
+
+void runSeed();
 
 export { seed };

@@ -1,9 +1,10 @@
 import { count, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+
 import { db } from "@/db";
 import { categories, models } from "@/db/schema/models";
 import type { CategorySlug } from "@/db/types";
-import { tryCatch } from "@/utils/try-catch";
+import { tryCatch, unwrap } from "@/utils/try-catch";
 
 interface CategoryWithCount {
   modelCount: number;
@@ -28,22 +29,25 @@ export const getCategoriesWithCounts = async (): Promise<
   cacheTag("categories", "models");
   cacheLife("max");
 
-  const { data, error } = await tryCatch(() =>
-    db
-      .select({
-        modelCount: count(models.slug),
-        name: categories.displayName,
-        slug: categories.slug,
-      })
-      .from(categories)
-      .leftJoin(models, eq(models.categorySlug, categories.slug))
-      .groupBy(categories.slug, categories.displayName)
-      .orderBy(categories.id),
+  const data = unwrap(
+    await tryCatch(() =>
+      db
+        .select({
+          modelCount: count(models.slug),
+          name: categories.displayName,
+          slug: categories.slug,
+        })
+        .from(categories)
+        .leftJoin(models, eq(models.categorySlug, categories.slug))
+        .groupBy(categories.slug, categories.displayName)
+        .orderBy(categories.id)
+    ),
+    "Failed to load categories with counts"
   );
 
-  if (error || !data) {
-    throw new Error("Failed to load categories with counts");
-  }
-
-  return data.map(({ modelCount, name, slug }) => ({ modelCount, name, slug }));
+  return data.map(({ modelCount, name, slug }) => ({
+    modelCount,
+    name,
+    slug,
+  }));
 };

@@ -28,7 +28,7 @@ export const CATEGORIES = [
  * `picklist` both accept. This is the only derivation; `schema/models.ts`
  * imports it rather than casting `CATEGORIES` again.
  */
-export const CATEGORY_SLUGS = CATEGORIES.map((category) => category.slug) as [
-  (typeof CATEGORIES)[number]["slug"],
-  ...(typeof CATEGORIES)[number]["slug"][],
-];
+export const CATEGORY_SLUGS = [
+  CATEGORIES[0].slug,
+  ...CATEGORIES.slice(1).map((category) => category.slug),
+] as const;

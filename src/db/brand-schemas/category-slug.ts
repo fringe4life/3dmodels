@@ -1,4 +1,5 @@
 import { brand, picklist, pipe } from "valibot";
+
 import { CATEGORY_SLUGS } from "@/db/constants";
 
 /**
@@ -10,5 +11,5 @@ import { CATEGORY_SLUGS } from "@/db/constants";
  */
 export const categorySlugSchema = pipe(
   picklist(CATEGORY_SLUGS),
-  brand("CategorySlug"),
+  brand("CategorySlug")
 );

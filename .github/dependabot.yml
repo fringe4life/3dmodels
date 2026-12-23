@@ -67,7 +67,6 @@ updates:
       bun-dev-dependencies:
         applies-to: version-updates
         patterns:
-          - "@biomejs/*"
           - "@happy-dom/*"
           - "@next/playwright"
           - "@playwright/test"

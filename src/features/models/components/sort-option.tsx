@@ -1,8 +1,10 @@
 import type { Route } from "next";
 import Link from "next/link";
-import { buttonRecipe } from "@/components/button-recipe.css";
+
 import type { SortList } from "@/features/models/constants";
+
 import { sortFocus } from "./models-grid.css";
+import { buttonRecipe } from "@/components/button-recipe.css";
 
 interface SortOptionProps {
   href: Route;

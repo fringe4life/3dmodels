@@ -1,5 +1,6 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import { lastNonSecretFormValue } from "../../../src/lib/safe-action-form";
 
 describe("lastNonSecretFormValue", () => {
@@ -8,7 +9,7 @@ describe("lastNonSecretFormValue", () => {
     input.set("email", "ada@example.com");
 
     expect(
-      lastNonSecretFormValue(input, { name: "email", type: "email" }),
+      lastNonSecretFormValue(input, { name: "email", type: "email" })
     ).toBe("ada@example.com");
   });
 
@@ -18,13 +19,13 @@ describe("lastNonSecretFormValue", () => {
     input.set("currentPassword", "secret");
 
     expect(
-      lastNonSecretFormValue(input, { name: "password", type: "password" }),
+      lastNonSecretFormValue(input, { name: "password", type: "password" })
     ).toBeUndefined();
     expect(
       lastNonSecretFormValue(input, {
         name: "currentPassword",
         type: "password",
-      }),
+      })
     ).toBeUndefined();
   });
 
@@ -32,8 +33,8 @@ describe("lastNonSecretFormValue", () => {
     expect(
       lastNonSecretFormValue(
         { email: "ada@example.com" },
-        { name: "email", type: "email" },
-      ),
+        { name: "email", type: "email" }
+      )
     ).toBeUndefined();
   });
 
@@ -42,7 +43,7 @@ describe("lastNonSecretFormValue", () => {
     input.set("avatar", new File(["x"], "x.png", { type: "image/png" }));
 
     expect(
-      lastNonSecretFormValue(input, { name: "avatar", type: "file" }),
+      lastNonSecretFormValue(input, { name: "avatar", type: "file" })
     ).toBeUndefined();
   });
 });

@@ -1,4 +1,5 @@
 import { safeParse } from "valibot";
+
 import { modelSlugSchema } from "@/db/brand-schemas/model-slug";
 import type { ModelSlug } from "@/db/types";
 
@@ -24,7 +25,7 @@ export function parseModelSlugOrThrow(value: string): ModelSlug {
 
   if (!result.success) {
     throw new Error(
-      `Not a slugify-stable model slug: ${JSON.stringify(value)}`,
+      `Not a slugify-stable model slug: ${JSON.stringify(value)}`
     );
   }
 

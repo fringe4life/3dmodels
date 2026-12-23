@@ -1,5 +1,6 @@
 import type { LinkProps } from "next/link";
 import type { AnchorHTMLAttributes } from "react";
+
 import type { Prettify } from "@/types";
 
 type BorderPositionUnion = "bottom" | "left";

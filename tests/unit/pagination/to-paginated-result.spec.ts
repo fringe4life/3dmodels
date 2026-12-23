@@ -1,5 +1,6 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import { transformToPaginatedResult } from "../../../src/lib/pagination/utils/to-paginated-result";
 
 const cursor = "01900000-0000-7000-8000-000000000001";
@@ -8,7 +9,7 @@ describe("transformToPaginatedResult", () => {
   it("returns error when items is null", () => {
     const res = transformToPaginatedResult(
       { items: null },
-      { cursor: "", direction: "forward", limit: 10 },
+      { cursor: "", direction: "forward", limit: 10 }
     );
     expect(res.type).toBe("error");
   });
@@ -16,7 +17,7 @@ describe("transformToPaginatedResult", () => {
   it("returns empty when there is no cursor and no items", () => {
     const res = transformToPaginatedResult(
       { items: [] },
-      { cursor: "", direction: "forward", limit: 10 },
+      { cursor: "", direction: "forward", limit: 10 }
     );
     expect(res.type).toBe("empty");
   });
@@ -24,7 +25,7 @@ describe("transformToPaginatedResult", () => {
   it("returns success for an empty slice with a cursor", () => {
     const res = transformToPaginatedResult(
       { items: [] },
-      { cursor, direction: "forward", limit: 10 },
+      { cursor, direction: "forward", limit: 10 }
     );
     expect(res.type).toBe("success");
     if (res.type !== "success") {
@@ -40,7 +41,7 @@ describe("transformToPaginatedResult", () => {
   it("slices extra row and sets next flag", () => {
     const res = transformToPaginatedResult(
       { items: [{ id: "a" }, { id: "b" }, { id: "c" }] },
-      { cursor: "", direction: "forward", limit: 2 },
+      { cursor: "", direction: "forward", limit: 2 }
     );
     expect(res.type).toBe("success");
     if (res.type !== "success") {

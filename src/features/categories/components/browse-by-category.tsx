@@ -3,10 +3,12 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Suspense } from "react";
 import { FaPause, FaPlay } from "react-icons/fa6";
-import { sectionHeadingClassName } from "@/components/section-heading.css";
+
 import { SectionLink } from "@/components/section-link";
 import { getCategoriesWithCounts } from "@/features/categories/queries/get-categories-with-counts";
+
 import * as styles from "./browse-by-category.css";
+import { sectionHeadingClassName } from "@/components/section-heading.css";
 
 const PAUSE_INPUT_ID = "pause-categories";
 const ALL_MODELS_HREF = "/3d-models" satisfies Route;
@@ -82,7 +84,7 @@ const BeltCopy = ({
   ));
 
   if (!duplicate) {
-    return <>{items}</>;
+    return items;
   }
 
   return (
@@ -143,9 +145,10 @@ const BrowseByCategorySkeleton = () => (
 const CategoryBand = ({ plates }: { plates: Plate[] }) => {
   const [firstPlate] = plates;
   // One extra line so the track wraps cleanly; its key is distinct, not an index.
-  const captionLines = firstPlate
-    ? [...plates, { ...firstPlate, slug: `${firstPlate.slug}-loop` }]
-    : plates;
+  const captionLines =
+    firstPlate === undefined
+      ? plates
+      : [...plates, { ...firstPlate, slug: `${firstPlate.slug}-loop` }];
 
   return (
     <div className={styles.bandClassName}>
@@ -220,11 +223,15 @@ const BrowseByCategoryContent = async () => {
     slug: category.slug,
   }));
 
+  const sectionStyle = {
+    "--gate-steps": plates.length,
+  } as CSSProperties;
+
   return (
     <section
       aria-labelledby="browse-categories-heading"
       className={styles.sectionClassName}
-      style={{ "--gate-steps": plates.length } as CSSProperties}
+      style={sectionStyle}
     >
       <CategoryHeader />
       <CategoryBand plates={plates} />

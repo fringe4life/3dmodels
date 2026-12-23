@@ -24,7 +24,7 @@ export const getMostLiked = async (): Promise<MostLikedReturn> => {
   const likedSlugs = auth.isAuthenticated
     ? await getLikedSlugsForUser(
         auth.user.id,
-        ranked.map((model) => model.slug),
+        ranked.map((model) => model.slug)
       )
     : null;
 

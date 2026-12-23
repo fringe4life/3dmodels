@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { FaArrowRight } from "react-icons/fa6";
-import { arrowRecipe } from "@/components/arrow-recipe.css";
+
 import {
   MarketingHeroImage,
   MarketingHeroImagePreload,
 } from "@/components/marketing/marketing-hero-image";
-import { sectionHeadingClassName } from "@/components/section-heading.css";
 import { SectionLink } from "@/components/section-link";
 import { BrowseByCategory } from "@/features/categories/components/browse-by-category";
 import { MostLiked } from "@/features/models/components/most-liked";
@@ -18,7 +17,10 @@ import {
   MARKETING_HERO_LEDE_TRANSITION,
   MARKETING_HERO_TITLE_TRANSITION,
 } from "@/lib/marketing-view-transitions";
+
 import * as styles from "./home.css";
+import { arrowRecipe } from "@/components/arrow-recipe.css";
+import { sectionHeadingClassName } from "@/components/section-heading.css";
 
 // Marketing: static shell + Link prefetch={true}. Session deferred via
 // getUser() → navigation() so this route stays statically prerenderable.
@@ -51,7 +53,7 @@ const Home = () => (
         {/* Shared with `/about` — name must stay unique on the document. */}
         <ViewTransition name={MARKETING_HERO_TITLE_TRANSITION}>
           <h1 className={styles.heroTitle} id="home-title">
-            Discover what's possible with 3D Printing
+            Discover what&apos;s possible with 3D Printing
           </h1>
         </ViewTransition>
       </div>

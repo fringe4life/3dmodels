@@ -1,10 +1,12 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import {
   isParserBijective,
   testParseThenSerialize,
   testSerializeThenParse,
 } from "nuqs/testing";
+
 import {
   cursorPaginationParsers,
   searchParamsCache,
@@ -29,8 +31,8 @@ describe("listing search param parsers", () => {
       isParserBijective(
         cursorPaginationParsers.cursor,
         SAMPLE_CURSOR,
-        SAMPLE_CURSOR,
-      ),
+        SAMPLE_CURSOR
+      )
     ).toBe(true);
   });
 
@@ -39,11 +41,11 @@ describe("listing search param parsers", () => {
       isParserBijective(
         cursorPaginationParsers.direction,
         "backward",
-        "backward",
-      ),
+        "backward"
+      )
     ).toBe(true);
     expect(
-      testParseThenSerialize(cursorPaginationParsers.direction, "forward"),
+      testParseThenSerialize(cursorPaginationParsers.direction, "forward")
     ).toBe(true);
   });
 
@@ -63,19 +65,19 @@ describe("listing search param parsers", () => {
     expect(() => testParseThenSerialize(limitParser.limit, "7")).toThrow();
     expect(() => testParseThenSerialize(sortParser.sort, "nope")).toThrow();
     expect(() =>
-      testParseThenSerialize(cursorPaginationParsers.cursor, ""),
+      testParseThenSerialize(cursorPaginationParsers.cursor, "")
     ).toThrow();
     expect(() =>
-      testParseThenSerialize(cursorPaginationParsers.direction, "sideways"),
+      testParseThenSerialize(cursorPaginationParsers.direction, "sideways")
     ).toThrow();
     expect(() =>
-      testParseThenSerialize(cursorPaginationParsers.cursor, "not-a-uuid"),
+      testParseThenSerialize(cursorPaginationParsers.cursor, "not-a-uuid")
     ).toThrow();
     expect(() =>
       testParseThenSerialize(
         cursorPaginationParsers.cursor,
-        "01900000-0000-4000-8000-000000000001",
-      ),
+        "01900000-0000-4000-8000-000000000001"
+      )
     ).toThrow();
   });
 });
@@ -99,7 +101,7 @@ describe("searchParamsCache.parse", () => {
         limit: "20",
         query: "dragon",
         sort: "popular",
-      }),
+      })
     ).toEqual({
       cursor: SAMPLE_CURSOR,
       direction: "backward",
@@ -116,7 +118,7 @@ describe("searchParamsCache.parse", () => {
         direction: "sideways",
         limit: "7",
         sort: "nope",
-      }),
+      })
     ).toEqual({
       cursor: null,
       direction: "forward",

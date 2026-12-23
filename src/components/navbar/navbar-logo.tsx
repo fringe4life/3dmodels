@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+
 import * as styles from "./navbar.css";
 
 const NavbarLogo = () => (
@@ -9,7 +10,7 @@ const NavbarLogo = () => (
         alt="PrintForge Logo"
         className={styles.wordmark}
         height={520}
-        priority
+        preload
         src="/printforge-logo.svg"
         unoptimized
         width={2470}
@@ -18,7 +19,7 @@ const NavbarLogo = () => (
         alt="PrintForge Logo"
         className={styles.icon}
         height={172}
-        priority
+        preload
         src="/printforge-logo-icon.svg"
         unoptimized
         width={199}

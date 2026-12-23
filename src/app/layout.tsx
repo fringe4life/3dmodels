@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+
 import "./index.css";
 import "@/styles/global.css";
 import { ENV } from "varlock/env";
+
 import { ScrollProgress } from "@/components/scroll-progress";
 import { TopLink } from "@/components/top-link";
 import {
@@ -9,6 +11,7 @@ import {
   HERO_IMAGE_SQUARE_SRC,
   HERO_IMAGE_SQUARE_WIDTH,
 } from "@/lib/hero-image";
+
 import * as styles from "./layout.css";
 
 export const maxDuration = 45;

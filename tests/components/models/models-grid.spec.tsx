@@ -1,6 +1,8 @@
 import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it } from "bun:test";
+
 import { cleanup, render, screen } from "@testing-library/react";
+
 import { ModelsGrid } from "../../../src/features/models/components/models-grid";
 
 const model = {
@@ -26,7 +28,7 @@ describe("ModelsGrid", () => {
         isAuthenticated={false}
         models={[model]}
         returnTo="/3d-models"
-      />,
+      />
     );
     expect(screen.getByText("Alpha Model")).toBeDefined();
   });

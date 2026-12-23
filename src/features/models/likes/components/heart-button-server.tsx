@@ -1,8 +1,9 @@
-// biome-ignore lint/correctness/noUndeclaredDependencies: Next compiler alias, not an npm package
 import "server-only";
 import { ViewTransition } from "react";
+
 import { HasAuthSuspense } from "@/lib/auth/has-auth";
 import { sanitiseName } from "@/utils/sanitise-name";
+
 import { DEFAULT_HAS_LIKED } from "../constants";
 import { getHasLikedStatus } from "../dal/like-status";
 import type { HeartButtonAdditionalProps } from "../types";

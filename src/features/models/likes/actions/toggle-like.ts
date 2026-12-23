@@ -2,6 +2,7 @@
 
 import { returnValidationErrors } from "next-safe-action";
 import { maxLength, minLength, object, pipe, string } from "valibot";
+
 import { isModelSlug } from "@/db/utils/model-slug";
 import { toggleLikeForModel } from "@/features/models/likes/dal/toggle-like";
 import { authActionClient, formDataInput } from "@/lib/safe-action";
@@ -11,7 +12,7 @@ const likeSchema = object({
   slug: pipe(
     string(),
     minLength(1, "Model slug is required"),
-    maxLength(255, "Model slug is too long"),
+    maxLength(255, "Model slug is too long")
   ),
 });
 

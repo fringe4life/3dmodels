@@ -13,10 +13,10 @@ name: Bun deps
 
 on:
   pull_request:
-    types: [ opened, synchronize, reopened, ready_for_review ]
-    branches: [ main ]
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
   push:
-    branches: [ main ]
+    branches: [main]
 
 permissions: {}
 
@@ -40,7 +40,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2.2.0
         with:
           # Keep in step with local Bun / @types/bun; fallow.yml may lag.
-          bun-version: "1.4.4"
+          bun-version: "1.5.0"
 
       # Lockfile-only: no need for node_modules or prepare.
       - name: Dedupe check

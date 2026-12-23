@@ -1,5 +1,6 @@
 import type { Route } from "next";
 import { Suspense } from "react";
+
 import { Pagination } from "@/components/pagination/pagination";
 import { PaginationPageSlice } from "@/components/pagination/pagination-page-slice";
 import { PaginationSkeleton } from "@/components/pagination/pagination-skeleton";
@@ -15,10 +16,12 @@ import { listingPaginationHrefs } from "@/features/models/utils/listing-paginati
 import type { IsAuthenticated } from "@/lib/auth/types";
 import type { PaginatedResult } from "@/lib/pagination/types";
 import type { Prettify, SearchParamsProps } from "@/types";
+
 import { ModelsGrid } from "./models-grid";
-import { empty, listing, results } from "./models-grid.css";
 import { ModelsGridHeader } from "./models-grid-header";
 import { ModelsNotFound } from "./models-not-found";
+
+import { empty, listing, results } from "./models-grid.css";
 
 type ModelsViewProps = Prettify<
   SearchParamsProps & {
@@ -44,14 +47,16 @@ const ModelsViewResult = ({
   returnTo,
 }: ModelsViewResultProps) => {
   switch (result.type) {
-    case "error":
+    case "error": {
       throw new Error(result.message);
-    case "empty":
+    }
+    case "empty": {
       if (query) {
         return <ModelsNotFound query={query} />;
       }
       return <p className={empty}>No models found</p>;
-    case "success":
+    }
+    case "success": {
       return (
         <PaginationPageSlice>
           <div className={results}>
@@ -71,8 +76,10 @@ const ModelsViewResult = ({
           </div>
         </PaginationPageSlice>
       );
-    default:
-      throw new Error("Should not happen") as never;
+    }
+    default: {
+      throw new Error("unhandled listing result");
+    }
   }
 };
 

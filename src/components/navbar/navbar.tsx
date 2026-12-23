@@ -1,11 +1,14 @@
 import { ViewTransition } from "react";
+
 import { OfflineBanner } from "@/components/offline-indicator";
+
 import { MOBILE_NAVIGATION_ID } from "./constants";
 import { DesktopNav } from "./desktop-nav";
 import { MobileMenuButton } from "./mobile-menu-button";
 import { MobileNavPopover } from "./mobile-nav-popover";
-import * as styles from "./navbar.css";
 import { NavbarLogo } from "./navbar-logo";
+
+import * as styles from "./navbar.css";
 
 const Navbar = () => (
   <ViewTransition name="main-header">

@@ -1,8 +1,10 @@
 import { globalStyle, style } from "@vanilla-extract/css";
+
+import { MOBILE_NAVIGATION_ID } from "./constants";
+
 import { between } from "../../styles/layout.css";
 import { sprinkles } from "../../styles/sprinkles.css";
 import { vars } from "../../styles/theme.css";
-import { MOBILE_NAVIGATION_ID } from "./constants";
 import { shell } from "./navbar.css";
 
 const { colors, sizes, spacing } = vars;

@@ -1,5 +1,7 @@
 import { ViewTransition } from "react";
+
 import type { Children } from "@/types";
+
 import { enterLeft, enterRight, exitLeft, exitRight } from "./pagination.css";
 
 const PaginationPageSlice = ({ children }: Children) => (

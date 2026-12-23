@@ -1,4 +1,5 @@
 import Image from "next/image";
+
 import {
   HERO_IMAGE_DESKTOP_SIZES,
   HERO_IMAGE_DESKTOP_SRC,

@@ -1,12 +1,14 @@
 import type { Route } from "next";
 import { ViewTransition } from "react";
+
 import type { LimitOption } from "@/components/pagination/pagination-limit-control";
 import { PaginationLimitControl } from "@/components/pagination/pagination-limit-control";
 import { PaginationPageControl } from "@/components/pagination/pagination-page-control";
 import type { PaginationMetadata } from "@/lib/pagination/types";
-import { between } from "@/styles/layout.css";
 import type { Prettify } from "@/types";
+
 import { pageControls } from "./pagination.css";
+import { between } from "@/styles/layout.css";
 
 type PaginationProps = Prettify<
   PaginationMetadata & {

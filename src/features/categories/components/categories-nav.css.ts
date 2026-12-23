@@ -1,4 +1,5 @@
 import { globalStyle, style } from "@vanilla-extract/css";
+
 import { vars } from "@/styles/theme.css";
 
 // The wide chip row scrolls inside the nav, not the page.

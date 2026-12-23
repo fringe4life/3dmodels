@@ -2,10 +2,12 @@
 
 import { useStateAction } from "next-safe-action/hooks";
 import { FaSignOutAlt } from "react-icons/fa";
+
 import { FormError } from "@/components/form/form-error";
 import { PendingButton } from "@/components/pending-button";
 import { signOutAction } from "@/lib/auth/sign-out-action";
 import type { Children } from "@/types";
+
 import * as styles from "./auth.css";
 
 type AuthButtonsProps = Children & {

@@ -13,10 +13,9 @@
  * 6. Every relative link in README.md and CONTRIBUTING.md resolves.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const root = resolve(import.meta.dirname, "../..");
 const lineCap = 150;
 const contributingCaps = { chars: 1500, lines: 15 };
 const agentsCaps = { chars: 3000, lines: 25 };
@@ -36,7 +35,7 @@ const readmeLines = readmeSize.lines;
 
 if (readmeLines > lineCap) {
   failures.push(
-    `README.md is ${readmeLines} lines; the cap is ${lineCap}. Move the detail into docs/ instead of growing the front door.`,
+    `README.md is ${readmeLines} lines; the cap is ${lineCap}. Move the detail into docs/ instead of growing the front door.`
   );
 }
 
@@ -45,13 +44,13 @@ const contributingSize = sizeOf("CONTRIBUTING.md");
 if (contributingSize) {
   if (contributingSize.lines > contributingCaps.lines) {
     failures.push(
-      `CONTRIBUTING.md is ${contributingSize.lines} lines; the cap is ${contributingCaps.lines}. Move the detail into the doc that owns it — DESIGN.md, docs/VARLOCK.md, an ADR under docs/adr/, or .github/workflows/README.md. Commands belong in package.json scripts and pre-commit gates in lint-staged.config.ts, not in prose. Leave a pointer behind.`,
+      `CONTRIBUTING.md is ${contributingSize.lines} lines; the cap is ${contributingCaps.lines}. Move the detail into the doc that owns it — DESIGN.md, docs/VARLOCK.md, an ADR under docs/adr/, or .github/workflows/README.md. Commands belong in package.json scripts and pre-commit gates in lint-staged.config.ts, not in prose. Leave a pointer behind.`
     );
   }
 
   if (contributingSize.chars > contributingCaps.chars) {
     failures.push(
-      `CONTRIBUTING.md is ${contributingSize.chars} characters; the cap is ${contributingCaps.chars}. Same rule: move the detail into its owning doc and keep the pointer.`,
+      `CONTRIBUTING.md is ${contributingSize.chars} characters; the cap is ${contributingCaps.chars}. Same rule: move the detail into its owning doc and keep the pointer.`
     );
   }
 }
@@ -61,13 +60,13 @@ const agentsSize = sizeOf("AGENTS.md");
 if (agentsSize) {
   if (agentsSize.lines > agentsCaps.lines) {
     failures.push(
-      `AGENTS.md is ${agentsSize.lines} lines; the cap is ${agentsCaps.lines}. It routes, it does not explain: move the detail into the doc a row points at, or into a skill under .agents/skills/.`,
+      `AGENTS.md is ${agentsSize.lines} lines; the cap is ${agentsCaps.lines}. It routes, it does not explain: move the detail into the doc a row points at, or into a skill under .agents/skills/.`
     );
   }
 
   if (agentsSize.chars > agentsCaps.chars) {
     failures.push(
-      `AGENTS.md is ${agentsSize.chars} characters; the cap is ${agentsCaps.chars}. Same rule: shorten the row or move the detail behind its pointer.`,
+      `AGENTS.md is ${agentsSize.chars} characters; the cap is ${agentsCaps.chars}. Same rule: shorten the row or move the detail behind its pointer.`
     );
   }
 }
@@ -87,7 +86,7 @@ for (const { name, order } of markers) {
 
   if (starts !== 1 || ends !== 1) {
     failures.push(
-      `${name} must appear exactly once as a start/end pair (found ${starts} start, ${ends} end).`,
+      `${name} must appear exactly once as a start/end pair (found ${starts} start, ${ends} end).`
     );
     continue;
   }
@@ -104,37 +103,38 @@ for (const { name, order } of markers) {
 }
 
 if (found.length === markers.length) {
-  const [first, second] = [...found].sort((a, b) => a.order - b.order);
+  const [first, second] = found.toSorted((a, b) => a.order - b.order);
   if (first.startAt > second.startAt) {
     failures.push(
-      `${first.name} must appear before ${second.name} in README.md.`,
+      `${first.name} must appear before ${second.name} in README.md.`
     );
   } else if (first.endAt > second.startAt) {
     // Each generator replaces its own span, so an overlap would let one reset
     // erase part of the other.
     failures.push(
-      `The ${first.name} block overlaps the ${second.name} block; each generator must own a separate span.`,
+      `The ${first.name} block overlaps the ${second.name} block; each generator must own a separate span.`
     );
   }
 }
 
-const versionBlock = readme.match(
-  /<!-- readme-version:start -->(?<body>[\s\S]*?)<!-- readme-version:end -->/u,
-);
+const versionBlock =
+  /<!-- readme-version:start -->(?<body>[\s\S]*?)<!-- readme-version:end -->/u.exec(
+    readme
+  );
 
 if (versionBlock) {
   const banner = versionBlock.groups?.body.match(
-    /\*\*Version:\*\*\s*`(?<version>[^`]+)`/u,
+    /\*\*Version:\*\*\s*`(?<version>[^`]+)`/u
   );
   const { version } = JSON.parse(read("package.json"));
 
   if (!banner?.groups) {
     failures.push(
-      "The readme-version block has no `**Version:** `x.y.z`` line; the generator owns that text.",
+      "The readme-version block has no `**Version:** `x.y.z`` line; the generator owns that text."
     );
   } else if (banner.groups.version !== version) {
     failures.push(
-      `readme-version says ${banner.groups.version}, package.json says ${version}. Run the version generator instead of editing the block.`,
+      `readme-version says ${banner.groups.version}, package.json says ${version}. Run the version generator instead of editing the block.`
     );
   }
 }
@@ -180,7 +180,7 @@ for (const note of notes) {
 console.log(`README checks passed (${summary}).`);
 
 function read(file) {
-  return readFileSync(resolve(root, file), "utf8");
+  return readFileSync(resolve(root, file), "utf-8");
 }
 
 /** Line and character count, or null when the file is absent. */

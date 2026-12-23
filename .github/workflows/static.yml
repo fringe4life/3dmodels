@@ -9,9 +9,9 @@ name: Static
 
 on:
   pull_request:
-    types: [ opened, synchronize, reopened, ready_for_review ]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: [ main ]
+    branches: [main]
 
 permissions: {}
 
@@ -31,7 +31,7 @@ jobs:
     # The required-check context on `main`; README checks also has a `checks` job.
     name: Static
     runs-on: ubuntu-24.04-firewall
-    # Install, lint, typegen + tsc, then the suite.
+    # Install, lint, typegen + bun check --no-script, then the suite.
     timeout-minutes: 30
     permissions:
       contents: read
@@ -43,7 +43,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2.2.0
         with:
           # Keep in step with bun-deps.yml.
-          bun-version: "1.4.4"
+          bun-version: "1.5.0"
 
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts

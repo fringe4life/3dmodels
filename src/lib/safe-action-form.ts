@@ -10,7 +10,7 @@ interface EchoableFormField {
  */
 const lastNonSecretFormValue = (
   input: unknown,
-  field: EchoableFormField,
+  field: EchoableFormField
 ): string | undefined => {
   if (field.type === "password" || !(input instanceof FormData)) {
     return undefined;
