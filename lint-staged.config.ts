@@ -44,8 +44,9 @@ const adrChecks = () => ["bun run adr:check"];
 /**
  * The blueprint's naming rules, executable (#305): slots versus sub-features,
  * the queries/dal viewer line, shared code reaching into a feature, and the
- * action error lane. Function form because the check walks the tree — a
- * per-file run would report the same thing once per file.
+ * action error lane — plus component specs mocking `src/lib` by string (#362).
+ * Function form because the check walks the tree — a per-file run would report
+ * the same thing once per file.
  */
 const featureChecks = () => ["bun run features:check"];
 

@@ -47,9 +47,10 @@ const SHARED = /^src\/(?:components|lib)\//u;
 /** A kernel write living beside the session it ends. */
 const LIB_ACTION = /^src\/lib\/.*-action\.ts$/u;
 
-/** A `mock.module` / `vi.mock` call naming `src/lib`, by alias or path. */
-const LIB_MOCK =
-  /\b(?:mock\.module|vi\.mock)\(\s*["'](?<specifier>@\/lib(?:\/[^"']*)?|[^"']*\bsrc\/lib\/[^"']*)["']/gu;
+/** A `mock.module` / `vi.mock` / `jest.mock` call naming `src/lib`, by alias or path. */
+const MOCK_CALL = String.raw`\b(?:mock\.module|(?:vi|jest)\.(?:mock|doMock))\(\s*`;
+const LIB_SPECIFIER = String.raw`["'](?<specifier>@\/lib(?:\/[^"']*)?|[^"']*\bsrc\/lib\/[^"']*)["']`;
+const LIB_MOCK = new RegExp(MOCK_CALL + LIB_SPECIFIER, "gu");
 
 const RULES = [
   {
