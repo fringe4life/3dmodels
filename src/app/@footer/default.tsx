@@ -1,12 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
+
 import {
   MOBILE_SIGN_IN_LINK,
   PRIMARY_NAV_LINKS,
 } from "@/components/navbar/constants";
 import { HasAuthSuspense } from "@/lib/auth/has-auth";
 import { getCurrentYear } from "@/lib/date";
+
 import * as styles from "./footer.css";
 
 const FooterDefault = async () => {

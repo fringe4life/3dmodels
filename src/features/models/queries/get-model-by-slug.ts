@@ -1,12 +1,13 @@
 import { eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
+
 import { db } from "@/db";
 import type { Model } from "@/db/schema/models";
 import { categories, models } from "@/db/schema/models";
 import type { ModelSlug } from "@/db/types";
 import type { Prettify } from "@/types";
-import { tryCatch } from "@/utils/try-catch";
+import { tryCatch, unwrap } from "@/utils/try-catch";
 
 /**
  * Detail row for one model. The category label comes from the joined
@@ -25,7 +26,7 @@ export const getModelBySlug = cache(
     cacheTag("models", `model-${slug}`);
     cacheLife("max");
 
-    const { data, error } = await tryCatch(() =>
+    const result = await tryCatch(() =>
       db
         .select({
           categoryDisplayName: categories.displayName,
@@ -39,13 +40,13 @@ export const getModelBySlug = cache(
         .from(models)
         .innerJoin(categories, eq(models.categorySlug, categories.slug))
         .where(eq(models.slug, slug))
-        .limit(1),
+        .limit(1)
     );
-    const [model] = data ?? [];
-    if (error || !model) {
+    const [model] = unwrap(result, "Model not found");
+    if (model === undefined) {
       throw new Error("Model not found");
     }
 
     return model;
-  },
+  }
 );

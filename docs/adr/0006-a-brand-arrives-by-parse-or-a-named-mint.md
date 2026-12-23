@@ -11,14 +11,14 @@ The database layer is in scope and deliberately not in question: a `.$type<UserI
 
 ## The inventory
 
-| Site                                            | Brand          | Asserted from                     | What makes it hold                                                                                 | Kind                                |
-| ----------------------------------------------- | -------------- | --------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `db/utils/category-slug.ts` `toCategorySlug`    | `CategorySlug` | `Category["slug"]`                | The parameter type is the ten-literal union; no other value compiles                               | type-level bridge, no runtime claim |
-| `db/utils/model-slug.ts` `toModelSlug`          | `ModelSlug`    | `slugify()` output, database rows | `slugify` under `MODEL_SLUGIFY_OPTIONS` is the definition of the value (#326)                      | package contract                    |
-| `db/utils/model-id.ts` `createId`               | `ModelId`      | `uuidv7()`                        | RFC 9562 generator; `modelIdSchema` accepts nothing that is not a v7 uuid                          | parse                               |
-| `db/utils/user-id.ts` `toUserId`                | `UserId`       | `session.user.id`                 | Nothing verifies it. Better Auth owns the shape                                                    | **assertion, deliberate**           |
-| `db/schema/{models,likes,auth}.ts` `.$type<>()` | all four       | Drizzle driver output             | The write path validated the value                                                                 | trusted column                      |
-| `db/seed.ts` `toModelSlug(rest.slug)`           | `ModelSlug`    | seed drafts                       | Each draft is `slugify(name, MODEL_SLUGIFY_OPTIONS)`; pinned by `tests/unit/db/model-slug.spec.ts` | package contract                    |
+| Site | Brand | Asserted from | What makes it hold | Kind |
+| --- | --- | --- | --- | --- |
+| `db/utils/category-slug.ts` `toCategorySlug` | `CategorySlug` | `Category["slug"]` | The parameter type is the ten-literal union; no other value compiles | type-level bridge, no runtime claim |
+| `db/utils/model-slug.ts` `toModelSlug` | `ModelSlug` | `slugify()` output, database rows | `slugify` under `MODEL_SLUGIFY_OPTIONS` is the definition of the value (#326) | package contract |
+| `db/utils/model-id.ts` `createId` | `ModelId` | `uuidv7()` | RFC 9562 generator; `modelIdSchema` accepts nothing that is not a v7 uuid | parse |
+| `db/utils/user-id.ts` `toUserId` | `UserId` | `session.user.id` | Nothing verifies it. Better Auth owns the shape | **assertion, deliberate** |
+| `db/schema/{models,likes,auth}.ts` `.$type<>()` | all four | Drizzle driver output | The write path validated the value | trusted column |
+| `db/seed.ts` `toModelSlug(rest.slug)` | `ModelSlug` | seed drafts | Each draft is `slugify(name, MODEL_SLUGIFY_OPTIONS)`; pinned by `tests/unit/db/model-slug.spec.ts` | package contract |
 
 `src/features/models/sort.ts` was a sixth and does not survive this. `Sort` branded the three `SORT_VALUES`, and `toSort(value as Sort)` minted it from a `SortList` that nuqs had already narrowed with `parseAsStringLiteral`. The brand added no vocabulary — `SortList` is a closed union, so a plain `string` could never reach it — while costing three casts, a `biome-ignore` in `get-models-list.ts` for switch cases the branded type confused, and a runtime Valibot import in `models-sort-controls.tsx`, which is a client component. It is now `SortList` everywhere, `isSortList` lives in `features/models/utils/is-sort-list.ts`, and the sort brand no longer drags Valibot into that client component. Valibot still arrives there by a different path — `listingHref` → `searchParamsParsers` → `parseModelId` — which is a bundle-boundary fix of its own, not this brand's.
 

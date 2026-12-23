@@ -1,11 +1,14 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
-import { arrowRecipe } from "@/components/arrow-recipe.css";
-import { buttonRecipe } from "@/components/button-recipe.css";
+
 import type { PaginationMetadata } from "@/lib/pagination/types";
 import type { Prettify } from "@/types";
+
 import { PaginationButton } from "./pagination-button";
+
+import { arrowRecipe } from "@/components/arrow-recipe.css";
+import { buttonRecipe } from "@/components/button-recipe.css";
 
 type PaginationPageControlProps = Prettify<
   PaginationMetadata & {

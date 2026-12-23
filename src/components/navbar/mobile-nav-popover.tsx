@@ -1,7 +1,8 @@
 import { PRIMARY_NAV_LINKS } from "./constants";
-import * as styles from "./mobile-nav.css";
 import { MobileNavLink } from "./mobile-nav-link";
 import { NavbarAuthSlot } from "./navbar-auth-slot";
+
+import * as styles from "./mobile-nav.css";
 
 interface MobileNavPopoverProps {
   navigationId: string;

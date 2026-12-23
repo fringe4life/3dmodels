@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { FaHeart } from "react-icons/fa6";
-import { buttonRecipe } from "@/components/button-recipe.css";
+
 import { FieldError } from "@/components/form/field-errors";
 import { HeartButtonCount } from "@/features/models/likes/components/heart-button-count";
 import { useHeartLike } from "@/features/models/likes/hooks/use-heart-like";
@@ -14,12 +14,15 @@ import type {
 import type { IsAuthenticated } from "@/lib/auth/types";
 import type { Prettify } from "@/types";
 import { sanitiseName } from "@/utils/sanitise-name";
+
+import { HeartSignInHint, heartAnchorStyle } from "./heart-sign-in-hint";
+
 import {
   heartButtonRecipe,
   heartGuestRootClassName,
   heartIcon,
 } from "./heart-button.css";
-import { HeartSignInHint, heartAnchorStyle } from "./heart-sign-in-hint";
+import { buttonRecipe } from "@/components/button-recipe.css";
 
 export type HeartButtonClientProps = Prettify<
   HeartButtonAdditionalProps & HasLiked & IsAuthenticated

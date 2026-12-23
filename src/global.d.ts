@@ -3,7 +3,6 @@
 import type { HTMLAttributes } from "react";
 
 declare module "react" {
-  // biome-ignore lint/style/noNamespace: React's JSX types are namespace-based.
   namespace JSX {
     interface IntrinsicElements {
       selectedcontent: HTMLAttributes<HTMLElement>;

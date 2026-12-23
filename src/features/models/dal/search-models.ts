@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { cacheSignal } from "react";
+
 import { ABORT_TIMEOUT_MS } from "@/constants";
 import type { CategorySlug } from "@/db/types";
 import type { SortList } from "@/features/models/constants";
@@ -21,7 +22,7 @@ export const searchModels = async (
   query: Exclude<Maybe<string>, null>,
   pagination: QueryPagination,
   sort: SortList,
-  category?: CategorySlug,
+  category?: CategorySlug
 ): Promise<
   RawPaginatedResult<ModelWithCategory> & { pagination: PaginationType }
 > => {
@@ -36,7 +37,7 @@ export const searchModels = async (
 
   const signal = toCombinedAbortSignal(
     cacheSignal(),
-    AbortSignal.timeout(ABORT_TIMEOUT_MS),
+    AbortSignal.timeout(ABORT_TIMEOUT_MS)
   );
 
   return await withAbort(
@@ -46,9 +47,9 @@ export const searchModels = async (
         direction: pagination.cursor ? pagination.direction : DEFAULT_DIRECTION,
         limit: pagination.limit,
       },
-      getPage: () =>
-        getModelsList({ category, pagination, searchPattern, sort }),
+      getPage: async () =>
+        await getModelsList({ category, pagination, searchPattern, sort }),
     }),
-    signal,
+    signal
   );
 };

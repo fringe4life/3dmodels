@@ -1,8 +1,10 @@
 import { FaSignInAlt } from "react-icons/fa";
-import { buttonRecipe } from "@/components/button-recipe.css";
+
 import { NavLink } from "@/components/nav-link/nav-link";
-import { visuallyHidden } from "@/styles/layout.css";
+
 import * as styles from "./auth.css";
+import { buttonRecipe } from "@/components/button-recipe.css";
+import { visuallyHidden } from "@/styles/layout.css";
 
 const SignInNavLink = () => (
   <NavLink

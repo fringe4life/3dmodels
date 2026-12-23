@@ -1,4 +1,5 @@
 import { safeParse } from "valibot";
+
 import { categorySlugSchema } from "@/db/brand-schemas/category-slug";
 import type { CategorySlug } from "@/db/types";
 

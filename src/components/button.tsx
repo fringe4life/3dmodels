@@ -1,4 +1,5 @@
 import type { Ref } from "react";
+
 import type { ButtonVariantProps } from "./button-recipe.css";
 import { buttonRecipe } from "./button-recipe.css";
 
@@ -20,8 +21,8 @@ const Button = ({
   <button
     className={`${buttonRecipe({ density, size, variant })} ${className}`}
     ref={ref}
-    type={type}
     {...props}
+    type={type === "submit" || type === "reset" ? type : "button"}
   >
     {children}
   </button>

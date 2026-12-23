@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/performance/useTopLevelRegex: test */
 import { expect, test } from "@playwright/test";
 
 test("login then logout (Better Auth)", async ({ page }) => {

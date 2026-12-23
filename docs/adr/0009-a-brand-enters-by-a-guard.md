@@ -10,12 +10,12 @@ Four brands exist: `ModelId`, `ModelSlug`, `CategorySlug`, `UserId`. Each arrive
 
 ## The inventory
 
-| Brand          | Comes from                              | Guard                                                       | On failure                              |
-| -------------- | --------------------------------------- | ----------------------------------------------------------- | --------------------------------------- |
-| `ModelId`      | a cursor, a route segment               | `parseModelId` — `regex(UUID_V7_REGEX)`                     | `undefined`; the caller shows no cursor |
-| `ModelSlug`    | a route segment, seed drafts, `slugify` | `isModelSlug`, `parseModelSlugOrThrow` — `MODEL_SLUG_REGEX` | `false`; the page 404s, the seed throws |
-| `CategorySlug` | a route segment, `CATEGORIES`           | `isCategorySlug`, `parseCategorySlugOrThrow` — `picklist`   | `notFound()`; the seed throws           |
-| `UserId`       | `session.user.id`                       | `parseUserId` — non-empty                                   | reads as unauthenticated                |
+| Brand | Comes from | Guard | On failure |
+| --- | --- | --- | --- |
+| `ModelId` | a cursor, a route segment | `parseModelId` — `regex(UUID_V7_REGEX)` | `undefined`; the caller shows no cursor |
+| `ModelSlug` | a route segment, seed drafts, `slugify` | `isModelSlug`, `parseModelSlugOrThrow` — `MODEL_SLUG_REGEX` | `false`; the page 404s, the seed throws |
+| `CategorySlug` | a route segment, `CATEGORIES` | `isCategorySlug`, `parseCategorySlugOrThrow` — `picklist` | `notFound()`; the seed throws |
+| `UserId` | `session.user.id` | `parseUserId` — non-empty | reads as unauthenticated |
 
 `createId` is the one mint: it parses `uuidv7()` before the id leaves, and is `server-only` because it holds the generator.
 

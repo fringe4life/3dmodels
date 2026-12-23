@@ -3,9 +3,11 @@
 import { useStateAction } from "next-safe-action/hooks";
 import { ViewTransition } from "react";
 import { FaGithub } from "react-icons/fa6";
+
 import { Button } from "@/components/button";
 import { FormError } from "@/components/form/form-error";
 import { signInGithubAction } from "@/features/auth/actions/sign-in-github";
+
 import * as styles from "./auth.css";
 
 const SignInButton = () => {

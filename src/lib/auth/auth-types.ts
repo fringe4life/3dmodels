@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUndeclaredDependencies: Next compiler alias, not an npm package
 import "server-only";
 import type { UserId } from "@/db/types";
 import type { auth } from "@/lib/auth";

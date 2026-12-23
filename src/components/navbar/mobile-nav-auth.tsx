@@ -1,10 +1,13 @@
 import { FaSignInAlt } from "react-icons/fa";
+
 import { HasAuthSuspense } from "@/lib/auth/has-auth";
+
 import { AuthButtons } from "./auth-buttons";
 import { Avatar } from "./avatar";
 import { MOBILE_SIGN_IN_LINK } from "./constants";
-import * as styles from "./mobile-nav.css";
 import { MobileNavLink } from "./mobile-nav-link";
+
+import * as styles from "./mobile-nav.css";
 
 const MobileSignInLink = () => (
   <MobileNavLink

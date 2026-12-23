@@ -16,7 +16,7 @@ const paginateItems = async <T>({
 }: RawPaginationAccess<T>): Promise<
   RawPaginatedResult<T> & { pagination: PaginationType }
 > => {
-  const { data } = await tryCatch(() => getPage());
+  const { data } = await tryCatch(async () => await getPage());
   return data ?? { items: undefined, pagination: fallbackPagination };
 };
 

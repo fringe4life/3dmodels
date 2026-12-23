@@ -1,9 +1,9 @@
-/** biome-ignore-all lint/suspicious/useAwait: test */
-/** biome-ignore-all lint/performance/useTopLevelRegex: test */
 import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+
 import SignInPage from "../../../src/app/(auth)/signin/page";
 
 afterEach(() => {
@@ -90,7 +90,7 @@ describe("SignInPage (Better Auth flow)", () => {
     await user.click(screen.getByRole("button", { name: /^sign in$/iu }));
 
     expect((await screen.findByTestId("form-error")).textContent).toMatch(
-      /invalid email or password/iu,
+      /invalid email or password/iu
     );
 
     await user.clear(emailInput);

@@ -1,6 +1,9 @@
 import { ViewTransition } from "react";
+
 import type { Children, Prettify } from "@/types";
+
 import type { CategoryName } from "../types";
+
 import { enterBlock, exitBlock } from "./categories-nav.css";
 
 type CategoriesBlockTransitionProps = Prettify<CategoryName & Children>;

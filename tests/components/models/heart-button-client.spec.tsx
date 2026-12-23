@@ -1,8 +1,9 @@
-/** biome-ignore-all lint/performance/useTopLevelRegex: test */
 import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+
 import { toggleLike } from "../../../src/features/models/likes/actions/toggle-like";
 import { HeartButtonClient } from "../../../src/features/models/likes/components/heart-button-client";
 
@@ -32,7 +33,7 @@ describe("HeartButtonClient", () => {
         likes={2}
         slug="m1"
         toggleAction={toggleLike}
-      />,
+      />
     );
     const btn = screen.getByRole("button", { name: /^like this model$/iu });
     expect(btn).toBeDefined();
@@ -49,7 +50,7 @@ describe("HeartButtonClient", () => {
         {...baseProps}
         isAuthenticated={false}
         toggleAction={toggleAction}
-      />,
+      />
     );
 
     const signInLink = screen.getByRole("link", {
@@ -58,7 +59,7 @@ describe("HeartButtonClient", () => {
     expect(signInLink.getAttribute("href")).toBe("/signin");
     expect(signInLink.hasAttribute("disabled")).toBe(false);
     expect(
-      screen.queryByRole("button", { name: /^sign in to like this model$/iu }),
+      screen.queryByRole("button", { name: /^sign in to like this model$/iu })
     ).toBeNull();
 
     const hint = document.querySelector("[popover='hint']");
@@ -76,7 +77,7 @@ describe("HeartButtonClient", () => {
       data: { hasLiked: boolean; likes: number };
     }>();
     const toggleAction = vi.fn(
-      (_prev: unknown, _formData: FormData) => deferred.promise,
+      (_prev: unknown, _formData: FormData) => deferred.promise
     );
 
     render(
@@ -85,7 +86,7 @@ describe("HeartButtonClient", () => {
         disableTransition={true}
         isAuthenticated={true}
         toggleAction={toggleAction}
-      />,
+      />
     );
 
     const button = screen.getByRole("button", { name: /^like this model$/iu });
@@ -125,11 +126,11 @@ describe("HeartButtonClient", () => {
         disableTransition={true}
         isAuthenticated={true}
         toggleAction={toggleAction}
-      />,
+      />
     );
 
     await user.click(
-      screen.getByRole("button", { name: /^like this model$/iu }),
+      screen.getByRole("button", { name: /^like this model$/iu })
     );
 
     await waitFor(() => {

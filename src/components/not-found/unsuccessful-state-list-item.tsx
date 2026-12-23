@@ -1,5 +1,6 @@
 import type { GenericListItemKey } from "@/components/generic-component";
 import type { Prettify } from "@/types";
+
 import * as styles from "./unsuccessful-state.css";
 
 export type UnsuccessfulStateListItemProps = Prettify<

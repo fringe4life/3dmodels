@@ -10,44 +10,61 @@ const orderByForSort = (sort: SortList, direction: Direction = "forward") => {
   const reverse = isReversed(direction);
 
   switch (sort) {
-    case "popular":
+    case "popular": {
       return reverse
         ? ([asc(models.likes), asc(models.id)] as const)
         : ([desc(models.likes), desc(models.id)] as const);
-    case "recent":
+    }
+    case "recent": {
       return reverse
         ? ([asc(models.dateAdded), asc(models.id)] as const)
         : ([desc(models.dateAdded), desc(models.id)] as const);
-    default:
+    }
+    case "alphabetic": {
       return reverse
         ? ([desc(models.name), desc(models.id)] as const)
         : ([asc(models.name), asc(models.id)] as const);
+    }
+    default: {
+      return sort satisfies never;
+    }
   }
 };
 
 const sortColumnForSort = (sort: SortList) => {
   switch (sort) {
-    case "popular":
+    case "popular": {
       return models.likes;
-    case "recent":
+    }
+    case "recent": {
       return models.dateAdded;
-    default:
+    }
+    case "alphabetic": {
       return models.name;
+    }
+    default: {
+      return sort satisfies never;
+    }
   }
 };
 
 const sortDirectionForSort = (
   sort: SortList,
-  direction: Direction = "forward",
+  direction: Direction = "forward"
 ): SortDirection => {
   const reverse = isReversed(direction);
 
   switch (sort) {
     case "popular":
-    case "recent":
+    case "recent": {
       return reverse ? "asc" : "desc";
-    default:
+    }
+    case "alphabetic": {
       return reverse ? "desc" : "asc";
+    }
+    default: {
+      return sort satisfies never;
+    }
   }
 };
 

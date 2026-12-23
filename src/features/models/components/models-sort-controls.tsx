@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+
 import { SeedSortLinks } from "@/components/scripts/seed-sort-links";
 import type { SortList } from "@/features/models/constants";
 import {
@@ -16,9 +17,11 @@ import {
   useSyncSearchParamValue,
 } from "@/hooks/use-sync-search-param";
 import { resetPager } from "@/lib/listing-url";
-import { visuallyHidden } from "@/styles/layout.css";
-import { sortControls } from "./models-grid.css";
+
 import { SortOption } from "./sort-option";
+
+import { sortControls } from "./models-grid.css";
+import { visuallyHidden } from "@/styles/layout.css";
 
 const ModelsSortControls = () => {
   const pathname = usePathname();

@@ -1,5 +1,6 @@
 import type { NavLinkProps } from "./nav-link";
 import { NavLink } from "./nav-link";
+
 import * as styles from "./nav-link.css";
 
 type NavLinkListItemProps = NavLinkProps & {

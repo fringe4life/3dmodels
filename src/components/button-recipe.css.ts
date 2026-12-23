@@ -1,6 +1,7 @@
 import type { StyleRule } from "@vanilla-extract/css";
 import type { RecipeVariants } from "@vanilla-extract/recipes";
 import { recipe } from "@vanilla-extract/recipes";
+
 import { vars } from "../styles/theme.css";
 
 const { colors, spacing, sizes, fontSizes, radii } = vars;

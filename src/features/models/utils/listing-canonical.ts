@@ -12,6 +12,7 @@
 import type { Route } from "next";
 import type { SearchParams } from "nuqs/server";
 import { createLoader } from "nuqs/server";
+
 import { searchParamsParsers } from "@/features/models/search-params";
 import { listingHref } from "@/features/models/utils/listing-serialize";
 
@@ -24,7 +25,7 @@ const loadListingCanonicalSearchParams = createLoader(searchParamsParsers);
  */
 export const canonicalPathForListing = async (
   pathname: Route,
-  searchParams: Promise<SearchParams>,
+  searchParams: Promise<SearchParams>
 ): Promise<Route> => {
   const values = await loadListingCanonicalSearchParams(searchParams);
   return listingHref(pathname, values);

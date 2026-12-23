@@ -1,5 +1,6 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import {
   modelDetailHref,
   resolveBackHref,
@@ -30,12 +31,12 @@ describe("toListingRoute", () => {
 
     it("normalizes absolute URL that only matches the parse base to a relative path", () => {
       expect(toListingRoute("http://local.invalid/3d-models")).toBe(
-        "/3d-models",
+        "/3d-models"
       );
       expect(
         toListingRoute(
-          "http://local.invalid/3d-models/categories/art?cursor=abc",
-        ),
+          "http://local.invalid/3d-models/categories/art?cursor=abc"
+        )
       ).toBe("/3d-models/categories/art?cursor=abc");
     });
   });
@@ -102,7 +103,7 @@ describe("toListingRoute", () => {
   it("keeps listing path when query contains an external URL as a value (not the target)", () => {
     // Query values are not navigation targets; path stays on listing.
     expect(toListingRoute("/3d-models?from=https://evil.com")).toBe(
-      "/3d-models?from=https://evil.com",
+      "/3d-models?from=https://evil.com"
     );
   });
 });
@@ -110,19 +111,19 @@ describe("toListingRoute", () => {
 describe("resolveBackHref", () => {
   it("sanitizes raw from via toListingRoute", async () => {
     await expect(
-      resolveBackHref(Promise.resolve({ from: "//evil.com" })),
+      resolveBackHref(Promise.resolve({ from: "//evil.com" }))
     ).resolves.toBe(DEFAULT_LISTING_HREF);
 
     await expect(
       resolveBackHref(
-        Promise.resolve({ from: "/3d-models/categories/art?cursor=abc" }),
-      ),
+        Promise.resolve({ from: "/3d-models/categories/art?cursor=abc" })
+      )
     ).resolves.toBe("/3d-models/categories/art?cursor=abc");
   });
 
   it("defaults when from is missing", async () => {
     await expect(resolveBackHref(Promise.resolve({}))).resolves.toBe(
-      DEFAULT_LISTING_HREF,
+      DEFAULT_LISTING_HREF
     );
   });
 });
@@ -142,14 +143,14 @@ describe("modelDetailHref", () => {
     expect(modelDetailHref("a?b", "/3d-models")).toBe(DEFAULT_LISTING_HREF);
     expect(modelDetailHref("a#b", "/3d-models")).toBe(DEFAULT_LISTING_HREF);
     expect(modelDetailHref("foo%2Fbar", "/3d-models")).toBe(
-      DEFAULT_LISTING_HREF,
+      DEFAULT_LISTING_HREF
     );
     expect(modelDetailHref("a%3Fb", "/3d-models")).toBe(DEFAULT_LISTING_HREF);
     expect(modelDetailHref("caf%C3%A9", "/3d-models")).toBe(
-      DEFAULT_LISTING_HREF,
+      DEFAULT_LISTING_HREF
     );
     expect(modelDetailHref("Cool-Model", "/3d-models")).toBe(
-      DEFAULT_LISTING_HREF,
+      DEFAULT_LISTING_HREF
     );
     expect(modelDetailHref("a--b", "/3d-models")).toBe(DEFAULT_LISTING_HREF);
     expect(modelDetailHref("", "/3d-models")).toBe(DEFAULT_LISTING_HREF);

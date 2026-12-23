@@ -15,5 +15,5 @@ export const proxy = async (request: NextRequest) => {
 };
 
 export const config = {
-  matcher: ["/signin", "/signup"], // Specify the routes the middleware applies to
+  matcher: ["/signin", "/signup"],
 };

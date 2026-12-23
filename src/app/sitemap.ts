@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { ENV } from "varlock/env";
+
 import { getAllCategorySlugs } from "@/features/categories/queries/get-all-category-slugs";
 import { getAllModelSlugs } from "@/features/models/queries/get-all-model-slugs";
 
@@ -42,7 +43,7 @@ async function getSitemapEntries(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       priority: 0.8,
       url: `${ENV.NEXT_PUBLIC_SITE_URL}/3d-models/${slug}`,
-    }),
+    })
   );
 
   const categoryEntries: MetadataRoute.Sitemap = categoryRows.map(
@@ -51,12 +52,13 @@ async function getSitemapEntries(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       priority: 0.7,
       url: `${ENV.NEXT_PUBLIC_SITE_URL}/3d-models/categories/${categoryName}`,
-    }),
+    })
   );
 
   return [...staticEntries, ...modelEntries, ...categoryEntries];
 }
 
-const sitemap = async (): Promise<MetadataRoute.Sitemap> => getSitemapEntries();
+const sitemap = async (): Promise<MetadataRoute.Sitemap> =>
+  await getSitemapEntries();
 
 export default sitemap;

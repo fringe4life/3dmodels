@@ -27,7 +27,7 @@
       ]
     }
   ],
-  "ignorePatterns": ["doctor.config.ts"],
+  "ignorePatterns": ["doctor.config.ts", "oxfmt.config.ts", "oxlint.config.ts"],
   "ignoreDependencies": ["next-devtools-mcp"],
   "duplicates": {
     "enabled": true,

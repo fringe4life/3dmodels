@@ -1,17 +1,16 @@
-/** biome-ignore-all lint/suspicious/noExplicitAny: documentation code */
 import { auth } from "@/lib/auth";
 
 let _schema: ReturnType<typeof auth.api.generateOpenAPISchema>;
 
-const getSchema = () => {
+const getSchema = async () => {
   _schema ??= auth.api.generateOpenAPISchema();
-  return _schema;
+  return await _schema;
 };
 
 export const OpenAPI = {
   components: getSchema().then(({ components }) => components) as Promise<any>,
-  getPaths: (prefix = "/auth/api") =>
-    getSchema().then(({ paths }) => {
+  getPaths: async (prefix = "/auth/api") =>
+    await (getSchema().then(({ paths }) => {
       const reference: typeof paths = Object.create(null);
 
       for (const path of Object.keys(paths)) {
@@ -26,5 +25,5 @@ export const OpenAPI = {
       }
 
       return reference;
-    }) as Promise<any>,
+    }) as Promise<any>),
 } as const;

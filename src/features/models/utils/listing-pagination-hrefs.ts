@@ -1,4 +1,5 @@
 import type { Route } from "next";
+
 import type { LimitOption } from "@/components/pagination/pagination-limit-control";
 import type { ModelId } from "@/db/types";
 import type { ListingSearchValues } from "@/features/models/utils/listing-serialize";

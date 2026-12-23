@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next/types";
+
 import { Suspend } from "@/components/suspend";
 import { isModelSlug } from "@/db/utils/model-slug";
 import { ModelBackLink } from "@/features/models/components/model-back-link";
@@ -11,6 +12,7 @@ import { HeartButtonServer } from "@/features/models/likes/components/heart-butt
 import { getAllModelSlugs } from "@/features/models/queries/get-all-model-slugs";
 import { getModelBySlug } from "@/features/models/queries/get-model-by-slug";
 import { PLACEHOLDER_IMAGE_SRC } from "@/lib/placeholder-image";
+
 import { backLinkSlot } from "./page.css";
 
 export const instant = false;
@@ -26,12 +28,7 @@ export const generateMetadata = async ({
     return MODEL_NOT_FOUND;
   }
 
-  const model = await getModelBySlug(slug);
-
-  if (!model) {
-    return MODEL_NOT_FOUND;
-  }
-  const { name: title, description, image } = model;
+  const { name: title, description, image } = await getModelBySlug(slug);
 
   return {
     description,
@@ -64,10 +61,6 @@ const ModelDetailPage = async ({
   }
 
   const model = await getModelBySlug(slug);
-
-  if (!model) {
-    throw notFound();
-  }
 
   return (
     <ModelDetail

@@ -2,6 +2,7 @@ import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
+
 import { Pill } from "@/components/pill";
 import { toggleLike } from "@/features/models/likes/actions/toggle-like";
 import { HeartButtonClient } from "@/features/models/likes/components/heart-button-client";
@@ -9,7 +10,9 @@ import type { IsAuthenticated } from "@/lib/auth/types";
 import { PLACEHOLDER_IMAGE_SRC } from "@/lib/placeholder-image";
 import type { Prettify } from "@/types";
 import { sanitiseName } from "@/utils/sanitise-name";
+
 import type { ModelWithLikeStatus } from "../types";
+
 import * as card from "./card-parts.css";
 import {
   MODEL_CARD_IMAGE_SIZES,
@@ -27,7 +30,7 @@ type ModelCardProps = Prettify<
   IsAuthenticated & {
     href: Route;
     model: ModelWithLikeStatus;
-    priority?: boolean;
+    preload?: boolean;
   }
 >;
 
@@ -43,7 +46,7 @@ const ModelCard = ({
     name,
     slug,
   },
-  priority,
+  preload,
 }: ModelCardProps) => {
   const transitionSlug = sanitiseName(slug);
 
@@ -57,7 +60,7 @@ const ModelCard = ({
                 alt={name}
                 className={card.image}
                 fill
-                priority={priority}
+                preload={preload}
                 sizes={MODEL_CARD_IMAGE_SIZES}
                 src={image || PLACEHOLDER_IMAGE_SRC}
               />

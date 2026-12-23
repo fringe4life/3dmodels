@@ -6,7 +6,7 @@ import { DEFAULT_DIRECTION } from "@/lib/pagination/constants";
  * stable URLs.
  */
 export const processListingUrlSearchParams = (
-  search: URLSearchParams,
+  search: URLSearchParams
 ): URLSearchParams => {
   if (!search.get("cursor")) {
     search.delete("direction");

@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+
 import { GenericComponent } from "@/components/generic-component";
 import type { UnsuccessfulStateListItemProps } from "@/components/not-found/unsuccessful-state-list-item";
 import { UnsuccessfulStateListItem } from "@/components/not-found/unsuccessful-state-list-item";
+
 import * as styles from "./unsuccessful-state.css";
 
 interface UnsuccessfulStateProps {
@@ -44,7 +46,9 @@ const UnsuccessfulState = ({
           renderProps={renderUnsuccesfulItem}
         />
       </div>
-      {!!action && <div className={styles.actions}>{action}</div>}
+      {action === undefined ? null : (
+        <div className={styles.actions}>{action}</div>
+      )}
     </div>
   </div>
 );

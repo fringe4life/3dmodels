@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { buttonRecipe } from "@/components/button-recipe.css";
+
 import { UnsuccessfulState } from "@/components/not-found/unsuccessful-state";
 import { MODEL_LIST_ITEMS } from "@/features/models/constants";
+
+import { buttonRecipe } from "@/components/button-recipe.css";
 
 const ModelNotFound = () => (
   <UnsuccessfulState

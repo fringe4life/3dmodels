@@ -1,5 +1,6 @@
 import { desc, eq, getTableColumns } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+
 import { db } from "@/db";
 import { categories, models } from "@/db/schema/models";
 import { MOST_LIKED_LIMIT } from "@/features/models/constants";
@@ -31,7 +32,7 @@ const MOST_LIKED_CACHE_TAG = "models-popular";
  * an additional narrow handle if ranking should ever invalidate alone.
  */
 export const getMostLikedModels = async (
-  limit: number = MOST_LIKED_LIMIT,
+  limit: number = MOST_LIKED_LIMIT
 ): Promise<ModelWithCategory[]> => {
   "use cache: remote";
 

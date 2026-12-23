@@ -1,4 +1,5 @@
 import type { InferOutput } from "valibot";
+
 import type { categorySlugSchema } from "@/db/brand-schemas/category-slug";
 import type { modelIdSchema } from "@/db/brand-schemas/model-id";
 import type { modelSlugSchema } from "@/db/brand-schemas/model-slug";

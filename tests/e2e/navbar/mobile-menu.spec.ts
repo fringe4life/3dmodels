@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/performance/useTopLevelRegex: test */
 import { expect, test } from "@playwright/test";
 
 test.describe("mobile navigation menu", () => {
@@ -31,10 +30,10 @@ test.describe("desktop navigation", () => {
     await expect(
       page
         .getByRole("navigation", { name: "Primary navigation" })
-        .getByRole("link", { name: /^about$/iu }),
+        .getByRole("link", { name: /^about$/iu })
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: /navigation menu/iu }),
+      page.getByRole("button", { name: /navigation menu/iu })
     ).toBeHidden();
   });
 });

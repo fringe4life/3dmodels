@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/skeleton";
-import { vars } from "@/styles/theme.css";
+
 import { longPill, mediumPill, shortPill, sortRow } from "./models-grid.css";
+import { vars } from "@/styles/theme.css";
 
 const ModelsSortControlsSkeleton = () => (
   <div aria-hidden="true" className={sortRow}>

@@ -41,10 +41,10 @@ const teardownHistoryPatchIfIdle = () => {
     return;
   }
   window.removeEventListener("popstate", notifyLocationSearchListeners);
-  if (nativePushState) {
+  if (nativePushState !== null) {
     window.history.pushState = nativePushState;
   }
-  if (nativeReplaceState) {
+  if (nativeReplaceState !== null) {
     window.history.replaceState = nativeReplaceState;
   }
   nativePushState = null;
@@ -80,7 +80,7 @@ interface SyncInputOptions {
 const useSyncInputToSearchParam = (
   ref: RefObject<HTMLInputElement | null>,
   param: string,
-  { lastWrittenHrefRef, onForeignNavigation }: SyncInputOptions,
+  { lastWrittenHrefRef, onForeignNavigation }: SyncInputOptions
 ) => {
   useLayoutEffect(() => {
     const sync = () => {
@@ -106,7 +106,7 @@ const useSyncInputToSearchParam = (
 
 const useSyncSearchParamValue = (
   param: string,
-  onSync: (value: string | null) => void,
+  onSync: (value: string | null) => void
 ) => {
   useLayoutEffect(() => {
     const sync = () => {

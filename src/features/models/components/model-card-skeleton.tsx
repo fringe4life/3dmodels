@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/skeleton";
 import { HeartButtonSkeleton } from "@/features/models/likes/components/heart-button-skeleton";
-import { vars } from "@/styles/theme.css";
+
 import * as card from "./card-parts.css";
 import {
   modelCardContainer,
@@ -12,6 +12,7 @@ import {
   modelCardSkeletonTitle,
   modelCardTitle,
 } from "./model-card.css";
+import { vars } from "@/styles/theme.css";
 
 const ModelCardSkeleton = () => (
   <div aria-hidden="true" className={modelCardContainer}>

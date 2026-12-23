@@ -1,5 +1,6 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import { canonicalPathForListing } from "../../../src/features/models/utils/listing-canonical";
 
 const SAMPLE_CURSOR = "01900000-0000-7000-8000-000000000001";
@@ -15,8 +16,8 @@ describe("canonicalPathForListing", () => {
           limit: "10",
           query: "",
           sort: "alphabetic",
-        }),
-      ),
+        })
+      )
     ).resolves.toBe("/3d-models");
   });
 
@@ -29,10 +30,10 @@ describe("canonicalPathForListing", () => {
           direction: "backward",
           query: "dragon",
           sort: "popular",
-        }),
-      ),
+        })
+      )
     ).resolves.toBe(
-      `/3d-models?cursor=${SAMPLE_CURSOR}&direction=backward&query=dragon&sort=popular`,
+      `/3d-models?cursor=${SAMPLE_CURSOR}&direction=backward&query=dragon&sort=popular`
     );
   });
 
@@ -40,8 +41,8 @@ describe("canonicalPathForListing", () => {
     await expect(
       canonicalPathForListing(
         "/3d-models/categories/art",
-        Promise.resolve({ limit: "20", query: "dragon" }),
-      ),
+        Promise.resolve({ limit: "20", query: "dragon" })
+      )
     ).resolves.toBe("/3d-models/categories/art?limit=20&query=dragon");
   });
 
@@ -49,8 +50,8 @@ describe("canonicalPathForListing", () => {
     await expect(
       canonicalPathForListing(
         "/3d-models",
-        Promise.resolve({ page: "2", query: "dragon" }),
-      ),
+        Promise.resolve({ page: "2", query: "dragon" })
+      )
     ).resolves.toBe("/3d-models?query=dragon");
   });
 
@@ -61,8 +62,8 @@ describe("canonicalPathForListing", () => {
         Promise.resolve({
           cursor: "not-a-uuid",
           direction: "backward",
-        }),
-      ),
+        })
+      )
     ).resolves.toBe("/3d-models");
   });
 });

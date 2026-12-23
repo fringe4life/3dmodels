@@ -2,6 +2,7 @@ import { navigation } from "next/cache";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
+
 import { parseUserId } from "@/db/utils/user-id";
 import { auth } from "@/lib/auth";
 import type {
@@ -17,16 +18,21 @@ const getUser = cache(async (): Promise<UserAuthState> => {
   // High-intent links use prefetch="navigation" to opt back into this work.
   await navigation();
   await connection();
-  const { data: session, error } = await tryCatch(
+  const result = await tryCatch(
     async () =>
       await auth.api.getSession({
         headers: await headers(),
-      }),
+      })
   );
 
-  const userId = parseUserId(session?.user?.id ?? "");
+  if (result.error !== null || result.data === null) {
+    return { isAuthenticated: false } satisfies UnauthenticatedState;
+  }
 
-  if (error || !session || !userId) {
+  const session = result.data;
+  const userId = parseUserId(session.user.id ?? "");
+
+  if (userId === undefined) {
     return { isAuthenticated: false } satisfies UnauthenticatedState;
   }
 

@@ -1,7 +1,9 @@
 "use client";
 
 import type { ErrorInfo } from "next/error";
+
 import { ResetButton } from "@/components/form/reset-button";
+
 import * as styles from "./global-error.css";
 
 const GlobalError = ({ retry }: ErrorInfo) => (
@@ -22,6 +24,7 @@ const GlobalError = ({ retry }: ErrorInfo) => (
           <ResetButton className={styles.retry} onClick={retry} />
           {/* Full document navigation (not next/link): after a global error we want a hard refresh so client state and the broken tree are fully cleared. */}
           {/* react-doctor-disable-next-line */}
+          {/* oxlint-disable-next-line next/no-html-link-for-pages -- hard refresh after a global error */}
           <a className={styles.home} href="/">
             Return home
           </a>

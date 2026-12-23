@@ -1,5 +1,6 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import { parseUserId } from "../../../src/db/utils/user-id";
 
 /**
@@ -11,10 +12,10 @@ import { parseUserId } from "../../../src/db/utils/user-id";
 describe("parseUserId", () => {
   it("accepts the shapes a vendor id may take", () => {
     expect(parseUserId("Kp4Qm2vTn8XrZ1wLcYbA6sJdE9fGh3iU")).toBe(
-      "Kp4Qm2vTn8XrZ1wLcYbA6sJdE9fGh3iU",
+      "Kp4Qm2vTn8XrZ1wLcYbA6sJdE9fGh3iU"
     );
     expect(parseUserId("01900000-0000-7000-8000-000000000001")).toBe(
-      "01900000-0000-7000-8000-000000000001",
+      "01900000-0000-7000-8000-000000000001"
     );
     expect(parseUserId("a")).toBe("a");
   });

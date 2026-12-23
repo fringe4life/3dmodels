@@ -1,4 +1,5 @@
 import type { Metadata, Route } from "next";
+
 import { canonicalPathForListing } from "@/features/models/utils/listing-canonical";
 
 const listingMetadata: Metadata = {
@@ -17,7 +18,7 @@ export const generateMetadata = async ({
 }: PageProps<"/3d-models">): Promise<Metadata> => {
   const canonical = await canonicalPathForListing(
     "/3d-models" satisfies Route,
-    searchParams,
+    searchParams
   );
   return {
     ...listingMetadata,

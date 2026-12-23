@@ -1,5 +1,6 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import { sanitiseName } from "../../../src/utils/sanitise-name";
 
 describe("sanitiseName", () => {

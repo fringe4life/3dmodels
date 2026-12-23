@@ -1,4 +1,5 @@
 import { style } from "@vanilla-extract/css";
+
 import { vars } from "../styles/theme.css";
 
 // This document can render without the root layout's reset or typography.

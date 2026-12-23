@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import type { SearchParams } from "nuqs/server";
+
 import type { CategorySlug, ModelSlug } from "@/db/types";
 import { searchModels } from "@/features/models/dal/search-models";
 import { getLikedSlugsForUser } from "@/features/models/likes/dal/like-status";
@@ -22,7 +23,7 @@ type GetModelsReturn = Prettify<
 
 export const getModels = async (
   searchParams: Promise<SearchParams>,
-  category?: CategorySlug,
+  category?: CategorySlug
 ): Promise<GetModelsReturn> => {
   await connection();
   const search = await searchParams;
@@ -56,7 +57,7 @@ export const getModels = async (
 
   const itemsWithLikeStatus = withLikeStatuses(
     paginatedResult.items,
-    likedSlugs,
+    likedSlugs
   );
 
   return {

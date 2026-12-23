@@ -14,6 +14,7 @@ import {
   useRef,
   useTransition,
 } from "react";
+
 import { useSyncInputToSearchParam } from "@/hooks/use-sync-search-param";
 import { processListingUrlSearchParams, resetPager } from "@/lib/listing-url";
 import {
@@ -35,7 +36,7 @@ const serializeSearchWrite = createSerializer(
   },
   {
     processUrlSearchParams: processListingUrlSearchParams,
-  },
+  }
 );
 
 const normalizeListingQuery = (raw: string) => raw.trim().toLowerCase() || "";
@@ -75,7 +76,7 @@ const useListingSearchInput = (): UseListingSearchInputReturn => {
         clearTimeout(debounceTimerRef.current);
       }
     },
-    [],
+    []
   );
 
   const replaceSearch = (search: string, transitionType: TransitionType) => {
@@ -93,7 +94,7 @@ const useListingSearchInput = (): UseListingSearchInputReturn => {
   const scheduleSearch = (
     search: string,
     transitionType: TransitionType,
-    debounceMs: number,
+    debounceMs: number
   ) => {
     cancelDebounce();
     if (debounceMs <= 0) {
@@ -122,7 +123,7 @@ const useListingSearchInput = (): UseListingSearchInputReturn => {
     scheduleSearch(
       normalizeListingQuery(e.currentTarget.value),
       "search-submit",
-      0,
+      0
     );
   };
 

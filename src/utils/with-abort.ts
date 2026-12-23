@@ -2,59 +2,38 @@
  * Reject when `signal` aborts. Does not cancel the underlying operation —
  * only stops awaiting it (needed for APIs with no AbortSignal support).
  */
-export const withAbort = <T>(
+export const withAbort = async <T>(
   promise: Promise<T>,
-  signal: AbortSignal,
+  signal: AbortSignal
 ): Promise<T> => {
-  if (signal.aborted) {
-    return Promise.reject(
-      signal.reason ?? new DOMException("Aborted", "AbortError"),
-    );
+  signal.throwIfAborted();
+
+  const abortError = (): Error =>
+    signal.reason instanceof Error
+      ? signal.reason
+      : new DOMException("Aborted", "AbortError");
+
+  const { promise: aborted, reject } = Promise.withResolvers<never>();
+  const onAbort = () => {
+    reject(abortError());
+  };
+  signal.addEventListener("abort", onAbort, { once: true });
+
+  try {
+    return await Promise.race([promise, aborted]);
+  } finally {
+    signal.removeEventListener("abort", onAbort);
   }
-
-  return new Promise<T>((resolve, reject) => {
-    let settled = false;
-
-    const onAbort = () => {
-      if (settled) {
-        return;
-      }
-      settled = true;
-      signal.removeEventListener("abort", onAbort);
-      reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
-    };
-
-    signal.addEventListener("abort", onAbort, { once: true });
-
-    promise.then(
-      (value) => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        signal.removeEventListener("abort", onAbort);
-        resolve(value);
-      },
-      (error: unknown) => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        signal.removeEventListener("abort", onAbort);
-        reject(error);
-      },
-    );
-  });
 };
 
 /**
  * Merge optional signals (e.g. `cacheSignal()` may be `null`) into one.
  */
 export const toCombinedAbortSignal = (
-  ...signals: Array<AbortSignal | null | undefined>
+  ...signals: (AbortSignal | null | undefined)[]
 ): AbortSignal => {
-  const active = signals.filter((signal): signal is AbortSignal =>
-    Boolean(signal),
+  const active = signals.filter(
+    (signal): signal is AbortSignal => signal instanceof AbortSignal
   );
 
   if (active.length === 0) {

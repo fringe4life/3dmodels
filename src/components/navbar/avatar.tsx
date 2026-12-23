@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { FaUserCircle } from "react-icons/fa";
+
 import type { User } from "@/lib/auth/auth-types";
 import type { Maybe } from "@/types";
+
 import * as styles from "./auth.css";
 
 interface AvatarProps {

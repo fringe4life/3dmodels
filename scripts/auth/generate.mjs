@@ -32,9 +32,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const root = resolve(import.meta.dirname, "../..");
 
 /**
  * The CLI is the `auth` devDependency, not a version literal.
@@ -67,7 +66,7 @@ const CLI_PACKAGE = "node_modules/auth/package.json";
  */
 const CONFIG_FILE = relative(
   root,
-  resolve(import.meta.dirname, "../../src/lib/auth.cli.config.ts"),
+  resolve(import.meta.dirname, "../../src/lib/auth.cli.config.ts")
 );
 
 const SCHEMA_FILE = "src/db/schema/auth.ts";
@@ -161,7 +160,7 @@ export function brandedColumns(source) {
 
   if (columns.length === 0) {
     throw new Error(
-      `${SCHEMA_FILE} carries no \`${BRAND_CALL}\` to re-apply. Restore the brand on the committed schema before regenerating.`,
+      `${SCHEMA_FILE} carries no \`${BRAND_CALL}\` to re-apply. Restore the brand on the committed schema before regenerating.`
     );
   }
 
@@ -224,7 +223,7 @@ function columnLine(lines, { column, table }) {
   const { end, start } = tableRange(lines, table);
   const pattern = new RegExp(
     `^\\s*${column}:\\s*text\\((?:[^()]|\\([^()]*\\))*\\)`,
-    "u",
+    "u"
   );
   const matches = [];
 
@@ -236,7 +235,7 @@ function columnLine(lines, { column, table }) {
 
   if (matches.length !== 1) {
     throw new Error(
-      `expected exactly one \`${column}: text(…)\` column inside the \`${table}\` table in ${SCHEMA_FILE}, found ${matches.length}. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`,
+      `expected exactly one \`${column}: text(…)\` column inside the \`${table}\` table in ${SCHEMA_FILE}, found ${matches.length}. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`
     );
   }
 
@@ -259,7 +258,7 @@ function tableRange(lines, table) {
 
   if (starts !== 1) {
     throw new Error(
-      `expected exactly one \`${declaration}…\` in ${SCHEMA_FILE}, found ${starts}. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`,
+      `expected exactly one \`${declaration}…\` in ${SCHEMA_FILE}, found ${starts}. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`
     );
   }
 
@@ -268,17 +267,17 @@ function tableRange(lines, table) {
 
   if (!(header.includes(`"${table}"`) || header.includes(`'${table}'`))) {
     throw new Error(
-      `the \`${table}\` declaration in ${SCHEMA_FILE} does not name the \`${table}\` table. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`,
+      `the \`${table}\` declaration in ${SCHEMA_FILE} does not name the \`${table}\` table. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`
     );
   }
 
   const end = lines.findIndex(
-    (line, index) => index > start && isTableEnd(line),
+    (line, index) => index > start && isTableEnd(line)
   );
 
   if (end === -1) {
     throw new Error(
-      `could not find the end of the \`${table}\` table in ${SCHEMA_FILE}. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`,
+      `could not find the end of the \`${table}\` table in ${SCHEMA_FILE}. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`
     );
   }
 
@@ -308,7 +307,7 @@ function insertBrandImport(source) {
 
   if (lastImport === -1) {
     throw new Error(
-      `no import block in ${SCHEMA_FILE} to place \`${BRAND.importLine}\` after. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`,
+      `no import block in ${SCHEMA_FILE} to place \`${BRAND.importLine}\` after. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`
     );
   }
 
@@ -373,7 +372,7 @@ const RELATIONS_CLOSE = /^[)\]}]+;$/u;
 export function stripGeneratedRelations(source) {
   const lines = source.split("\n");
   const start = lines.findIndex((line) =>
-    line.startsWith(RELATIONS_DECLARATION),
+    line.startsWith(RELATIONS_DECLARATION)
   );
 
   if (start === -1) {
@@ -384,12 +383,12 @@ export function stripGeneratedRelations(source) {
   const end = lines[start].trimEnd().endsWith(";")
     ? start
     : lines.findIndex(
-        (line, index) => index > start && RELATIONS_CLOSE.test(line.trim()),
+        (line, index) => index > start && RELATIONS_CLOSE.test(line.trim())
       );
 
   if (end === -1) {
     throw new Error(
-      `the generated \`authRelations\` part in ${SCHEMA_FILE} has no closing \`);\` line. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`,
+      `the generated \`authRelations\` part in ${SCHEMA_FILE} has no closing \`);\` line. The Better Auth generator changed shape; update scripts/auth/generate.mjs.`
     );
   }
 
@@ -402,13 +401,13 @@ export function stripGeneratedRelations(source) {
 }
 
 /**
- * Format the fresh output the way `bun fix` leaves it (biome.json, including
- * its double quotes and one-link-per-line chains).
+ * Format the fresh output the way `bun fix` leaves it (`oxfmt.config.ts`,
+ * including its double quotes and one-link-per-line chains).
  *
  * The generator emits unformatted, single-quoted code while the committed
  * schema is `bun fix` output, so without this every regeneration would carry a
- * formatting diff. Biome reads the source on stdin and prints the result, which
- * keeps the scratch file out of the project's file set.
+ * formatting diff. `bun fmt` reads the source on stdin and prints the result,
+ * which keeps the scratch file out of the project's file set.
  *
  * @param {string} source
  * @returns {string}
@@ -416,31 +415,25 @@ export function stripGeneratedRelations(source) {
 export function formatSchema(source) {
   const formatted = spawnSync(
     process.execPath,
-    [
-      "x",
-      "@biomejs/biome",
-      "check",
-      "--write",
-      `--stdin-file-path=${SCHEMA_FILE}`,
-    ],
-    { cwd: root, encoding: "utf8", env: process.env, input: source },
+    ["fmt", "--no-script", `--stdin-filepath=${SCHEMA_FILE}`],
+    { cwd: root, encoding: "utf-8", env: process.env, input: source }
   );
 
   if (formatted.error) {
     throw new Error(
-      `auth:generate could not run biome: ${formatted.error.message}; ${SCHEMA_FILE} is unchanged.`,
+      `auth:generate could not run bun fmt: ${formatted.error.message}; ${SCHEMA_FILE} is unchanged.`
     );
   }
 
   if (formatted.status !== 0) {
     // The diagnostic is the only thing that says what to fix; the exit status
     // alone leaves the contributor guessing.
-    const diagnostic = String(formatted.stderr ?? "").trim();
+    const diagnostic = formatted.stderr?.trim() ?? "";
 
     throw new Error(
-      `biome exited ${formatted.status} while formatting the generated schema; ${SCHEMA_FILE} is unchanged.${
+      `bun fmt exited ${formatted.status} while formatting the generated schema; ${SCHEMA_FILE} is unchanged.${
         diagnostic === "" ? "" : `\n${diagnostic}`
-      }`,
+      }`
     );
   }
 
@@ -456,7 +449,7 @@ export function formatSchema(source) {
 function runGenerator(outputPath) {
   if (!existsSync(resolve(root, CLI_PACKAGE))) {
     throw new Error(
-      `the \`${CLI}\` devDependency is not installed; run \`bun install\`, then generate again. ${SCHEMA_FILE} is unchanged.`,
+      `the \`${CLI}\` devDependency is not installed; run \`bun install\`, then generate again. ${SCHEMA_FILE} is unchanged.`
     );
   }
 
@@ -474,18 +467,18 @@ function runGenerator(outputPath) {
       `./${relative(root, outputPath)}`,
       "--yes",
     ],
-    { cwd: root, env: process.env, stdio: "inherit" },
+    { cwd: root, env: process.env, stdio: "inherit" }
   );
 
   if (generated.error) {
     throw new Error(
-      `auth:generate could not run the CLI: ${generated.error.message}`,
+      `auth:generate could not run the CLI: ${generated.error.message}`
     );
   }
 
   if (generated.status !== 0) {
     throw new Error(
-      `auth:generate exited ${generated.status}; ${SCHEMA_FILE} is unchanged. Fix the CLI run, then generate again.`,
+      `auth:generate exited ${generated.status}; ${SCHEMA_FILE} is unchanged. Fix the CLI run, then generate again.`
     );
   }
 }
@@ -518,7 +511,7 @@ export function regenerate({
 
   try {
     const committed = existsSync(targetPath)
-      ? readFileSync(targetPath, "utf8")
+      ? readFileSync(targetPath, "utf-8")
       : "";
     const columns = brandedColumns(committed);
 
@@ -526,16 +519,16 @@ export function regenerate({
 
     if (!existsSync(scratchPath)) {
       throw new Error(
-        `the generator wrote no file to ${relative(root, scratchPath)}; ${SCHEMA_FILE} is unchanged.`,
+        `the generator wrote no file to ${relative(root, scratchPath)}; ${SCHEMA_FILE} is unchanged.`
       );
     }
 
-    const raw = readFileSync(scratchPath, "utf8");
+    const raw = readFileSync(scratchPath, "utf-8");
     const stripped = stripGeneratedRelations(raw);
 
     if (stripped !== raw) {
       console.log(
-        "auth schema: dropped the generated authRelations part; relations live in src/db/schema/relations.ts.",
+        "auth schema: dropped the generated authRelations part; relations live in src/db/schema/relations.ts."
       );
     }
 
@@ -543,7 +536,7 @@ export function regenerate({
 
     if (committed === patched) {
       console.log(
-        `auth schema already brands ${columns.length} columns with ${BRAND.type}.`,
+        `auth schema already brands ${columns.length} columns with ${BRAND.type}.`
       );
       return false;
     }
@@ -552,7 +545,7 @@ export function regenerate({
     renameSync(scratchPath, targetPath);
 
     console.log(
-      `auth schema patched: ${columns.map(({ table }) => table).join(", ")} carry $type<${BRAND.type}>().`,
+      `auth schema patched: ${columns.map(({ table }) => table).join(", ")} carry $type<${BRAND.type}>().`
     );
     return true;
   } finally {
@@ -571,9 +564,6 @@ function main() {
   }
 }
 
-if (
-  process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   main();
 }

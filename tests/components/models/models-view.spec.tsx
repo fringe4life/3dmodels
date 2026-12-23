@@ -1,6 +1,8 @@
 import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it, spyOn } from "bun:test";
+
 import { cleanup, render, screen } from "@testing-library/react";
+
 import { ModelsViewResult } from "../../../src/features/models/components/models-view";
 
 const model = {
@@ -31,7 +33,7 @@ afterEach(() => {
 describe("ModelsViewResult", () => {
   it("throws the paginated error message", () => {
     const errorSpy = spyOn(console, "error").mockImplementation(
-      () => undefined,
+      () => undefined
     );
 
     expect(() =>
@@ -45,8 +47,8 @@ describe("ModelsViewResult", () => {
             type: "error",
           }}
           returnTo="/3d-models"
-        />,
-      ),
+        />
+      )
     ).toThrow("Something went wrong. Please try again later.");
 
     errorSpy.mockRestore();
@@ -60,19 +62,19 @@ describe("ModelsViewResult", () => {
         query="dragon"
         result={{ message: "There are no Models", type: "empty" }}
         returnTo="/3d-models"
-      />,
+      />
     );
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "No models found" }),
+      screen.getByRole("heading", { level: 1, name: "No models found" })
     ).toBeDefined();
     expect(
-      screen.getByText('Your search for "dragon" returned no results.'),
+      screen.getByText('Your search for "dragon" returned no results.')
     ).toBeDefined();
     expect(
       screen
         .getByRole("link", { name: "Browse All Models" })
-        .getAttribute("href"),
+        .getAttribute("href")
     ).toBe("/3d-models");
   });
 
@@ -84,15 +86,15 @@ describe("ModelsViewResult", () => {
         query=""
         result={{ message: "There are no Models", type: "empty" }}
         returnTo="/3d-models"
-      />,
+      />
     );
 
     expect(screen.getByText("No models found")).toBeDefined();
     expect(
-      screen.queryByRole("heading", { name: "No models found" }),
+      screen.queryByRole("heading", { name: "No models found" })
     ).toBeNull();
     expect(
-      screen.queryByRole("link", { name: "Browse All Models" }),
+      screen.queryByRole("link", { name: "Browse All Models" })
     ).toBeNull();
   });
 
@@ -118,12 +120,12 @@ describe("ModelsViewResult", () => {
           type: "success",
         }}
         returnTo="/3d-models"
-      />,
+      />
     );
 
     expect(screen.getByText("Alpha Model")).toBeDefined();
     expect(
-      screen.getByRole("navigation", { name: "Pagination limit control" }),
+      screen.getByRole("navigation", { name: "Pagination limit control" })
     ).toBeDefined();
   });
 });

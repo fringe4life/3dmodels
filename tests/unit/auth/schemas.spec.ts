@@ -1,6 +1,8 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import { safeParse } from "valibot";
+
 import { MIN_PASSWORD_LENGTH } from "../../../src/features/auth/constants";
 import {
   emailSchema,
@@ -41,7 +43,7 @@ describe("passwordSchema", () => {
     const result = safeParse(passwordSchema, "");
     expect(result.success).toBe(false);
     expect(result.issues?.[0]?.message).toBe(
-      `Password must be at least ${MIN_PASSWORD_LENGTH} characters`,
+      `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
     );
   });
 });

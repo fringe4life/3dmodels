@@ -9,18 +9,17 @@
  * 2. No `queries/` module imports `@/lib/auth`, `next/headers` or
  *    `next/server`: a cached read cannot know who is looking.
  * 3. No `src/components` or `src/lib` module imports `@/features/**`.
- * 4. No action imports `@/utils/try-catch`. Deliberately overlaps the Biome
- *    rule: this runs where Biome does not, such as a plain `bun test` checkout.
+ * 4. No action imports `@/utils/try-catch`. Deliberately overlaps the oxlint
+ *    rule: this runs where lint does not, such as a plain `bun test` checkout.
  *
  * The slot names live here, not in prose. A skill that lists folders goes stale
  * the first time one is renamed and says nothing; a check that lists them fails
  * loudly and names the offender.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, relative, resolve, sep } from "node:path";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const root = resolve(import.meta.dirname, "../..");
 const featuresRoot = join(root, "src/features");
 
 /** Folder names a Feature may hold. Anything else must be a sub-feature. */
@@ -81,7 +80,7 @@ for (const shared of ["src/components", "src/lib"]) {
 }
 
 const features = directories.filter(
-  (dir) => posix(dir).split("/").length === 1,
+  (dir) => posix(dir).split("/").length === 1
 );
 
 for (const dir of directories) {
@@ -100,14 +99,14 @@ for (const dir of directories) {
 
   if (!ownsSubFeature(join(featuresRoot, dir))) {
     failures.push(
-      `${toRepo(join(featuresRoot, dir))}: "${name}" is neither a slot (${SLOTS.join(", ")}) nor a sub-feature — a nested directory must own actions/ or dal/.`,
+      `${toRepo(join(featuresRoot, dir))}: "${name}" is neither a slot (${SLOTS.join(", ")}) nor a sub-feature — a nested directory must own actions/ or dal/.`
     );
   }
 }
 
 for (const file of files) {
   const path = toRepo(file);
-  const specifiers = collect(readFileSync(file, "utf8"));
+  const specifiers = collect(readFileSync(file, "utf-8"));
 
   for (const rule of RULES) {
     if (!rule.where(path)) {
@@ -198,7 +197,7 @@ function collect(text) {
 /** Exact match, or a subpath of a forbidden prefix. */
 function matches(specifier, forbidden) {
   return forbidden.some(
-    (target) => specifier === target || specifier.startsWith(`${target}/`),
+    (target) => specifier === target || specifier.startsWith(`${target}/`)
   );
 }
 

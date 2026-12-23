@@ -1,8 +1,11 @@
 import type { Route } from "next";
+
 import { EMPTY_LIST_LENGTH } from "@/constants";
 import { getMostLiked } from "@/features/models/dal/get-most-liked";
-import { listClassName } from "./most-liked.css";
+
 import { MostLikedCard } from "./most-liked-card";
+
+import { listClassName } from "./most-liked.css";
 
 /** The row is rendered on the home page, so that is the listing to return to. */
 const MOST_LIKED_RETURN_TO = "/" satisfies Route;

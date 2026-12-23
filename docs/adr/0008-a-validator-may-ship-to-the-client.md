@@ -11,13 +11,13 @@ The boundary worth policing is the dependency a client **cannot use**: a generat
 
 ## What the two halves cost
 
-| Dependency                                       | In a client chunk | Why                                                         |
-| ------------------------------------------------ | ----------------- | ----------------------------------------------------------- |
-| a validator schema — `picklist`, `regex`, `pipe` | allowed           | pure, small, and the reason the library was chosen          |
-| a guard wrapping one                             | allowed           | it is the schema                                            |
-| a generator — `uuidv7()`, a hasher, a signer     | never             | it runs once on the write path, and the client never writes |
-| a database client, an ORM                        | never             | the same, with credentials attached                         |
-| a package the client cannot execute              | never             | it disables the page it reaches                             |
+| Dependency | In a client chunk | Why |
+| --- | --- | --- |
+| a validator schema — `picklist`, `regex`, `pipe` | allowed | pure, small, and the reason the library was chosen |
+| a guard wrapping one | allowed | it is the schema |
+| a generator — `uuidv7()`, a hasher, a signer | never | it runs once on the write path, and the client never writes |
+| a database client, an ORM | never | the same, with credentials attached |
+| a package the client cannot execute | never | it disables the page it reaches |
 
 A schema and a generator are the same size of decision today and different sizes of consequence: the first costs bytes, the second costs a bundle that fails or a secret that ships.
 

@@ -1,4 +1,5 @@
 import { createSprinkles, defineProperties } from "@vanilla-extract/sprinkles";
+
 import { vars } from "./theme.css";
 
 // Sprinkles emits every combination. Only multiply the responsive choices

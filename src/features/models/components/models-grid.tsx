@@ -1,10 +1,13 @@
 import type { Route } from "next";
+
 import { GenericComponent } from "@/components/generic-component";
 import { ModelCard } from "@/features/models/components/model-card";
 import { modelDetailHref } from "@/features/models/utils/back-link-from-search-params";
 import type { IsAuthenticated } from "@/lib/auth/types";
 import type { Prettify } from "@/types";
+
 import type { ModelWithLikeStatus } from "../types";
+
 import { gridWrapper, modelsGrid } from "./models-grid.css";
 
 type ModelsGridProps = Prettify<
@@ -19,7 +22,7 @@ const ModelsGrid = ({ isAuthenticated, models, returnTo }: ModelsGridProps) => {
     href: modelDetailHref(model.slug, returnTo),
     isAuthenticated,
     model,
-    priority: index < 4,
+    preload: index < 4,
   });
   return (
     <div className={gridWrapper}>

@@ -1,11 +1,13 @@
 import "../../setup/test-globals";
 import { describe, expect, it, spyOn } from "bun:test";
+
 import { APIError } from "better-auth/api";
 import {
   DEFAULT_SERVER_ERROR_MESSAGE,
   returnServerError,
 } from "next-safe-action";
 import { array, instance, object, string } from "valibot";
+
 import { actionClient, formDataInput } from "../../../src/lib/safe-action";
 
 describe("formDataInput", () => {
@@ -55,11 +57,14 @@ describe("formDataInput", () => {
 describe("handleServerError", () => {
   it("does not leak unexpected Error.message to the client", async () => {
     const errorSpy = spyOn(console, "error").mockImplementation(
-      () => undefined,
+      () => undefined
     );
     try {
-      const leakAction = actionClient.action(() =>
-        Promise.reject(new Error("SQLITE_ERROR: no such table: secret_users")),
+      const leakAction = actionClient.action(
+        async () =>
+          await Promise.reject(
+            new Error("SQLITE_ERROR: no such table: secret_users")
+          )
       );
 
       const result = await leakAction();
@@ -72,12 +77,13 @@ describe("handleServerError", () => {
   });
 
   it("surfaces client-safe APIError messages", async () => {
-    const leakAction = actionClient.action(() =>
-      Promise.reject(
-        new APIError("UNAUTHORIZED", {
-          message: "Invalid email or password",
-        }),
-      ),
+    const leakAction = actionClient.action(
+      async () =>
+        await Promise.reject(
+          new APIError("UNAUTHORIZED", {
+            message: "Invalid email or password",
+          })
+        )
     );
 
     const result = await leakAction();
@@ -87,15 +93,16 @@ describe("handleServerError", () => {
 
   it("does not leak 5xx APIError messages", async () => {
     const errorSpy = spyOn(console, "error").mockImplementation(
-      () => undefined,
+      () => undefined
     );
     try {
-      const leakAction = actionClient.action(() =>
-        Promise.reject(
-          new APIError("INTERNAL_SERVER_ERROR", {
-            message: "DATABASE_URL is not set",
-          }),
-        ),
+      const leakAction = actionClient.action(
+        async () =>
+          await Promise.reject(
+            new APIError("INTERNAL_SERVER_ERROR", {
+              message: "DATABASE_URL is not set",
+            })
+          )
       );
 
       const result = await leakAction();
@@ -109,11 +116,11 @@ describe("handleServerError", () => {
 
   it("delivers a returnServerError value verbatim without logging it", async () => {
     const errorSpy = spyOn(console, "error").mockImplementation(
-      () => undefined,
+      () => undefined
     );
     try {
       const expectedErrorAction = actionClient.action(() =>
-        returnServerError("Provider returned no redirect URL"),
+        returnServerError("Provider returned no redirect URL")
       );
 
       const result = await expectedErrorAction();

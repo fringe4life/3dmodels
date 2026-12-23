@@ -1,6 +1,8 @@
 import "../../setup/test-globals";
 import { afterEach, describe, expect, it } from "bun:test";
+
 import { cleanup, render, screen } from "@testing-library/react";
+
 import { PaginationLimitControl } from "../../../src/components/pagination/pagination-limit-control";
 
 afterEach(() => {
@@ -18,14 +20,14 @@ describe("PaginationLimitControl", () => {
           { href: "/3d-models?limit=20", value: 20 },
           { href: "/3d-models?limit=50", value: 50 },
         ]}
-      />,
+      />
     );
 
     expect(screen.getByRole("link", { name: "20" }).getAttribute("href")).toBe(
-      "/3d-models?limit=20",
+      "/3d-models?limit=20"
     );
     expect(
-      screen.getByRole("link", { name: "10" }).getAttribute("aria-current"),
+      screen.getByRole("link", { name: "10" }).getAttribute("aria-current")
     ).toBe("page");
   });
 });

@@ -1,5 +1,6 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import { toEffectivePagination } from "../../../src/lib/pagination/utils/to-effective-pagination";
 
 const cursor = "01900000-0000-7000-8000-000000000001";
@@ -11,7 +12,7 @@ describe("toEffectivePagination", () => {
         cursorRowExists: false,
         direction: "backward",
         limit: 10,
-      }),
+      })
     ).toEqual({
       direction: "forward",
       limit: 10,
@@ -25,7 +26,7 @@ describe("toEffectivePagination", () => {
         cursorRowExists: false,
         direction: "backward",
         limit: 20,
-      }),
+      })
     ).toEqual({
       direction: "forward",
       limit: 20,
@@ -39,7 +40,7 @@ describe("toEffectivePagination", () => {
         cursorRowExists: true,
         direction: "backward",
         limit: 10,
-      }),
+      })
     ).toEqual({
       cursor,
       direction: "backward",

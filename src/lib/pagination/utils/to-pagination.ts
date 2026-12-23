@@ -39,9 +39,9 @@ const toPagination = <T>({
   };
 };
 
-const isEmptyCatalog = <T>(
-  result: ToPaginationResult<T>,
-  cursor: string | undefined,
+const isEmptyCatalog = (
+  result: ToPaginationResult<unknown>,
+  cursor: string | undefined
 ): boolean => result.items.length === EMPTY_LIST_LENGTH && !cursor;
 
 export { isEmptyCatalog, toPagination };

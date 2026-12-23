@@ -1,6 +1,7 @@
 import { style } from "@vanilla-extract/css";
-import { vars } from "@/styles/theme.css";
+
 import * as card from "./card-parts.css";
+import { vars } from "@/styles/theme.css";
 
 const { sizes, spacing } = vars;
 const mobile = "(width < 35rem)";

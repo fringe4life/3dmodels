@@ -1,5 +1,5 @@
-/** biome-ignore-all lint/suspicious/noConsole: a command to clear db */
 import { sql } from "drizzle-orm";
+
 import { db } from "@/db";
 
 await db.run(sql`PRAGMA foreign_keys = OFF`);

@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
+
 import { Pill } from "@/components/pill";
 import { toggleLike } from "@/features/models/likes/actions/toggle-like";
 import { HeartButtonClient } from "@/features/models/likes/components/heart-button-client";
@@ -9,6 +10,7 @@ import { modelDetailHref } from "@/features/models/utils/back-link-from-search-p
 import type { IsAuthenticated } from "@/lib/auth/types";
 import { PLACEHOLDER_IMAGE_SRC } from "@/lib/placeholder-image";
 import type { Prettify } from "@/types";
+
 import * as card from "./card-parts.css";
 import {
   cardContainerClassName,

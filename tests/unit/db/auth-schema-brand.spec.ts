@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import {
   applyBrandPatch,
   brandedColumns,
@@ -29,7 +30,7 @@ const MISSING_ID_COLUMN =
   /expected exactly one `id: text\(…\)` column inside the `user` table/u;
 const MISSING_FK_COLUMN = /inside the `session` table/u;
 
-const COMMITTED = readFileSync(SCHEMA_PATH, "utf8");
+const COMMITTED = readFileSync(SCHEMA_PATH, "utf-8");
 
 /** The committed brands, read the same way the wrapper reads them. */
 const COLUMNS = brandedColumns(COMMITTED);
@@ -130,7 +131,7 @@ describe("applyBrandPatch", () => {
     // Formatting is part of the pipeline: the committed file is `bun fix`
     // output, so the pin is what the formatter leaves behind, not the raw join.
     expect(formatSchema(applyBrandPatch(unpatched(COMMITTED), COLUMNS))).toBe(
-      COMMITTED,
+      COMMITTED
     );
   });
 
@@ -142,7 +143,7 @@ describe("applyBrandPatch", () => {
     // The gate for #325: if a brand disappears, some run bypassed the wrapper.
     expect(COMMITTED.split(BRAND_CALL)).toHaveLength(BRANDED_COLUMNS + 1);
     expect(applyBrandPatch(unpatched(COMMITTED), COLUMNS)).not.toBe(
-      unpatched(COMMITTED),
+      unpatched(COMMITTED)
     );
   });
 
@@ -151,13 +152,13 @@ describe("applyBrandPatch", () => {
     const lines = patched.split("\n");
 
     expect(lines.filter((line) => line.includes("$type<"))).toHaveLength(
-      BRANDED_COLUMNS,
+      BRANDED_COLUMNS
     );
     // The brand is the last link, so the chain in front of it is untouched.
     expect(lines).toContain('  id: text("id").primaryKey().$type<UserId>(),');
     expect(lines).toContain("    .notNull().$type<UserId>(),");
     expect(
-      lines.filter((line) => line === '  id: text("id").primaryKey(),'),
+      lines.filter((line) => line === '  id: text("id").primaryKey(),')
     ).toHaveLength(2);
   });
 
@@ -181,17 +182,17 @@ describe("applyBrandPatch", () => {
 
   it("throws when a table is missing or duplicated", () => {
     expect(() =>
-      applyBrandPatch('import { sql } from "drizzle-orm";\n', COLUMNS),
+      applyBrandPatch('import { sql } from "drizzle-orm";\n', COLUMNS)
     ).toThrow(EXPECTED_SINGLE_TABLE);
     expect(() =>
-      applyBrandPatch(`${GENERATED}\n${GENERATED}`, COLUMNS),
+      applyBrandPatch(`${GENERATED}\n${GENERATED}`, COLUMNS)
     ).toThrow(EXPECTED_SINGLE_TABLE);
   });
 
   it("throws when the user id column moved", () => {
     const renamed = GENERATED.replace(
       'id: text("id").primaryKey()',
-      'owner: text("id").primaryKey()',
+      'owner: text("id").primaryKey()'
     );
 
     expect(() => applyBrandPatch(renamed, COLUMNS)).toThrow(MISSING_ID_COLUMN);
@@ -200,7 +201,7 @@ describe("applyBrandPatch", () => {
   it("throws when a foreign key column moved", () => {
     const renamed = GENERATED.replaceAll(
       'userId: text("user_id")',
-      'ownerId: text("user_id")',
+      'ownerId: text("user_id")'
     );
 
     expect(() => applyBrandPatch(renamed, COLUMNS)).toThrow(MISSING_FK_COLUMN);
@@ -209,11 +210,11 @@ describe("applyBrandPatch", () => {
   it("throws when a column is duplicated inside its table", () => {
     const duplicated = GENERATED.replace(
       '  name: text("name").notNull(),',
-      '  name: text("name").notNull(),\n  id: text("id").primaryKey(),',
+      '  name: text("name").notNull(),\n  id: text("id").primaryKey(),'
     );
 
     expect(() => applyBrandPatch(duplicated, COLUMNS)).toThrow(
-      EXPECTED_ONE_COLUMN,
+      EXPECTED_ONE_COLUMN
     );
   });
 });
@@ -320,7 +321,7 @@ describe("regenerate", () => {
 
     const drifted = unpatched(COMMITTED).replace(
       'userId: text("user_id")',
-      'ownerId: text("user_id")',
+      'ownerId: text("user_id")'
     );
 
     expect(() =>
@@ -329,9 +330,9 @@ describe("regenerate", () => {
         run: generatorWriting(drifted),
         scratchPath,
         targetPath,
-      }),
+      })
     ).toThrow(MISSING_FK_COLUMN);
-    expect(readFileSync(targetPath, "utf8")).toBe(COMMITTED);
+    expect(readFileSync(targetPath, "utf-8")).toBe(COMMITTED);
     expect(existsSync(scratchPath)).toBe(false);
   });
 
@@ -349,9 +350,9 @@ describe("regenerate", () => {
         run: failing,
         scratchPath,
         targetPath,
-      }),
+      })
     ).toThrow("auth:generate exited 1");
-    expect(readFileSync(targetPath, "utf8")).toBe(COMMITTED);
+    expect(readFileSync(targetPath, "utf-8")).toBe(COMMITTED);
     expect(existsSync(scratchPath)).toBe(false);
   });
 
@@ -365,9 +366,9 @@ describe("regenerate", () => {
         run: generatorWriting(unpatched(COMMITTED)),
         scratchPath,
         targetPath,
-      }),
+      })
     ).toThrow(BRAND_CALL);
-    expect(readFileSync(targetPath, "utf8")).toBe(unpatched(COMMITTED));
+    expect(readFileSync(targetPath, "utf-8")).toBe(unpatched(COMMITTED));
   });
 
   it("replaces the schema with the patched output and drops the scratch file", () => {
@@ -381,7 +382,7 @@ describe("regenerate", () => {
       targetPath,
     });
 
-    const written = readFileSync(targetPath, "utf8");
+    const written = readFileSync(targetPath, "utf-8");
 
     expect(changed).toBe(true);
     expect(written).toContain("id: text('id').primaryKey().$type<UserId>(),");
@@ -394,14 +395,14 @@ describe("regenerate", () => {
     writeFileSync(targetPath, MINI_COMMITTED);
 
     regenerate({
-      // Stands in for biome: proves the step runs on the branded source.
+      // Stands in for bun fmt: proves the step runs on the branded source.
       format: (source: string) => source.replaceAll("'", '"'),
       run: generatorWriting(MINI_RAW),
       scratchPath,
       targetPath,
     });
 
-    const written = readFileSync(targetPath, "utf8");
+    const written = readFileSync(targetPath, "utf-8");
 
     expect(written).toContain('id: text("id").primaryKey().$type<UserId>(),');
     expect(written).not.toContain("authRelations");
@@ -457,7 +458,7 @@ describe("generator timestamp defaults", () => {
 
   it("keeps the seconds-to-milliseconds cast", () => {
     expect(occurrences(COMMITTED, TIMESTAMP_DEFAULT_SQL)).toBe(
-      SUBSECOND_DEFAULTS,
+      SUBSECOND_DEFAULTS
     );
   });
 

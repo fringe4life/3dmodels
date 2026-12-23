@@ -1,4 +1,5 @@
 import { brand, pipe, regex, string } from "valibot";
+
 import { MODEL_SLUG_REGEX } from "@/lib/slugify";
 
 /**
@@ -10,5 +11,5 @@ import { MODEL_SLUG_REGEX } from "@/lib/slugify";
 export const modelSlugSchema = pipe(
   string(),
   regex(MODEL_SLUG_REGEX, "Lowercase letters and digits, hyphen-separated"),
-  brand("ModelSlug"),
+  brand("ModelSlug")
 );

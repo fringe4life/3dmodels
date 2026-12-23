@@ -1,5 +1,6 @@
 import "../../setup/test-globals";
 import { describe, expect, it } from "bun:test";
+
 import { parseModelId } from "../../../src/db/utils/parse-model-id";
 
 const SAMPLE_CURSOR = "01900000-0000-7000-8000-000000000001";
@@ -12,10 +13,10 @@ describe("parseModelId", () => {
   it("rejects a malformed, non-v7 or wrong-variant uuid", () => {
     expect(parseModelId("not-a-uuid")).toBeUndefined();
     expect(
-      parseModelId("01900000-0000-4000-8000-000000000001"),
+      parseModelId("01900000-0000-4000-8000-000000000001")
     ).toBeUndefined();
     expect(
-      parseModelId("01900000-0000-7000-c000-000000000001"),
+      parseModelId("01900000-0000-7000-c000-000000000001")
     ).toBeUndefined();
     expect(parseModelId("01900000-0000-7000-8000-00000000000")).toBeUndefined();
   });
@@ -31,7 +32,7 @@ describe("parseModelId", () => {
    */
   it("accepts the uppercase form the schema's flag admits", () => {
     expect(parseModelId(SAMPLE_CURSOR.toUpperCase())).toBe(
-      SAMPLE_CURSOR.toUpperCase(),
+      SAMPLE_CURSOR.toUpperCase()
     );
   });
 });

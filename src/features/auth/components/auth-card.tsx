@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { ViewTransition } from "react";
+
 import type { Children, Prettify } from "@/types";
+
 import * as styles from "./auth.css";
 
 type AuthCardProps = Prettify<

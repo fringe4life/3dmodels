@@ -1,4 +1,5 @@
 import { Skeleton } from "../skeleton";
+
 import { skeleton, skeletonColor } from "./search-input.css";
 
 const SearchInputSkeleton = () => (

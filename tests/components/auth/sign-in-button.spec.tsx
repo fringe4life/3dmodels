@@ -1,8 +1,9 @@
-/** biome-ignore-all lint/performance/useTopLevelRegex: test */
 import "../../../tests/setup/test-globals";
 import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+
 import { signInGithubAction } from "../../../src/features/auth/actions/sign-in-github";
 import { SignInButton } from "../../../src/features/auth/components/sign-in-button";
 
@@ -31,7 +32,7 @@ const clickGithubSignIn = async () => {
   const user = userEvent.setup();
   render(<SignInButton />);
   await user.click(
-    screen.getByRole("button", { name: /sign in with github/iu }),
+    screen.getByRole("button", { name: /sign in with github/iu })
   );
 };
 
@@ -61,7 +62,7 @@ describe("SignInButton GitHub OAuth errors", () => {
 
   it("surfaces the unknown-error fallback", async () => {
     signInGithub.mockResolvedValueOnce(
-      errorResult("An unknown error occurred"),
+      errorResult("An unknown error occurred")
     );
 
     await clickGithubSignIn();
@@ -81,7 +82,7 @@ describe("SignInButton GitHub OAuth errors", () => {
     render(<SignInButton />);
 
     await user.click(
-      screen.getByRole("button", { name: /sign in with github/iu }),
+      screen.getByRole("button", { name: /sign in with github/iu })
     );
 
     expect(screen.queryByTestId("form-error")).toBeNull();

@@ -22,6 +22,7 @@ fallow-viz.html
 
 # TypeScript
 tsconfig.tsbuildinfo
+tsconfig.bun-check.tsbuildinfo
 .fallow/
 
 .fallow/cache.bin
@@ -40,3 +41,22 @@ tsconfig.tsbuildinfo
 /blob-report/
 /playwright/.cache/
 artifacts/
+
+# skills:start
+/.agents/skills/drizzle
+/.agents/skills/fallow-setup
+/.agents/skills/improve-react
+/.agents/skills/improve-threejs
+/.agents/skills/performance
+/.agents/skills/react-doctor
+/.agents/skills/ultracite
+/.agents/skills/varlock
+/.claude/skills/drizzle
+/.claude/skills/fallow-setup
+/.claude/skills/improve-react
+/.claude/skills/improve-threejs
+/.claude/skills/performance
+/.claude/skills/react-doctor
+/.claude/skills/ultracite
+/.claude/skills/varlock
+# skills:end

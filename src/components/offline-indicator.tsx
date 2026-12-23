@@ -2,6 +2,7 @@
 
 import { useOffline } from "next/offline";
 import { MdWifiOff } from "react-icons/md";
+
 import * as styles from "./offline-indicator.css";
 
 export function OfflineBanner() {

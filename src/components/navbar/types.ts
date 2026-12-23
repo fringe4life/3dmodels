@@ -1,4 +1,5 @@
 import type { Route } from "next";
+
 import type { NavLinkProps } from "@/components/nav-link/nav-link";
 
 /** Serializable nav entry — no children/className; href must be a typed Route. */

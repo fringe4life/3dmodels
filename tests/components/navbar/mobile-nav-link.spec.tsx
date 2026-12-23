@@ -1,7 +1,8 @@
-/** biome-ignore-all lint/performance/useTopLevelRegex: test */
 import "../../../tests/setup/test-globals";
 import { describe, expect, it, vi } from "bun:test";
+
 import { fireEvent, render } from "@testing-library/react";
+
 import { MobileNavLink } from "../../../src/components/navbar/mobile-nav-link";
 
 const TEST_POPOVER_ID = "test-popover";
@@ -13,18 +14,18 @@ describe("MobileNavLink", () => {
     render(
       <div id={TEST_POPOVER_ID} popover="auto">
         <MobileNavLink href="/about" label="About" prefetch />
-      </div>,
+      </div>
     );
 
     const popover = document.querySelector(
-      `#${TEST_POPOVER_ID}`,
+      `#${TEST_POPOVER_ID}`
     ) as HTMLElement & {
       hidePopover: () => void;
     };
     popover.hidePopover = hidePopover;
 
     fireEvent.click(
-      document.querySelector('a[href="/about"]') as HTMLAnchorElement,
+      document.querySelector('a[href="/about"]') as HTMLAnchorElement
     );
     expect(hidePopover).toHaveBeenCalledTimes(1);
   });
