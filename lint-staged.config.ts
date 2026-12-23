@@ -49,6 +49,12 @@ const adrChecks = () => ["bun run adr:check"];
  */
 const featureChecks = () => ["bun run features:check"];
 
+/**
+ * Owned skill paths stay the gitignore allow-list (#364). Function form
+ * because the check reads the index, not the staged file.
+ */
+const skillChecks = () => ["bun run skills:check"];
+
 const config = {
   // Heal, then assert: dedupe + prod moderate+ audit when the graph may move.
   // `--prod` skips devDependency-only trees (lint tools do not ship).
@@ -63,6 +69,7 @@ const config = {
   "docs/adr/*.md": adrChecks,
   // Structure rules travel with the trees they constrain.
   "{src/features/**,src/components/**,src/lib/**}": featureChecks,
+  "{.gitignore,.agents/skills/**,skills-lock.json}": skillChecks,
   "*.{js,jsx,ts,tsx,json,jsonc,css,scss,md,mdx}": ["bun fix"],
   // Function form = once per commit (not once per file). --staged = git index only.
   "*.{ts,tsx}": () => [

@@ -13,6 +13,11 @@
 # naming rules, executed — slot versus sub-feature, the queries/dal viewer
 # line, shared code reaching into a feature, and the action error lane.
 # `bun run features:check`, wired into lint-staged for the trees it constrains.
+#
+# And `scripts/docs/check-skills.mjs` (#364): `.agents/skills/` is default-deny,
+# the gitignore allow-list is the owned set, and `git ls-files .agents` must
+# match. `bun run skills:check`, wired into lint-staged for .gitignore, the
+# skill stubs, and skills-lock.json.
 # It uses node builtins only, so this job still installs no dependencies.
 #
 # No `paths` filter, on purpose. A path-skipped run reports nothing, so if this
@@ -69,3 +74,7 @@ jobs:
       # Issue #305: the feature blueprint's rules, executed rather than written.
       - name: Feature structure
         run: bun run features:check
+
+      # Issue #364: only allow-listed skill stubs are tracked.
+      - name: Tracked agent skills
+        run: bun run skills:check

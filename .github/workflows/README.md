@@ -46,6 +46,8 @@ The same job also runs `scripts/docs/check-adr.mjs` ([#316](https://github.com/f
 
 And `scripts/features/check-structure.mjs` ([#305](https://github.com/fringe4life/3dmodels/issues/305)): the feature blueprint's naming rules, executed instead of asserted in prose. Every directory under `src/features/<feature>/` must be a slot or a sub-feature that owns `actions/` or `dal/`; no `queries/` module may import `@/lib/auth`, `next/headers` or `next/server`; no `src/components` or `src/lib` module may import `@/features/**`; no action may import `@/utils/try-catch`. Each failure names the path and the rule. Locally: `bun run features:check`, from lint-staged when the constrained trees are staged. The slot list lives in that script, which is why the blueprint no longer lists folders.
 
+And `scripts/docs/check-skills.mjs` ([#364](https://github.com/fringe4life/3dmodels/issues/364)): `.agents/skills/` is default-deny. The owned set is the `!.agents/skills/<name>/SKILL.md` lines in `.gitignore`, and `git ls-files .agents` must be exactly those files. A lockfile name cannot sit on that list. Locally: `bun run skills:check`, from lint-staged when `.gitignore`, `.agents/skills/**` or `skills-lock.json` is staged. `# skills:start` is the installer deny-list and is not this policy.
+
 ## Other hardening (not Policies)
 
 Settings rows are **not** proven by this file — confirm in the linked UI.

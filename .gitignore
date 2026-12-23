@@ -5,19 +5,21 @@ node_modules
 .next
 .vercel
 .fallow
-# Agent skills: the pointer stubs are tracked, and the bodies live on Kody —
-# the package is the source of truth. `references/` is where a skill mirrors its
-# body down, so the folder stays out of git by pattern instead of forcing every
-# skill to be re-included by name (#353). Installed vendor skills are the other
-# exception.
+# Agent skills (#364): default-deny. Only the named SKILL.md files are tracked.
+# `npx skills` still writes # skills:start from the lock; that deny-list does
+# not cover an unknown install. bun run skills:check asserts the index matches.
 .agents/*
 !.agents/skills/
-.agents/skills/fallow/
-.agents/skills/elysiajs/
-.agents/skills/safe-action-*/
-.agents/skills/vercel-*/
-.agents/skills/web-design-guidelines/
+.agents/skills/*
 .agents/skills/*/references/
+!.agents/skills/brands/
+!.agents/skills/brands/SKILL.md
+!.agents/skills/feature-blueprint/
+!.agents/skills/feature-blueprint/SKILL.md
+!.agents/skills/nextjs-docs/
+!.agents/skills/nextjs-docs/SKILL.md
+!.agents/skills/see-pr-through/
+!.agents/skills/see-pr-through/SKILL.md
 fallow-viz.html
 
 # TypeScript
