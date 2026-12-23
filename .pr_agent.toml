@@ -15,8 +15,7 @@ push_commands = ["/agentic_review"]
 [review_agent]
 enable_incremental_review = true
 
-# REVIEW.md tells the reviewer to stay out of feature placement, which it cannot
-# judge: the blueprint behind `src/features` is a Kody package skill, not a repo
-# file. SaaS defaults this on; stated here so a deployment that defaults it off
-# does not quietly start guessing at layout.
+# REVIEW.md is the extra review surface for what no other gate catches.
+# SaaS defaults this on; stated here so a deployment that defaults it off
+# does not drop that pass.
 enable_review_md = true
