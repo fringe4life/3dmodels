@@ -33,7 +33,7 @@ const SOURCE = /\.(?:ts|tsx)$/u;
 /** Every module specifier in a file: static, bare and dynamic imports. */
 const SPECIFIER = [
   /from\s*["'](?<specifier>[^"']+)["']/gu,
-  /^\s*import\s*["'](?<specifier>[^"']+)["']/gmu,
+  /^[\t ]*import\s*["'](?<specifier>[^"']+)["']/gmu,
   /import\s*\(\s*["'](?<specifier>[^"']+)["']\s*\)/gu,
 ];
 

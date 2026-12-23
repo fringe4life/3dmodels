@@ -24,7 +24,7 @@ const GlobalError = ({ retry }: ErrorInfo) => (
           <ResetButton className={styles.retry} onClick={retry} />
           {/* Full document navigation (not next/link): after a global error we want a hard refresh so client state and the broken tree are fully cleared. */}
           {/* react-doctor-disable-next-line */}
-          {/* oxlint-disable-next-line next/no-html-link-for-pages -- hard refresh after a global error */}
+          {/* oxlint-disable-next-line next/no-html-link-for-pages, react-doctor/nextjs-no-a-element -- hard refresh after a global error */}
           <a className={styles.home} href="/">
             Return home
           </a>

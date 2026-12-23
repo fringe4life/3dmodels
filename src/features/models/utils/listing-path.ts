@@ -4,6 +4,7 @@ import { isCategorySlug } from "@/db/utils/category-slug";
 
 export const DEFAULT_LISTING_HREF = "/3d-models" as const satisfies Route;
 
+// oxlint-disable-next-line sonarjs/no-clear-text-protocols -- placeholder base for URL parsing; never fetched
 const LISTING_URL_BASE = "http://local.invalid";
 
 const CATEGORY_LISTING_PATH = /^\/3d-models\/categories\/(?<slug>[^/]+)$/u;
