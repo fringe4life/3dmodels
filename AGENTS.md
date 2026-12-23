@@ -16,5 +16,6 @@
 | `in` / `out` on a generic, `TS2636` / `TS2637` | `docs/TYPE-VARIANCE.md` |
 | Reading, writing or superseding an ADR; `GLOSSARY.md`; `bun run adr:check` | `docs/agents/domain.md` |
 | Local/CI lint and types versus Vercel `tsc` | `docs/adr/0010-bun-lint-and-check-vercel-stays-on-tsc.md` |
+| Unused files versus React Doctor | `docs/adr/0011-fallow-owns-dead-code.md` |
 | GitHub issues via `gh`, run outside the Cursor sandbox | `docs/agents/issue-tracker.md` |
 | Triage labels | `docs/agents/triage-labels.md` |
