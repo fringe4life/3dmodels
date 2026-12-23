@@ -34,3 +34,16 @@ bunfig.toml
 AGENTS.md
 docs
 doctor.config.ts
+drizzle.config.ts
+src/db/migrations
+
+/scripts
+/.github
+/.claude
+/*.md
+LICENSE
+skills-lock.json
+.sonar-config.json
+.pr_agent.toml
+oxlint.config.ts
+oxfmt.config.ts
