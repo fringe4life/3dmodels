@@ -36,7 +36,7 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
-      - uses: fallow-rs/fallow@v3.59.1
+      - uses: fallow-rs/fallow@v4
         id: fallow
         with:
           command: audit

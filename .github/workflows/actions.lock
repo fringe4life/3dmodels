@@ -14,7 +14,7 @@ workflows:
         - 'actions/dependency-review-action@v5.0.1'
     '.github/workflows/fallow.yml':
         - 'actions/checkout@v7.0.1'
-        - 'fallow-rs/fallow@v3.59.1'
+        - 'fallow-rs/fallow@v4'
         - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/react-doctor.yml':
         - 'actions/checkout@v7.0.1'
@@ -54,9 +54,9 @@ dependencies:
         commit: 'sha1-a0853c24544627f65ddf259abe73b1d18a591444'
         owner_id: 44036562
         repo_id: 189476904
-    'fallow-rs/fallow@v3.59.1':
-        ref: 'v3.59.1'
-        commit: 'sha1-24e8f4ba29795d510fa75364f3ed530817eb8e83'
+    'fallow-rs/fallow@v4':
+        ref: 'v4'
+        commit: 'sha1-4d7c33d79547231a5df08d46390f54e8df4f58c5'
         owner_id: 269229952
         repo_id: 1184090452
         uses:
