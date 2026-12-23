@@ -1,7 +1,6 @@
-import { safeParse } from "valibot";
-
 import { userIdSchema } from "@/db/brand-schemas/user-id";
 import type { UserId } from "@/db/types";
+import { parseValue } from "@/lib/parse";
 
 /**
  * The session boundary: Better Auth types a session's user id as `string`, and
@@ -14,7 +13,5 @@ import type { UserId } from "@/db/types";
  * reaching a branded column (ADR-0009).
  */
 export function parseUserId(value: string): UserId | undefined {
-  const result = safeParse(userIdSchema, value);
-
-  return result.success ? result.output : undefined;
+  return parseValue(userIdSchema, value);
 }
