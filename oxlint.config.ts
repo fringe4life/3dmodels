@@ -27,6 +27,17 @@ const libInComponentSpecs = {
     "A component spec must not reach into src/lib (#343). Bun's `vi.mock`/`mock.module` replaces a module for the whole test process, so stubbing e.g. `@/lib/auth/sign-out-action` here makes a unit spec that wants the real module pass alone and fail in the full run. Inject the action as a prop instead — `AuthButtons` takes `signOut` for exactly this.",
 };
 
+const restrict = (
+  extra: { paths?: object[]; patterns?: object[] } = {}
+): ["error", { paths?: object[]; patterns?: object[] }] => ["error", extra];
+
+const typescriptUnsafeOff = {
+  "typescript/no-unsafe-assignment": "off",
+  "typescript/no-unsafe-member-access": "off",
+  "typescript/no-unsafe-return": "off",
+  "typescript/no-unsafe-type-assertion": "off",
+} as const;
+
 export default defineConfig({
   env: core.env,
   extends: [core, react, next],
@@ -47,25 +58,24 @@ export default defineConfig({
     {
       files: ["src/db/**"],
       rules: {
-        "no-restricted-imports": [
-          "error",
-          { paths: [uuidv7Import], patterns: [dbRelativeImports] },
-        ],
+        "no-restricted-imports": restrict({
+          paths: [uuidv7Import],
+          patterns: [dbRelativeImports],
+        }),
       },
     },
     {
       files: ["src/db/utils/model-id.ts"],
       rules: {
-        "no-restricted-imports": ["error", { patterns: [dbRelativeImports] }],
+        "no-restricted-imports": restrict({ patterns: [dbRelativeImports] }),
       },
     },
     {
       files: ["src/features/**/actions/**", "src/lib/**/*-action.ts"],
       rules: {
-        "no-restricted-imports": [
-          "error",
-          { paths: [uuidv7Import, tryCatchInActions] },
-        ],
+        "no-restricted-imports": restrict({
+          paths: [uuidv7Import, tryCatchInActions],
+        }),
       },
     },
     {
@@ -100,10 +110,7 @@ export default defineConfig({
       files: ["src/app/api/**"],
       rules: {
         "typescript/no-explicit-any": "off",
-        "typescript/no-unsafe-assignment": "off",
-        "typescript/no-unsafe-member-access": "off",
-        "typescript/no-unsafe-return": "off",
-        "typescript/no-unsafe-type-assertion": "off",
+        ...typescriptUnsafeOff,
       },
     },
     {
@@ -137,11 +144,8 @@ export default defineConfig({
         "require-await": "off",
         "typescript/no-base-to-string": "off",
         "typescript/no-unsafe-argument": "off",
-        "typescript/no-unsafe-assignment": "off",
+        ...typescriptUnsafeOff,
         "typescript/no-unsafe-call": "off",
-        "typescript/no-unsafe-member-access": "off",
-        "typescript/no-unsafe-return": "off",
-        "typescript/no-unsafe-type-assertion": "off",
         "typescript/non-nullable-type-assertion-style": "off",
         "typescript/prefer-promise-reject-errors": "off",
         "typescript/require-array-sort-compare": "off",
@@ -157,10 +161,10 @@ export default defineConfig({
     {
       files: ["tests/components/**"],
       rules: {
-        "no-restricted-imports": [
-          "error",
-          { paths: [uuidv7Import], patterns: [libInComponentSpecs] },
-        ],
+        "no-restricted-imports": restrict({
+          paths: [uuidv7Import],
+          patterns: [libInComponentSpecs],
+        }),
       },
     },
   ],
@@ -168,7 +172,7 @@ export default defineConfig({
     "default-case": "off",
     "func-style": "off",
     "import/consistent-type-specifier-style": "off",
-    "no-restricted-imports": ["error", { paths: [uuidv7Import] }],
+    "no-restricted-imports": restrict({ paths: [uuidv7Import] }),
     "no-use-before-define": ["error", { functions: false }],
     "typescript/no-deprecated": "error",
     "typescript/strict-boolean-expressions": [

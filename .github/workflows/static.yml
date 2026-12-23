@@ -48,11 +48,13 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
-      - name: Lint and format
-        run: bun run check
-
+      # Type-aware oxlint reads PageProps from `.next/types`. Lint before
+      # typegen treats those as `error` and fails `no-unsafe-*`.
       - name: Types
         run: bun run type
+
+      - name: Lint and format
+        run: bun run check
 
       # A Dependabot bump can move the generator's output without touching a
       # line the unit suite pins, because those tests feed the patch their own
