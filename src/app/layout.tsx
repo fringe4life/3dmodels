@@ -20,6 +20,8 @@ export const maxDuration = 45;
 // @navbar stays behind Suspense; pages may tighten to "prefetch" / "navigation".
 export const ensureStatic = "shell";
 
+const SITE_TITLE = "PrintForge - 3D Printing Community";
+
 export const metadata: Metadata = {
   authors: [{ name: "PrintForge Team" }],
   creator: "PrintForge",
@@ -44,7 +46,7 @@ export const metadata: Metadata = {
       "Discover and share 3D printing models with the PrintForge community.",
     images: [
       {
-        alt: "PrintForge - 3D Printing Community",
+        alt: SITE_TITLE,
         height: HERO_IMAGE_SQUARE_HEIGHT,
         url: HERO_IMAGE_SQUARE_SRC,
         width: HERO_IMAGE_SQUARE_WIDTH,
@@ -52,12 +54,12 @@ export const metadata: Metadata = {
     ],
     locale: "en_US",
     siteName: "PrintForge",
-    title: "PrintForge - 3D Printing Community",
+    title: SITE_TITLE,
     type: "website",
   },
   publisher: "PrintForge",
   title: {
-    default: "PrintForge - 3D Printing Community",
+    default: SITE_TITLE,
     template: "%s | PrintForge",
   },
 };

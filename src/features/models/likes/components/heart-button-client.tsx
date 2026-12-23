@@ -11,11 +11,12 @@ import type {
   HasLiked,
   HeartButtonAdditionalProps,
 } from "@/features/models/likes/types";
+import { heartAnchorStyle } from "@/features/models/likes/utils/heart-anchor-style";
 import type { IsAuthenticated } from "@/lib/auth/types";
 import type { Prettify } from "@/types";
 import { sanitiseName } from "@/utils/sanitise-name";
 
-import { HeartSignInHint, heartAnchorStyle } from "./heart-sign-in-hint";
+import { HeartSignInHint } from "./heart-sign-in-hint";
 
 import {
   heartButtonRecipe,

@@ -1,7 +1,11 @@
 import { defineConfig } from "ultracite/bun";
 import core from "ultracite/oxlint/core";
+import { selectJsPlugins } from "ultracite/oxlint/js-plugins";
 import next from "ultracite/oxlint/next";
+import nextJsPlugins from "ultracite/oxlint/next/js-plugins";
 import react from "ultracite/oxlint/react";
+
+const jsPlugins = selectJsPlugins(["react-doctor", "sonarjs"]);
 
 const uuidv7Import = {
   message:
@@ -40,15 +44,45 @@ const typescriptUnsafeOff = {
 
 export default defineConfig({
   env: core.env,
-  extends: [core, react, next],
+  extends: [core, react, next, jsPlugins, nextJsPlugins],
   ignorePatterns: [
     ...core.ignorePatterns,
     "drizzle",
     "src/env.d.ts",
     "fallow-viz.html",
   ],
+  jsPlugins: jsPlugins.jsPlugins,
   options: { typeAware: true },
   overrides: [
+    {
+      // Repeated literals are the point of style tables and seed rows.
+      files: ["**/*.css.ts", "src/db/seed-data/**"],
+      rules: { "sonarjs/no-duplicate-string": "off" },
+    },
+    {
+      // `local.invalid` is a base for URL parsing and is never fetched.
+      files: ["tests/**"],
+      rules: { "sonarjs/no-clear-text-protocols": "off" },
+    },
+    {
+      // Deliberate: waits for Link prefetch to settle before locking navigation.
+      files: ["tests/e2e/instant/marketing-nav.spec.ts"],
+      rules: { "sonarjs/no-networkidle-wait": "off" },
+    },
+    {
+      files: ["src/app/3d-models/@results/**"],
+      rules: {
+        "react-doctor/nextjs-missing-metadata": "off",
+      },
+    },
+    {
+      // Idempotent on purpose: actionClient, not authActionClient, because
+      // /sign-out succeeds without a session. See ADR-0004.
+      files: ["src/lib/auth/sign-out-action.ts"],
+      rules: {
+        "react-doctor/server-auth-actions": "off",
+      },
+    },
     {
       files: ["scripts/**"],
       rules: {
@@ -170,6 +204,14 @@ export default defineConfig({
   ],
   rules: {
     "default-case": "off",
+    // Style rules that fight this repo: PascalCase components (and constants)
+    // fail the camelCase regex, `undefined` is the idiom for optional values
+    // (core turns unicorn/no-null off), and shorthand grouping fights the
+    // alphabetical key order. None is in SonarCloud's default profile.
+    "sonarjs/function-name": "off",
+    "sonarjs/no-undefined-assignment": "off",
+    "sonarjs/shorthand-property-grouping": "off",
+    "sonarjs/too-many-break-or-continue-in-loop": "off",
     "func-style": "off",
     "import/consistent-type-specifier-style": "off",
     "no-restricted-imports": restrict({ paths: [uuidv7Import] }),
@@ -183,5 +225,14 @@ export default defineConfig({
         allowNullableString: true,
       },
     ],
+  },
+  // Oxlint does not merge `settings` from `extends`. "curated" mirrors
+  // ultracite's jsPluginSettings, without which Next route-segment exports
+  // trip only-export-components.
+  settings: {
+    "react-doctor": {
+      portedRuleMode: "curated",
+      serverAuthFunctionNames: ["getUser"],
+    },
   },
 });

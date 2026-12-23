@@ -13,7 +13,7 @@
     "google-sheets": { "enabled": false },
     "outlook": { "enabled": false },
     "slack": { "enabled": false },
-    "sonarqube": { "enabled": false },
+    "sonarqube": { "enabled": true },
     "neon-postgres": { "enabled": false },
     "prisma": { "enabled": false },
     "resend": { "enabled": false }

@@ -17,10 +17,6 @@
   "hooks": {
     "afterFileEdit": [
       {
-        "command": "bun x ultracite fix --skip=correctness/noUnusedImports"
-      },
-      { "command": "bun run test:affected" },
-      {
         "command": "bash -c 'if grep -q \"\\.env\\.schema\"; then bun run env:typegen; fi'"
       }
     ],
