@@ -2,6 +2,7 @@ import { globalStyle, style } from "@vanilla-extract/css";
 
 import { between } from "@/styles/layout.css";
 import { sprinkles } from "@/styles/sprinkles.css";
+import { textStyles } from "@/styles/text-styles.css";
 import { vars } from "@/styles/theme.css";
 
 // Progressive enhancement: csstype doesn't yet include corner-shape.
@@ -56,16 +57,13 @@ const clamped = style({
 
 export const title = style([
   clamped,
-  sprinkles({
-    color: "text.primary",
-    fontSize: "md",
-    fontWeight: "strong",
-    lineHeight: "tight",
-  }),
+  textStyles.cardTitle,
+  sprinkles({ color: "text.primary" }),
 ]);
 
 export const description = style([
   clamped,
+  textStyles.bodySmall,
   sprinkles({ color: "text.secondary" }),
 ]);
 

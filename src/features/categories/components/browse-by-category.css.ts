@@ -2,6 +2,7 @@ import { globalStyle, keyframes, style } from "@vanilla-extract/css";
 
 import { CATEGORIES } from "@/db/constants";
 
+import { CAPTION_LINE_HEIGHT_PX, textStyles } from "@/styles/text-styles.css";
 import { vars } from "@/styles/theme.css";
 
 const { colors, spacing, sizes } = vars;
@@ -33,7 +34,8 @@ const GATE_PLATE_PX = 168;
 const GATE_GAP_PX = 8;
 const GATE_PITCH_PX = GATE_PLATE_PX + GATE_GAP_PX;
 const GATE_SECONDS_PER_PLATE = 8.4;
-const GATE_CAPTION_LINE_PX = 24;
+// Shared with the caption's text style so the ticker and its keyframes agree.
+const GATE_CAPTION_LINE_PX = CAPTION_LINE_HEIGHT_PX;
 const GATE_HEIGHT_PX = 88;
 
 // Only the number of returned categories varies at runtime. The drift travels
@@ -126,26 +128,26 @@ export const controlsClassName = style({
  * Pause exists only where the belt runs (`finePointerMotion`). Base is `none`,
  * so hover-capable coarse pointers and reduced motion never get a dead control.
  */
-export const pauseControlClassName = style({
-  "@media": { [finePointerMotion]: { display: "inline-flex" } },
-  selectors: {
-    "&:is(:hover, [data-hover])": { backgroundColor: colors["bg.muted"] },
+export const pauseControlClassName = style([
+  textStyles.figureSmall,
+  {
+    "@media": { [finePointerMotion]: { display: "inline-flex" } },
+    selectors: {
+      "&:is(:hover, [data-hover])": { backgroundColor: colors["bg.muted"] },
+    },
+    alignItems: "center",
+    backgroundColor: colors["bg.subtle"],
+    blockSize: sizes[8],
+    borderColor: "currentColor",
+    borderRadius: vars.radii.xs,
+    borderWidth: 1,
+    columnGap: spacing[2],
+    cursor: "pointer",
+    display: "none",
+    paddingInline: spacing["2.5"],
+    userSelect: "none",
   },
-  alignItems: "center",
-  backgroundColor: colors["bg.subtle"],
-  blockSize: sizes[8],
-  borderColor: "currentColor",
-  borderRadius: vars.radii.xs,
-  borderWidth: 1,
-  columnGap: spacing[2],
-  cursor: "pointer",
-  display: "none",
-  fontFamily: vars.fonts.mono,
-  fontSize: "11px",
-  fontVariantNumeric: "tabular-nums",
-  paddingInline: spacing["2.5"],
-  userSelect: "none",
-});
+]);
 
 /**
  * Checkbox stays out of the tab order unless the belt can run. Under
@@ -361,58 +363,57 @@ export const railFadeEndClassName = style([
   },
 ]);
 
-const plateClassName = style({
-  // Precise pointer: same keyframes, driven by the clock and phased per plate.
-  "@media": {
-    [finePointerMotion]: {
-      animationDuration: duration,
-      animationFillMode: "none",
-      animationIterationCount: "infinite",
-      animationName: gateFocus,
-      animationRange: "normal",
-      animationTimeline: "auto",
-      animationTimingFunction: "linear",
-    },
-    // Rail only (touch / reduced motion): scroll-timeline emphasis. Kept off the
-    // fine-pointer path so `view(inline)` cannot fight the clock-driven gate.
-    [scrollerRail]: {
-      "@supports": {
-        "(animation-timeline: scroll())": {
-          animationDuration: "auto",
-          animationFillMode: "both",
-          animationName: gateFocus,
-          animationRange: "cover 30% cover 70%",
-          animationTimeline: "view(inline)",
+const plateClassName = style([
+  textStyles.cardTitle,
+  {
+    // Precise pointer: same keyframes, driven by the clock and phased per plate.
+    "@media": {
+      [finePointerMotion]: {
+        animationDuration: duration,
+        animationFillMode: "none",
+        animationIterationCount: "infinite",
+        animationName: gateFocus,
+        animationRange: "normal",
+        animationTimeline: "auto",
+        animationTimingFunction: "linear",
+      },
+      // Rail only (touch / reduced motion): scroll-timeline emphasis. Kept off the
+      // fine-pointer path so `view(inline)` cannot fight the clock-driven gate.
+      [scrollerRail]: {
+        "@supports": {
+          "(animation-timeline: scroll())": {
+            animationDuration: "auto",
+            animationFillMode: "both",
+            animationName: gateFocus,
+            animationRange: "cover 30% cover 70%",
+            animationTimeline: "view(inline)",
+          },
         },
       },
     },
+    ":focus-visible": {
+      outline: `3px solid ${colors["brand.ring"]}`,
+      outlineOffset: 1,
+    },
+    alignItems: "center",
+    backgroundColor: colors["bg.subtle"],
+    blockSize: `${GATE_HEIGHT_PX}px`,
+    borderRadius: vars.radii.xs,
+    boxShadow: `inset 0 0 0 1px ${colors["border.subtle"]}`,
+    color: colors["text.muted"],
+    display: "flex",
+    flex: "none",
+    flexDirection: "column",
+    // 16px: one line for every label, including "Props & Cosplay".
+    inlineSize: `${GATE_PLATE_PX}px`,
+    justifyContent: "center",
+    paddingInline: spacing[4],
+    rowGap: spacing["0.5"],
+    scrollSnapAlign: "center",
+    textAlign: "center",
+    textDecoration: "none",
   },
-  ":focus-visible": {
-    outline: `3px solid ${colors["brand.ring"]}`,
-    outlineOffset: 1,
-  },
-  alignItems: "center",
-  backgroundColor: colors["bg.subtle"],
-  blockSize: `${GATE_HEIGHT_PX}px`,
-  borderRadius: vars.radii.xs,
-  boxShadow: `inset 0 0 0 1px ${colors["border.subtle"]}`,
-  color: colors["text.muted"],
-  display: "flex",
-  flex: "none",
-  flexDirection: "column",
-  fontFamily: vars.fonts.display,
-  // 16px: one line for every label, including "Props & Cosplay".
-  fontSize: vars.fontSizes.md,
-  fontWeight: vars.fontWeights.strong,
-  inlineSize: `${GATE_PLATE_PX}px`,
-  justifyContent: "center",
-  lineHeight: 1.15,
-  paddingInline: spacing[4],
-  rowGap: spacing["0.5"],
-  scrollSnapAlign: "center",
-  textAlign: "center",
-  textDecoration: "none",
-});
+]);
 
 export const gateClassName = style({
   "@media": { [finePointerMotion]: { display: "block" } },
@@ -471,14 +472,13 @@ export const captionTrackClassName = style({
   animationTimingFunction: "steps(var(--gate-steps), end)",
 });
 
-export const captionLineClassName = style({
-  blockSize: `${GATE_CAPTION_LINE_PX}px`,
-  color: colors["text.secondary"],
-  fontFamily: vars.fonts.mono,
-  fontSize: vars.fontSizes.xs,
-  fontVariantNumeric: "tabular-nums",
-  lineHeight: `${GATE_CAPTION_LINE_PX}px`,
-});
+export const captionLineClassName = style([
+  textStyles.figureCaption,
+  {
+    blockSize: `${GATE_CAPTION_LINE_PX}px`,
+    color: colors["text.secondary"],
+  },
+]);
 
 export const pauseStatePauseClassName = style({
   alignItems: "center",
@@ -493,19 +493,20 @@ export const pauseStatePlayClassName = style({
   display: "none",
 });
 
-export const pauseGlyphClassName = style({ fontSize: "9px" });
+/** Sized with its label so the play/pause pair lines up with the plate count. */
+export const pauseGlyphClassName = textStyles.figureSmall;
 
 /**
  * Without the gate caption the count has nowhere else to go, so it rides on the
  * plate — on touch, and in the reduced-motion rail where the caption is absent.
  */
-export const plateCountClassName = style({
-  "@media": { [finePointerMotion]: { display: "none" } },
-  color: colors["text.secondary"],
-  fontFamily: vars.fonts.mono,
-  fontSize: "11px",
-  fontVariantNumeric: "tabular-nums",
-});
+export const plateCountClassName = style([
+  textStyles.figureSmall,
+  {
+    "@media": { [finePointerMotion]: { display: "none" } },
+    color: colors["text.secondary"],
+  },
+]);
 
 // All three copies have the same phase. Keep the delay on the touch timeline too.
 export const plateClasses = CATEGORIES.map((_, index) =>

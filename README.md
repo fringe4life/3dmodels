@@ -4,14 +4,14 @@ A catalog of 3D-printable models: browse, search, sort, filter and page through 
 
 ## Stack
 
-![Next.js](https://img.shields.io/badge/Next.js-16.6.0--canary.28-black?logo=next.js) ![React](https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react) ![TypeScript](https://img.shields.io/badge/TypeScript-7.1.2-3178C6?logo=typescript) ![vanilla-extract](https://img.shields.io/badge/vanilla--extract-1.21.3-000000) ![Drizzle ORM](https://img.shields.io/badge/Drizzle-1.0.0--rc.6-FFE66D?logo=sqlite) [![Better Auth](https://img.shields.io/badge/Better%20Auth-1.7.31-000000?logo=better-auth&logoColor=white)](https://better-auth.com/) ![next-safe-action](https://img.shields.io/badge/next--safe--action-8.7.4-000000) ![Ultracite](https://img.shields.io/badge/Ultracite-8.4.0-000000)
+![Next.js](https://img.shields.io/badge/Next.js-16.6.0--canary.34-black?logo=next.js) ![React](https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react) ![TypeScript](https://img.shields.io/badge/TypeScript-7.1.2-3178C6?logo=typescript) ![vanilla-extract](https://img.shields.io/badge/vanilla--extract-1.21.3-000000) ![Drizzle ORM](https://img.shields.io/badge/Drizzle-1.0.0--rc.6-FFE66D?logo=sqlite) [![Better Auth](https://img.shields.io/badge/Better%20Auth-1.7.31-000000?logo=better-auth&logoColor=white)](https://better-auth.com/) ![next-safe-action](https://img.shields.io/badge/next--safe--action-8.7.4-000000) ![Ultracite](https://img.shields.io/badge/Ultracite-8.4.0-000000)
 
 ## What it does
 
 - Browse the catalog by category, with a ranked "most liked" row on the home page.
 - Search listings; the results stream in under a prerendered shell.
 - Sort by A-Z, recent or popular, and page with an exclusive cursor — no offsets, no `COUNT(*)`.
-- Sign in with email/password or GitHub to like a model; counts update optimistically.
+- Sign in with email/password or GitHub to like a model; counts update optimistically. Your likes live at `/users/<your-id>/likes`.
 - Responsive layouts, view transitions between listing pages, and an offline banner.
 
 ## Quickstart
@@ -32,7 +32,7 @@ Open <http://localhost:3000> and create an account. `bun run db:seed` fills the 
 ## Folder structure
 
 ```text
-src/app/         home, listing and detail routes, auth, API, metadata routes
+src/app/         home, listing, detail, owner likes, auth, API, metadata routes
 src/features/    models, categories and auth: components, queries, DAL, actions
 src/components/  shared UI: navbar, pagination, search, forms, skeletons
 src/lib/         session kernel, next-safe-action clients, cursor pagination
@@ -42,7 +42,7 @@ src/types/       shared types
 src/utils/       cache invalidation, abort helpers, error wrappers
 src/styles/      vanilla-extract theme, globals, Sprinkles and shell helpers
 public/          hero images, logos, model thumbnails
-scripts/         auth schema wrapper, README/ADR/features/skills checkers
+scripts/         auth schema wrapper, README/ADR/DESIGN/features/skills checkers
 docs/            topic docs and ADRs
 ```
 
@@ -53,6 +53,6 @@ docs/            topic docs and ADRs
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | local setup, runtime, dev server, deploy |
 | [AGENTS.md](./AGENTS.md) | docs map for coding agents |
 | [package.json](./package.json), [lint-staged.config.ts](./lint-staged.config.ts) | scripts, pre-commit gates |
-| [DESIGN.md](./DESIGN.md) | styling stack, tokens, browser floor, Sprinkles |
+| [DESIGN.md](./DESIGN.md) | styling stack, typography roles, browser floor, Sprinkles |
 | [GLOSSARY.md](./GLOSSARY.md) | domain vocabulary |
 | [docs/](./docs) | topic docs; decisions in [docs/adr/](./docs/adr) |

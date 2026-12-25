@@ -2,6 +2,7 @@ import { style } from "@vanilla-extract/css";
 
 import { visuallyHidden } from "../styles/layout.css";
 import { sprinkles } from "../styles/sprinkles.css";
+import { textStyles } from "../styles/text-styles.css";
 import { vars } from "../styles/theme.css";
 
 const { spacing, sizes, fontSizes } = vars;
@@ -56,7 +57,7 @@ export const icon = style({
 });
 export const label = style([
   visuallyHidden,
-  sprinkles({ fontWeight: "strong" }),
+  textStyles.action,
   {
     "@container": {
       "navbar (min-inline-size: 20ch)": {

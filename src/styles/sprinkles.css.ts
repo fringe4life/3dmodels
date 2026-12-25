@@ -79,10 +79,10 @@ const layout = defineProperties({
     backgroundColor: vars.colors,
     borderColor: vars.colors,
     borderWidth: { 0: "0", 1: "1px", 2: "2px" },
-    fontSize: vars.fontSizes,
-    fontWeight: vars.fontWeights,
-    fontFamily: vars.fonts,
-    lineHeight: vars.lineHeights,
+    // No typography here: `src/styles/text-styles.css.ts` owns every face, size,
+    // weight, leading and tracking (#443). A role is not a utility applied
+    // piecemeal, and the allowlist in `tests/unit/sprinkles-contract.test.ts`
+    // fails if one of these four returns.
     borderRadius: vars.radii,
     boxShadow: vars.shadows,
     opacity: [0, 0.5, 1],

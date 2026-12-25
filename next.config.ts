@@ -12,13 +12,17 @@ const nextConfig: NextConfig = {
     agentFeedback: false,
     // No reminders and no AGENTS.md upgrade block; Dependabot and the lockfile audit cover advisories.
     agentUpgrade: false,
+    // #148/#138: `unauthorized()` / `forbidden()` on the owner liked-models
+    // route. Ships in the same change as that route and its fallback files,
+    // never earlier. Until Next ships lazy fallbacks the built-in 401/403 HTML
+    // rides along in every page — an accepted ~3 KB.
+    authInterrupts: true,
     // Instant() e2e against `next start` needs this (auto-on in `next dev`).
     // Build with EXPOSE_TESTING_API=1 for prod e2e; do not enable on public deploys.
     exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1",
     externalBrowserRuntime: true,
     // imgOptSafeMode left off: catalog is first-party AVIF; logos unoptimized;
     // only remote is tiny GitHub avatars. Keep bunfig age excludes (next still deps the package).
-    mcpServer: true,
     // Env types: Varlock `.env.schema` + `src/env.d.ts` (not Next typedEnv)
     optimizePackageImports: ["valibot"],
     // Unmerged pieces beside each merged chunk, so a later page can fetch
@@ -46,6 +50,7 @@ const nextConfig: NextConfig = {
     // TypeScript 7 has no JS compiler API; next build uses project-local `tsc` instead
     useTypeScriptCli: true,
   },
+  mcpServer: true,
   images: {
     remotePatterns: [
       {

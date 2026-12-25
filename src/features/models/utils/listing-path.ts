@@ -1,6 +1,7 @@
 import type { Route } from "next";
 
 import { isCategorySlug } from "@/db/utils/category-slug";
+import { isOwnerLikesPath } from "@/lib/owner-likes-route";
 
 export const DEFAULT_LISTING_HREF = "/3d-models" as const satisfies Route;
 
@@ -10,7 +11,9 @@ const LISTING_URL_BASE = "http://local.invalid";
 const CATEGORY_LISTING_PATH = /^\/3d-models\/categories\/(?<slug>[^/]+)$/u;
 
 const isListingPathname = (pathname: string): boolean => {
-  if (pathname === DEFAULT_LISTING_HREF) {
+  // The owner's liked models are a listing too (#138): same cursor, same sort,
+  // same `from=` round trip, so the same guard accepts it.
+  if (pathname === DEFAULT_LISTING_HREF || isOwnerLikesPath(pathname)) {
     return true;
   }
 
@@ -22,8 +25,8 @@ const isListingPathname = (pathname: string): boolean => {
 
 /**
  * Runtime check that `href` is a same-app listing path
- * (`/3d-models` or `/3d-models/categories/{validSlug}`) with optional query.
- * Type predicate narrows to `Route` without call-site casts.
+ * (`/3d-models`, `/3d-models/categories/{validSlug}` or `/users/{userId}/likes`)
+ * with optional query. Type predicate narrows to `Route` without call-site casts.
  */
 const isListingRoute = (href: string): href is Route => {
   try {

@@ -1,5 +1,6 @@
 import { style } from "@vanilla-extract/css";
 
+import { textStyles } from "../styles/text-styles.css";
 import { vars } from "../styles/theme.css";
 
 // This document can render without the root layout's reset or typography.
@@ -27,13 +28,7 @@ export const content = style({
   textAlign: "center",
 });
 
-export const heading = style({
-  fontFamily: vars.fonts.display,
-  fontSize: vars.fontSizes["2xl"],
-  fontWeight: vars.fontWeights.strong,
-  margin: 0,
-  textWrap: "balance",
-});
+export const heading = style([textStyles.sectionHeading, { margin: 0 }]);
 
 export const message = style({
   color: vars.colors["text.prompt"],

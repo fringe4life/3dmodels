@@ -1,18 +1,17 @@
 import { style } from "@vanilla-extract/css";
 
 import { sprinkles } from "../../styles/sprinkles.css";
+import { textStyles } from "../../styles/text-styles.css";
 import { vars } from "../../styles/theme.css";
 
 const { colors, spacing, sizes } = vars;
-export const item = style({
-  fontSize: vars.fontSizes.sm,
-  fontWeight: vars.fontWeights.label,
-  letterSpacing: "0.025em",
-  textTransform: "uppercase",
-});
+/** Case and tracking carry the nav; the current page is the only bold one. */
+export const item = textStyles.navItem;
+/** The current page's label, a role of its own rather than a style on the link. */
+export const current = textStyles.navItemCurrent;
 
 export const link = style([
-  sprinkles({ fontSize: "sm", transitionDuration: "normal" }),
+  sprinkles({ transitionDuration: "normal" }),
   {
     transitionProperty:
       "color, background-color, border-color, text-decoration-color",
@@ -23,7 +22,6 @@ export const link = style([
       '&[aria-current="page"]': {
         borderColor: "currentColor",
         color: colors.brand,
-        fontWeight: vars.fontWeights.strong,
       },
       "&:hover": { color: colors["brand.muted"] },
     },
@@ -48,14 +46,41 @@ export const icon = style({
   inlineSize: sizes[9],
   borderRadius: vars.radii.sm,
 });
+/**
+ * A row carrying a figure: the label holds the start, the count the end.
+ *
+ * The inset at the inline end is load-bearing. A rail fades its last 5% while
+ * it scrolls (`listing-layout.css`), and a flush-right figure lands inside that
+ * fade — visible or not depending on the rail's exact width.
+ */
+export const counted = style([
+  sprinkles({
+    alignItems: "center",
+    display: "flex",
+    gap: 2,
+    justifyContent: "space-between",
+  }),
+  { paddingInlineEnd: spacing[2] },
+]);
+/**
+ * The row's figure. Stays muted on the current row — the brand label is the
+ * signal there, and a second coloured element in one row reads as two states.
+ */
+export const count = style([
+  textStyles.figureSmall,
+  { color: colors["text.muted"] },
+]);
+// The skeleton replaces the link, so it cannot inherit the label's role: it
+// takes the same one to reserve the same tracked width.
 export const text = style([
-  sprinkles({ fontSize: "sm", fontWeight: "label", borderRadius: "sm" }),
+  textStyles.navItem,
+  sprinkles({ borderRadius: "sm" }),
   { blockSize: "1.25em", display: "inline-block", verticalAlign: "middle" },
 ]);
+/** Sizes the skeleton to `ch` characters in the label's own tracking. */
 export const measure = style({
   blockSize: 0,
   display: "block",
-  letterSpacing: "normal",
   visibility: "hidden",
   whiteSpace: "nowrap",
 });

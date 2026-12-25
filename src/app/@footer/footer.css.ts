@@ -2,6 +2,7 @@ import { style } from "@vanilla-extract/css";
 
 import { siteContainer } from "../../styles/layout.css";
 import { sprinkles } from "../../styles/sprinkles.css";
+import { textStyles } from "../../styles/text-styles.css";
 import { vars } from "../../styles/theme.css";
 
 const { colors, spacing, fontSizes } = vars;
@@ -64,10 +65,10 @@ const label = style({
 });
 export const link = style([
   label,
+  textStyles.action,
   sprinkles({
     display: "inline-flex",
     alignItems: "center",
-    fontWeight: "strong",
   }),
   {
     color: colors["text.secondary"],

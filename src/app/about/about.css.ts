@@ -2,9 +2,10 @@ import { globalStyle, style } from "@vanilla-extract/css";
 
 import * as marketing from "../../components/marketing/marketing.css";
 import { sprinkles } from "../../styles/sprinkles.css";
+import { HERO_SIZE, mobile, textStyles } from "../../styles/text-styles.css";
 import { vars } from "../../styles/theme.css";
 
-const { colors, fontSizes, sizes, spacing } = vars;
+const { colors, fontSizes, lineHeights, sizes, spacing } = vars;
 const md = "(min-width: 48rem)";
 const storySplit = "about-story (min-inline-size: 48rem)";
 const layersSplit = "about-layers (min-inline-size: 52rem)";
@@ -40,25 +41,17 @@ export const heroLayout = style([
 ]);
 
 export const headingGroup = style({ gridArea: "heading", minInlineSize: 0 });
-export const eyebrow = style([
-  sprinkles({ color: "text.secondary", fontWeight: "strong" }),
-  {
-    fontSize: 15,
-    lineHeight: 1.4,
-    marginBlockEnd: spacing[2.5],
-    "@media": { [marketing.tabletDown]: { fontSize: fontSizes.sm } },
-    "@container": { [storySplit]: { marginBlockEnd: spacing[4.5] } },
-  },
-]);
+/** Placement only: type and colour belong to the eyebrow component. */
+export const eyebrow = style({
+  marginBlockEnd: spacing[2.5],
+  "@container": { [storySplit]: { marginBlockEnd: spacing[4.5] } },
+});
 
 export const storyTitle = style([
-  marketing.heading,
+  textStyles.heroSplit,
   {
-    fontSize: "clamp(2.5rem, 6.4vw, 3.375rem)",
-    "@media": {
-      [marketing.mobile]: { fontSize: "clamp(2.0625rem, 9.2vw, 2.3125rem)" },
-    },
-    "@container": { [storySplit]: { fontSize: marketing.displaySize } },
+    // The split hero has the wider measure, so it takes the full hero size.
+    "@container": { [storySplit]: { fontSize: HERO_SIZE } },
   },
 ]);
 globalStyle(`${storyTitle} > span`, {
@@ -71,7 +64,7 @@ export const story = style([
     gridArea: "story",
     marginBlockStart: spacing[5],
     "@media": {
-      [marketing.mobile]: {
+      [mobile]: {
         backgroundColor: colors["bg.surface"],
         marginBlockStart: `calc(-1 * ${spacing[6]})`,
         paddingBlockStart: spacing[5],
@@ -91,9 +84,7 @@ export const story = style([
 ]);
 globalStyle(`${story} > p`, {
   color: colors["text.secondary"],
-  fontSize: fontSizes.md,
-  lineHeight: 1.6,
-  "@container": { [storySplit]: { fontSize: fontSizes.lg, lineHeight: 1.55 } },
+  "@container": { [storySplit]: { fontSize: fontSizes.lg } },
 });
 globalStyle(`${story} > p + p`, {
   marginBlockStart: spacing[4],
@@ -107,7 +98,7 @@ export const bandFigure = style([
     gridArea: "band",
     marginBlockStart: spacing[5],
     "@media": {
-      [marketing.mobile]: { aspectRatio: "354 / 274", blockSize: "auto" },
+      [mobile]: { aspectRatio: "354 / 274", blockSize: "auto" },
     },
   },
 ]);
@@ -118,7 +109,7 @@ export const bandImage = style([
   {
     maskImage: "url(/masks/desktop.svg)",
     objectPosition: "center",
-    "@media": { [marketing.mobile]: { maskImage: "url(/masks/cog.svg)" } },
+    "@media": { [mobile]: { maskImage: "url(/masks/cog.svg)" } },
   },
 ]);
 
@@ -155,19 +146,8 @@ globalStyle(`${pillar} > span`, {
   marginBlockEnd: spacing[3.5],
   "@container": { [layersSplit]: { marginBlockEnd: spacing[4] } },
 });
-globalStyle(`${pillar} h3`, {
-  fontSize: "1.3125rem",
-  fontWeight: vars.fontWeights.strong,
-  letterSpacing: "-0.014em",
-  lineHeight: 1.18,
-  "@container": {
-    [layersSplit]: { letterSpacing: "-0.02em", lineHeight: 1.06 },
-  },
-});
 globalStyle(`${pillar} p`, {
   color: colors["text.secondary"],
-  fontSize: fontSizes.md,
-  lineHeight: 1.62,
   marginBlockStart: spacing[2],
   "@container": { [layersSplit]: { marginBlockStart: spacing[3] } },
 });
@@ -205,7 +185,7 @@ export const pillarSecond = steppedPillar(
   "5 / 9",
   spacing[10],
   sizes[16],
-  "2.0625rem"
+  fontSizes["3.5xl"]
 );
 export const pillarThird = steppedPillar(
   "9 / 13",
@@ -258,12 +238,10 @@ export const visionLayout = style([
 ]);
 
 export const visionHeading = style([
-  sprinkles({ alignSelf: "start", fontWeight: "heading" }),
+  textStyles.sectionHeading,
+  sprinkles({ alignSelf: "start" }),
   {
-    fontSize: "1.5625rem",
     gridArea: "head",
-    letterSpacing: "-0.018em",
-    lineHeight: 1.1,
     "@container": {
       [visionSplit]: { fontSize: "clamp(2rem, 2.9vw, 2.375rem)" },
     },
@@ -283,9 +261,8 @@ export const visionBody = style({
 });
 globalStyle(`${visionBody} > p`, {
   color: colors["text.secondary"],
-  fontSize: fontSizes.md,
-  lineHeight: 1.76,
-  "@container": { [visionSplit]: { fontSize: fontSizes.lg, lineHeight: 1.75 } },
+  lineHeight: lineHeights.reading,
+  "@container": { [visionSplit]: { fontSize: fontSizes.lg } },
 });
 globalStyle(`${visionBody} > p + p`, {
   marginBlockStart: spacing[4],

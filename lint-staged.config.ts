@@ -36,6 +36,12 @@ const envTypegen = () => ["bun run env:typegen", "git add src/env.d.ts"];
 const readmeChecks = () => ["bun run readme:check"];
 
 /**
+ * DESIGN.md stays a pointer sheet: a line cap, and every pointer it names must
+ * still exist, so the sheet cannot rot into a copy of the code.
+ */
+const designChecks = () => ["bun run design:check"];
+
+/**
  * A superseded decision must not read as current (#316): every ADR carries a
  * `status`, and a superseded one points at the accepted ADR that replaced it.
  */
@@ -66,6 +72,8 @@ const config = {
   ".env.schema": envTypegen,
   // One brace glob so staging several front doors still runs the gate once.
   "{README.md,CONTRIBUTING.md,AGENTS.md}": readmeChecks,
+  // The pointer sheet's own gate: line cap and live pointers.
+  "DESIGN.md": designChecks,
   // ADR frontmatter: once per commit, not once per file.
   "docs/adr/*.md": adrChecks,
   // Structure rules travel with the trees they constrain.

@@ -1,15 +1,15 @@
 import { style } from "@vanilla-extract/css";
 
 import { sprinkles } from "../styles/sprinkles.css";
+import { textStyles } from "../styles/text-styles.css";
 import { vars } from "../styles/theme.css";
 
 export const sectionLink = style([
+  textStyles.action,
   sprinkles({
     alignItems: "center",
     color: "text.primary",
     display: "inline-flex",
-    fontSize: "sm",
-    fontWeight: "strong",
     gap: 2,
   }),
   {

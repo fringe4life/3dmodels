@@ -4,6 +4,7 @@ import { MOBILE_NAVIGATION_ID } from "./constants";
 
 import { between } from "../../styles/layout.css";
 import { sprinkles } from "../../styles/sprinkles.css";
+import { textStyles } from "../../styles/text-styles.css";
 import { vars } from "../../styles/theme.css";
 import { shell } from "./navbar.css";
 
@@ -122,8 +123,8 @@ export const header = style({
   paddingInline: spacing[4],
 });
 export const title = style([
-  sprinkles({ color: "text.muted", fontSize: "xs", fontWeight: "strong" }),
-  { letterSpacing: "0.025em", textTransform: "uppercase" },
+  textStyles.overline,
+  sprinkles({ color: "text.muted" }),
 ]);
 export const list = style({
   display: "flex",
@@ -139,11 +140,11 @@ export const authItem = style({
 
 const link = style([
   transition,
+  textStyles.action,
   sprinkles({
     display: "flex",
     alignItems: "center",
     borderRadius: "md",
-    fontWeight: "strong",
   }),
   {
     gap: spacing[3],
@@ -183,8 +184,7 @@ export const account = style([
   between,
   { gap: spacing[2], padding: spacing[3] },
 ]);
-export const accountLabel = sprinkles({
-  color: "text.secondary",
-  fontSize: "sm",
-  fontWeight: "strong",
-});
+export const accountLabel = style([
+  textStyles.action,
+  sprinkles({ color: "text.secondary" }),
+]);

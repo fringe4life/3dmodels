@@ -22,14 +22,16 @@ import {
   directionParser,
   queryParser,
 } from "@/lib/pagination/search-params";
+import { categoryParser } from "@/lib/search-params/filters";
 
 const SEARCH_DEBOUNCE_DELAY_MS = 250;
 
 type TransitionType = "search-clear" | "search-debounce" | "search-submit";
 
-/** Client write path: merge onto location.search so sort/limit survive (shared with listingHref cleanup). */
+/** Client write path: merge onto location.search so sort/limit/category survive (shared with listingHref cleanup). */
 const serializeSearchWrite = createSerializer(
   {
+    ...categoryParser,
     ...cursorParser,
     ...directionParser,
     ...queryParser,

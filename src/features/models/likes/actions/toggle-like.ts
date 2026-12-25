@@ -6,7 +6,10 @@ import { maxLength, minLength, object, pipe, string } from "valibot";
 import { isModelSlug } from "@/db/utils/model-slug";
 import { toggleLikeForModel } from "@/features/models/likes/dal/toggle-like";
 import { authActionClient, formDataInput } from "@/lib/safe-action";
-import { invalidateAllModels } from "@/utils/cache-invalidation";
+import {
+  invalidateAllModels,
+  invalidateLikedModels,
+} from "@/utils/cache-invalidation";
 
 const likeSchema = object({
   slug: pipe(
@@ -35,6 +38,9 @@ const toggleLike = authActionClient
 
     const result = await toggleLikeForModel(user.id, slug);
     invalidateAllModels();
+    // The owner's listing is uncached, so it needs its own invalidation: without
+    // it the card stays behind after an unlike there (#148).
+    invalidateLikedModels(user.id);
     return result;
   });
 

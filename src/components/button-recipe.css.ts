@@ -2,6 +2,7 @@ import type { StyleRule } from "@vanilla-extract/css";
 import type { RecipeVariants } from "@vanilla-extract/recipes";
 import { recipe } from "@vanilla-extract/recipes";
 
+import { textStyles } from "../styles/text-styles.css";
 import { vars } from "../styles/theme.css";
 
 const { colors, spacing, sizes, fontSizes, radii } = vars;
@@ -11,6 +12,19 @@ const hover = "&:is(:hover, [data-hover])";
 
 // Caller utilities and local heart styles win.
 const buttonStyle = (recipes: StyleRule) => ({ "@layer": { recipes } });
+
+/**
+ * A size only re-sizes the label role, from the scale — the same escape hatch a
+ * container query uses. These rules are deliberately unlayered so they always
+ * win the one property: the face, weight, leading and tracking stay the role's,
+ * and no stylesheet order decides a button's type.
+ */
+const labelSize = {
+  lg: { fontSize: fontSizes.md },
+  md: { fontSize: fontSizes.sm },
+  pill: { fontSize: fontSizes.sm },
+  sm: { fontSize: fontSizes.xs },
+} as const;
 
 const bordered = {
   borderWidth: 1,
@@ -25,28 +39,31 @@ const outline = {
 };
 
 export const buttonRecipe = recipe({
-  base: buttonStyle({
-    alignItems: "center",
-    cursor: "pointer",
-    display: "inline-flex",
-    fontWeight: vars.fontWeights.label,
-    justifyContent: "center",
-    selectors: {
-      [`&${disabled}`]: { cursor: "not-allowed", opacity: 0.5 },
-      "&:is(:focus-visible, [data-focus-visible])": {
-        outline: `2px solid ${colors["brand.ring"]}`,
-        outlineOffset: spacing[2],
+  // The whole of a button's type is the `action` role (§Typography, #443).
+  base: [
+    textStyles.action,
+    buttonStyle({
+      alignItems: "center",
+      cursor: "pointer",
+      display: "inline-flex",
+      justifyContent: "center",
+      selectors: {
+        [`&${disabled}`]: { cursor: "not-allowed", opacity: 0.5 },
+        "&:is(:focus-visible, [data-focus-visible])": {
+          outline: `2px solid ${colors["brand.ring"]}`,
+          outlineOffset: spacing[2],
+        },
       },
-    },
-    "@media": {
-      "(prefers-reduced-motion: no-preference)": {
-        transitionDuration: vars.durations.normal,
-        transitionProperty:
-          "color, background-color, border-color, scale, opacity",
-        transitionTimingFunction: "ease-in-out",
+      "@media": {
+        "(prefers-reduced-motion: no-preference)": {
+          transitionDuration: vars.durations.normal,
+          transitionProperty:
+            "color, background-color, border-color, scale, opacity",
+          transitionTimingFunction: "ease-in-out",
+        },
       },
-    },
-  }),
+    }),
+  ],
   defaultVariants: { density: "default", size: "md", variant: "primary" },
   variants: {
     density: {
@@ -60,30 +77,38 @@ export const buttonRecipe = recipe({
         inlineSize: sizes[8],
         borderRadius: radii.md,
       }),
-      lg: buttonStyle({
-        fontSize: fontSizes.md,
-        paddingBlock: spacing[3],
-        paddingInline: spacing[6],
-        borderRadius: radii.md,
-      }),
-      md: buttonStyle({
-        fontSize: fontSizes.sm,
-        paddingBlock: spacing[2],
-        paddingInline: spacing[4],
-        borderRadius: radii.md,
-      }),
-      pill: buttonStyle({
-        fontSize: fontSizes.sm,
-        paddingBlock: spacing[1],
-        paddingInline: spacing[3],
-        borderRadius: radii.full,
-      }),
-      sm: buttonStyle({
-        fontSize: fontSizes.xs,
-        paddingBlock: spacing[1],
-        paddingInline: spacing[2],
-        borderRadius: radii.md,
-      }),
+      lg: [
+        labelSize.lg,
+        buttonStyle({
+          paddingBlock: spacing[3],
+          paddingInline: spacing[6],
+          borderRadius: radii.md,
+        }),
+      ],
+      md: [
+        labelSize.md,
+        buttonStyle({
+          paddingBlock: spacing[2],
+          paddingInline: spacing[4],
+          borderRadius: radii.md,
+        }),
+      ],
+      pill: [
+        labelSize.pill,
+        buttonStyle({
+          paddingBlock: spacing[1],
+          paddingInline: spacing[3],
+          borderRadius: radii.full,
+        }),
+      ],
+      sm: [
+        labelSize.sm,
+        buttonStyle({
+          paddingBlock: spacing[1],
+          paddingInline: spacing[2],
+          borderRadius: radii.md,
+        }),
+      ],
     },
     variant: {
       brandOutline: buttonStyle({

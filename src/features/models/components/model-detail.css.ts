@@ -2,6 +2,7 @@ import { style } from "@vanilla-extract/css";
 
 import { between } from "@/styles/layout.css";
 import { sprinkles } from "@/styles/sprinkles.css";
+import { DETAIL_META_SIZE, textStyles } from "@/styles/text-styles.css";
 import { vars } from "@/styles/theme.css";
 
 const { sizes, spacing, colors } = vars;
@@ -96,34 +97,35 @@ const modelDetailContent = style({
   },
 });
 
-const modelDetailTitle = style({
-  fontSize: "clamp(1.75rem, 6.8cqi, 2.5rem)",
-  fontWeight: vars.fontWeights.heading,
-  lineHeight: vars.lineHeights.tight,
-  marginBlockEnd: spacing[6],
-});
+const modelDetailTitle = style([
+  textStyles.pageTitle,
+  {
+    fontSize: "clamp(1.75rem, 6.8cqi, 2.5rem)",
+    marginBlockEnd: spacing[6],
+  },
+]);
 
 const modelDetailCategory = style({
   alignSelf: "start",
   marginBlockEnd: spacing[6],
 });
 
-const modelDetailDescription = style({
-  color: colors["text.secondary"],
-  fontSize: "clamp(0.95rem, 3.4cqi, 1.125rem)",
-  lineHeight: vars.lineHeights.relaxed,
-  marginBlockEnd: spacing[6],
-  maxInlineSize: "none",
-});
+const modelDetailDescription = style([
+  textStyles.body,
+  {
+    color: colors["text.secondary"],
+    fontSize: "clamp(0.95rem, 3.4cqi, 1.125rem)",
+    lineHeight: vars.lineHeights.relaxed,
+    marginBlockEnd: spacing[6],
+    maxInlineSize: "none",
+  },
+]);
 
 /**
  * Date bucket (`serif`, tabular figures). The face change separates provenance
  * from the interactive footer controls without adding another weight.
  */
-const modelDetailDate = style({
-  fontFamily: vars.fonts.serif,
-  fontVariantNumeric: "tabular-nums",
-});
+const modelDetailDate = textStyles.date;
 
 const modelDetailFooter = style([
   between,
@@ -135,7 +137,7 @@ const modelDetailFooter = style([
   }),
   {
     borderBlockStartWidth: 1,
-    fontSize: "clamp(0.7rem, 2.25cqi, 0.875rem)",
+    fontSize: DETAIL_META_SIZE,
     gap: spacing[3],
     marginBlockStart: "auto",
   },

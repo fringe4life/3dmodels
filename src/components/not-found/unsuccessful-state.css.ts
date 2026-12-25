@@ -1,6 +1,7 @@
 import { style } from "@vanilla-extract/css";
 
 import { sprinkles } from "../../styles/sprinkles.css";
+import { textStyles } from "../../styles/text-styles.css";
 import { vars } from "../../styles/theme.css";
 
 export const container = style([
@@ -25,17 +26,18 @@ export const content = style([
 
 export const intro = sprinkles({ display: "grid", gap: 2 });
 export const heading = style([
-  sprinkles({ color: "error", fontWeight: "heading" }),
+  textStyles.pageTitle,
+  sprinkles({ color: "error" }),
   {
     fontSize: vars.fontSizes["4xl"],
-    letterSpacing: "-0.025em",
     "@media": { "(min-width: 40rem)": { fontSize: vars.fontSizes["5xl"] } },
   },
 ]);
 
 export const subheading = style([
-  sprinkles({ color: "text.prompt", fontSize: "lg" }),
-  { overflowWrap: "anywhere" },
+  textStyles.body,
+  sprinkles({ color: "text.prompt" }),
+  { fontSize: vars.fontSizes.lg, overflowWrap: "anywhere" },
 ]);
 
 export const suggestions = style([
@@ -49,7 +51,7 @@ export const suggestions = style([
   { padding: vars.spacing[6], textAlign: "left" },
 ]);
 
-export const title = sprinkles({ fontSize: "xl", fontWeight: "strong" });
+export const title = textStyles.pageTitle;
 export const list = sprinkles({
   color: "text.prompt",
   display: "grid",

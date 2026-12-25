@@ -48,6 +48,8 @@ And `scripts/features/check-structure.mjs` ([#305](https://github.com/fringe4lif
 
 And `scripts/docs/check-skills.mjs` ([#364](https://github.com/fringe4life/3dmodels/issues/364)): `.agents/skills/` is default-deny. The owned set is the `!.agents/skills/<name>/SKILL.md` lines in `.gitignore`, and `git ls-files .agents` must be exactly those files. A lockfile name cannot sit on that list. Locally: `bun run skills:check`, from lint-staged when `.gitignore`, `.agents/skills/**` or `skills-lock.json` is staged. `# skills:start` is the installer deny-list and is not this policy.
 
+And `scripts/docs/check-design.mjs`: `DESIGN.md` stays a pointer sheet. It is capped in lines, and every repo path it names in backticks must still resolve — a pointer that outlives its target fails the job instead of misleading the next reader. Detail that wants more room belongs in the file it describes or an ADR. Locally: `bun run design:check`, from lint-staged when `DESIGN.md` is staged.
+
 ## Other hardening (not Policies)
 
 Settings rows are **not** proven by this file — confirm in the linked UI.
