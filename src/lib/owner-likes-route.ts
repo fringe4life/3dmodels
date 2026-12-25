@@ -2,8 +2,7 @@ import type { Route } from "next";
 
 import { parseUserId } from "@/db/utils/user-id";
 
-// oxlint-disable-next-line sonarjs/no-clear-text-protocols -- placeholder base for URL parsing; never fetched
-const URL_BASE = "http://local.invalid";
+const URL_BASE = "https://local.invalid";
 
 const OWNER_LIKES_PATH = /^\/users\/(?<userId>[^/]+)\/likes$/u;
 
