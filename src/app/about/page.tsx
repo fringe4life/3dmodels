@@ -7,6 +7,7 @@ import {
   MarketingHeroImage,
   MarketingHeroImagePreload,
 } from "@/components/marketing/marketing-hero-image";
+import { PageHeader } from "@/components/page-header/page-header";
 import {
   MARKETING_HERO_CTA_TRANSITION,
   MARKETING_HERO_EYEBROW_TRANSITION,
@@ -18,6 +19,7 @@ import {
 import * as styles from "./about.css";
 import { arrowRecipe } from "@/components/arrow-recipe.css";
 import { visuallyHidden } from "@/styles/layout.css";
+import { textStyles } from "@/styles/text-styles.css";
 
 // Marketing: static shell + Link prefetch={true}. Session deferred via
 // getUser() → navigation() so this route stays statically prerenderable.
@@ -54,24 +56,27 @@ const AboutPage = () => (
     <MarketingHeroImagePreload />
     <section aria-labelledby="about-title" className={styles.heroSection}>
       <div className={styles.heroLayout}>
-        <div className={styles.headingGroup}>
-          <ViewTransition name={MARKETING_HERO_EYEBROW_TRANSITION}>
-            <p className={styles.eyebrow}>About PrintForge</p>
-          </ViewTransition>
-          {/* Two lines, not three: the second line fills the title column
-              instead of leaving the measure half-empty. */}
-          {/* Shared with `/` — name must stay unique on the document. */}
-          <ViewTransition name={MARKETING_HERO_TITLE_TRANSITION}>
-            <h1 className={styles.storyTitle} id="about-title">
+        {/* Two lines, not three: the second line fills the title column
+            instead of leaving the measure half-empty. */}
+        <PageHeader
+          className={styles.headingGroup}
+          eyebrow="About PrintForge"
+          eyebrowClassName={styles.eyebrow}
+          eyebrowTransitionName={MARKETING_HERO_EYEBROW_TRANSITION}
+          title={
+            <>
               <span>Empowering makers</span> <span>to create and share</span>
-            </h1>
-          </ViewTransition>
-        </div>
+            </>
+          }
+          titleClassName={styles.storyTitle}
+          titleId="about-title"
+          titleTransitionName={MARKETING_HERO_TITLE_TRANSITION}
+        />
         <div className={styles.story}>
           <ViewTransition name={MARKETING_HERO_LEDE_TRANSITION}>
-            <p>{FOUNDING_STORY}</p>
+            <p className={textStyles.body}>{FOUNDING_STORY}</p>
           </ViewTransition>
-          <p>{MISSION}</p>
+          <p className={textStyles.body}>{MISSION}</p>
         </div>
         {/* Shared with `/` — keep in sync with `marketing-view-transitions.ts`. */}
         <ViewTransition name={MARKETING_HERO_IMAGE_TRANSITION}>
@@ -94,24 +99,24 @@ const AboutPage = () => (
       <div className={styles.pillarsLayout}>
         <div className={styles.pillarFirst}>
           <span aria-hidden="true" />
-          <h3>100K+ Models</h3>
-          <p>
+          <h3 className={textStyles.pillarTitle}>100K+ Models</h3>
+          <p className={textStyles.body}>
             Access our vast library of community-created 3D models, from
             practical tools to artistic creations.
           </p>
         </div>
         <div className={styles.pillarSecond}>
           <span aria-hidden="true" />
-          <h3>Active Community</h3>
-          <p>
+          <h3 className={textStyles.pillarTitle}>Active Community</h3>
+          <p className={textStyles.body}>
             Join thousands of makers who share tips, provide feedback, and
             collaborate on projects.
           </p>
         </div>
         <div className={styles.pillarThird}>
           <span aria-hidden="true" />
-          <h3>Free to Use</h3>
-          <p>
+          <h3 className={textStyles.pillarTitle}>Free to Use</h3>
+          <p className={textStyles.body}>
             Most models are free to download, with optional premium features for
             power users.
           </p>
@@ -128,8 +133,8 @@ const AboutPage = () => (
           Our Vision
         </h2>
         <div className={styles.visionBody}>
-          <p>{VISION_PLATFORM}</p>
-          <p>{VISION_MAKERS}</p>
+          <p className={textStyles.body}>{VISION_PLATFORM}</p>
+          <p className={textStyles.body}>{VISION_MAKERS}</p>
         </div>
         <ViewTransition name={MARKETING_HERO_CTA_TRANSITION}>
           <Link className={styles.cta} href="/3d-models" prefetch="navigation">

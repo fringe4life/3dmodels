@@ -113,7 +113,6 @@ export const copyClassName = style({
 export const titleClassName = style([
   card.title,
   {
-    fontFamily: vars.fonts.display,
     margin: 0,
     "@container": { [split]: { fontSize: vars.fontSizes.lg } },
   },
@@ -122,8 +121,6 @@ export const titleClassName = style([
 export const descriptionClassName = style([
   card.description,
   {
-    fontSize: "0.8125rem",
-    lineHeight: 1.45,
     margin: 0,
     marginBlockStart: spacing[2],
     "@container": { [split]: { fontSize: vars.fontSizes.sm } },

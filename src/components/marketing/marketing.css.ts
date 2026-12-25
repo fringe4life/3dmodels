@@ -1,23 +1,10 @@
 import { globalStyle, style } from "@vanilla-extract/css";
 
 import { sprinkles } from "../../styles/sprinkles.css";
+import { textStyles } from "../../styles/text-styles.css";
 import { vars } from "../../styles/theme.css";
 
 const { colors, spacing } = vars;
-
-export const mobile = "(width < 35rem)";
-export const tablet = "(35rem <= width < 62.5rem)";
-export const tabletDown = "(width < 62.5rem)";
-export const displaySize = "clamp(3rem, 5.3vw, 4.25rem)";
-
-export const heading = style([
-  sprinkles({ fontFamily: "display", fontWeight: "heading" }),
-  {
-    letterSpacing: "-0.032em",
-    lineHeight: 1.02,
-    textWrap: "balance",
-  },
-]);
 
 export const image = style([
   sprinkles({
@@ -39,22 +26,22 @@ export const mobileImage = style({
 });
 export const tabletImage = style({
   display: "none",
-  "@media": { [tablet]: { display: "block" } },
+  "@media": { "(35rem <= width < 62.5rem)": { display: "block" } },
 });
 export const desktopImage = style({
-  "@media": { [tabletDown]: { display: "none" } },
+  "@media": { "(width < 62.5rem)": { display: "none" } },
 });
 
+/** The one marketing call to action. Type is the vocabulary's `action` role. */
 export const browse = style([
   "group",
+  textStyles.action,
   sprinkles({
     alignItems: "center",
     borderColor: "brand",
     borderWidth: 2,
     color: "text.primary",
     display: "inline-flex",
-    fontSize: "sm",
-    fontWeight: "heading",
     justifyContent: "center",
     transitionDuration: "fast",
     transitionTimingFunction: "outDramatic",

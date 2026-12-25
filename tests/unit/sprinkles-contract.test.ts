@@ -3,6 +3,8 @@ import { expect, test } from "bun:test";
 import { endFileScope, setFileScope } from "@vanilla-extract/css/fileScope";
 
 // Independent #272 allowlist. Compare names, never generated CSS or hashes.
+// #443 removed `fontFamily`, `fontSize`, `fontWeight` and `lineHeight`: type comes
+// from a role in `src/styles/text-styles.css.ts`, not from a utility.
 const properties = [
   "alignItems",
   "alignSelf",
@@ -21,9 +23,6 @@ const properties = [
   "flexGrow",
   "flexShrink",
   "flexWrap",
-  "fontFamily",
-  "fontSize",
-  "fontWeight",
   "gap",
   "inlineSize",
   "inset",
@@ -35,7 +34,6 @@ const properties = [
   "insetInlineStart",
   "justifyContent",
   "justifySelf",
-  "lineHeight",
   "marginBlock",
   "marginBlockEnd",
   "marginBlockStart",

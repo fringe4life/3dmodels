@@ -1,6 +1,7 @@
 import { globalStyle, style } from "@vanilla-extract/css";
 
 import { sprinkles } from "../../../styles/sprinkles.css";
+import { textStyles } from "../../../styles/text-styles.css";
 import { vars } from "../../../styles/theme.css";
 
 const { colors, fontSizes, sizes, spacing } = vars;
@@ -27,13 +28,9 @@ export const card = style([
 ]);
 
 export const title = style([
-  sprinkles({
-    color: "text.primary",
-    fontWeight: "heading",
-    lineHeight: "tight",
-  }),
+  textStyles.pageTitle,
+  sprinkles({ color: "text.primary" }),
   {
-    fontSize: fontSizes.xl,
     marginBlock: spacing[6],
     textAlign: "center",
     "@media": { "(min-width: 40rem)": { fontSize: fontSizes["3xl"] } },
@@ -80,25 +77,27 @@ export const dividerText = style([
   },
 ]);
 
+// Weight comes from the button recipe, which is already 700 at every size.
 export const provider = style([
-  sprinkles({ fontWeight: "strong", inlineSize: "full" }),
+  sprinkles({ inlineSize: "full" }),
   { ":disabled": { cursor: "progress", opacity: 0.75 } },
 ]);
 export const icon = style({ blockSize: sizes[5], inlineSize: sizes[5] });
 export const terms = style([
-  sprinkles({ color: "text.muted", fontSize: "sm" }),
+  textStyles.meta,
+  sprinkles({ color: "text.muted" }),
   { textAlign: "center" },
 ]);
 
 export const footer = style([
   section,
-  sprinkles({ color: "text.prompt", fontSize: "sm" }),
+  textStyles.meta,
+  sprinkles({ color: "text.prompt" }),
   { textAlign: "center" },
 ]);
 export const link = style([
   sprinkles({
     color: "brand",
-    fontWeight: "label",
     transitionDuration: "normal",
   }),
   {

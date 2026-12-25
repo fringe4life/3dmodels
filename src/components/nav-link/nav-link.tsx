@@ -23,6 +23,17 @@ export type NavLinkProps = NextLinkComponentProps &
     skeletonCh?: number;
     /** Close the nearest ancestor popover when this link is activated. */
     closePopoverOnClick?: boolean;
+    /**
+     * A trailing figure on the row. Omitted, the row is exactly what it was: a
+     * label and nothing else — which is what every catalog rail entry passes.
+     */
+    count?: number;
+    /**
+     * The active state, when the pathname cannot answer it. A filtered owner
+     * listing shares one pathname with its unfiltered view, so the query decides
+     * which row is current (#148). Omitted, matching falls back to the pathname.
+     */
+    isActive?: boolean;
   };
 
 const hideContainingPopover = (element: Element) => {
@@ -53,14 +64,17 @@ const NavLinkInner = ({
   className,
   prefetch = false,
   closePopoverOnClick = false,
+  count,
+  isActive,
   onClick,
   ...linkProps
 }: NavLinkProps) => {
   const pathname = usePathname();
-  const isActive =
+  const pathnameMatches =
     matchStrategy === "endsWith"
       ? pathname.endsWith(href)
       : pathname.includes(href);
+  const active = isActive ?? pathnameMatches;
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);
@@ -73,14 +87,17 @@ const NavLinkInner = ({
   return (
     <Link
       {...linkProps}
-      aria-current={isActive ? "page" : undefined}
-      className={`${styles.link} ${className ?? ""}`}
+      aria-current={active ? "page" : undefined}
+      className={`${styles.link} ${active ? styles.current : ""} ${count === undefined ? "" : styles.counted} ${className ?? ""}`}
       onClick={handleClick}
       {...(borderPosition === "bottom" && { "data-border-bottom": true })}
       href={href}
       prefetch={prefetch}
     >
       {children}
+      {count === undefined ? null : (
+        <span className={styles.count}>{count}</span>
+      )}
     </Link>
   );
 };

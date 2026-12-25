@@ -3,7 +3,11 @@ import Link from "next/link";
 
 import type { LimitItem } from "@/lib/pagination/types";
 
-import { limitControl, limitOption } from "./pagination.css";
+import {
+  limitControl,
+  limitOption,
+  limitOptionCurrent,
+} from "./pagination.css";
 
 interface LimitOption {
   href: Route;
@@ -23,7 +27,7 @@ const PaginationLimitControl = ({
     {options.map(({ href, value }) => (
       <Link
         aria-current={value === currentLimit ? "page" : undefined}
-        className={limitOption}
+        className={`${limitOption} ${value === currentLimit ? limitOptionCurrent : ""}`}
         href={href}
         key={value}
         replace

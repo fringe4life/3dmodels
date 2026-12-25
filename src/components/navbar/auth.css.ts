@@ -21,6 +21,16 @@ export const image = style({
   inlineSize: sizes.full,
   objectFit: "cover",
 });
+/** The avatar as a link to the owner's likes: same mark, now a target. */
+export const accountLink = style([
+  sprinkles({ borderRadius: "full", display: "flex" }),
+  {
+    ":focus-visible": {
+      outline: `2px solid ${colors["brand.ring"]}`,
+      outlineOffset: vars.spacing[1],
+    },
+  },
+]);
 export const fallback = sprinkles({
   blockSize: "full",
   inlineSize: "full",

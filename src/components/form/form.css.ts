@@ -1,6 +1,7 @@
 import { style } from "@vanilla-extract/css";
 
 import { sprinkles } from "../../styles/sprinkles.css";
+import { textStyles } from "../../styles/text-styles.css";
 import { vars } from "../../styles/theme.css";
 
 const { colors, spacing } = vars;
@@ -8,13 +9,8 @@ const { colors, spacing } = vars;
 export const field = style({ border: "none", margin: 0, padding: 0 });
 // Every face ships 700, so the label never substitutes; size and tracking set it apart from body.
 export const label = style([
-  sprinkles({
-    color: "text.secondary",
-    display: "block",
-    fontSize: "xs",
-    fontWeight: "heading",
-  }),
-  { letterSpacing: "0.025em" },
+  textStyles.fieldLabel,
+  sprinkles({ color: "text.secondary", display: "block" }),
 ]);
 export const input = style([
   sprinkles({
@@ -40,15 +36,16 @@ export const input = style([
   },
 ]);
 export const fieldError = style([
-  sprinkles({ color: "error", fontSize: "sm" }),
+  textStyles.meta,
+  sprinkles({ color: "error" }),
   { flex: "1" },
 ]);
 export const formError = style([
+  textStyles.meta,
   sprinkles({
     backgroundColor: "error.bg",
     borderRadius: "md",
     color: "error.text",
-    fontSize: "sm",
   }),
   { padding: spacing[3] },
 ]);

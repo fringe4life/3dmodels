@@ -60,6 +60,8 @@ export const vars = createGlobalTheme(":root", {
     xl: "1.25rem",
     "2xl": "1.5rem",
     "3xl": "1.875rem",
+    // Middle rung of the About pillars' stepped ladder (36 / 33 / 30).
+    "3.5xl": "2.0625rem",
     "4xl": "2.25rem",
     "5xl": "3rem",
     "6xl": "3.75rem",
@@ -67,19 +69,32 @@ export const vars = createGlobalTheme(":root", {
     "8xl": "6rem",
     "9xl": "8rem",
   },
-  // Hierarchy must survive faces with only 400/700, which render label as 400 and strong as 700.
+  // Only the weights every face in the stacks ships. 500 and 600 are substituted
+  // per OS (ADR 0002, #442), so hierarchy is carried by size, colour and tracking.
   fontWeights: {
     regular: "400",
-    label: "500",
-    strong: "600",
     heading: "700",
+  },
+  // One scale for display tracking (`tighter`), heading tracking (`tight`, and
+  // the reading widening on UI caps), and the uppercase overline (`wide`).
+  letterSpacings: {
+    tighter: "-0.032em",
+    tight: "-0.02em",
+    normal: "0",
+    wide: "0.025em",
   },
   lineHeights: {
     none: "1",
+    hero: "1.02",
+    display: "1.06",
+    heading: "1.2",
     tight: "1.25",
     snug: "1.375",
+    ui: "1.45",
     normal: "1.5",
+    prose: "1.6",
     relaxed: "1.625",
+    reading: "1.76",
     loose: "2",
   },
   radii: {

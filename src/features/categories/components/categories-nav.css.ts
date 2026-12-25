@@ -14,6 +14,11 @@ export const categoryList = style({
   "@media": {
     "(min-width: 48rem)": {
       gridAutoFlow: "row",
+      // The rail's width, not the widest row's: a row that carries a figure
+      // (an owner listing's count) would otherwise widen the whole column past
+      // the sidebar and put the figure in the rail's fade. A label with no room
+      // left wraps instead of pushing the column out (`NavLink`).
+      gridTemplateColumns: "minmax(0, 1fr)",
       maxInlineSize: "100%",
       paddingBlock: 0,
       paddingInline: 0,

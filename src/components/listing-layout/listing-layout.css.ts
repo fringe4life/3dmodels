@@ -14,6 +14,7 @@ const categoriesScrollMask = keyframes({
   "100%": { maskImage: "linear-gradient(to right, transparent 0%, black 5%)" },
 });
 
+/** Rail plus content: one column on a phone, a sidebar from `md` up. */
 export const layout = style({
   display: "grid",
   gridTemplateRows: "min-content 1fr",

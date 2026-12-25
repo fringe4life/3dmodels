@@ -2,6 +2,7 @@ import { createVar, globalStyle, style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
 
 import { sprinkles } from "@/styles/sprinkles.css";
+import { textStyles } from "@/styles/text-styles.css";
 import { vars } from "@/styles/theme.css";
 
 const { colors, sizes, spacing, easings } = vars;
@@ -73,7 +74,6 @@ export const heartSignInHintClassName = style({
   boxShadow: vars.shadows.md,
   color: colors["text.secondary"],
   fontSize: vars.fontSizes.xs,
-  fontWeight: vars.fontWeights.label,
   marginInline: 0,
   marginBlock: spacing[1],
   maxInlineSize: sizes[64],
@@ -94,10 +94,7 @@ export const heartSignInHintClassName = style({
   },
 });
 
-export const heartCountClassName = style({
-  fontFamily: vars.fonts.mono,
-  fontVariantNumeric: "tabular-nums",
-});
+export const heartCountClassName = textStyles.figure;
 
 export const heartSkeleton = style([
   sprinkles({ display: "flex", alignItems: "center", borderRadius: "sm" }),

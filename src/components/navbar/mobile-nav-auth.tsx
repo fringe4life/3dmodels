@@ -1,7 +1,9 @@
 import { FaSignInAlt } from "react-icons/fa";
 
 import { HasAuthSuspense } from "@/lib/auth/has-auth";
+import { ownerLikesPath } from "@/lib/owner-likes-route";
 
+import { AccountLink } from "./account-link";
 import { AuthButtons } from "./auth-buttons";
 import { Avatar } from "./avatar";
 import { MOBILE_SIGN_IN_LINK } from "./constants";
@@ -28,7 +30,9 @@ const MobileAuthAction = () => (
         <div className={styles.account}>
           <span className={styles.accountLabel}>Account</span>
           <AuthButtons transitionName="navbar-sign-out-mobile">
-            <Avatar user={{ image: auth.user.image, name: auth.user.name }} />
+            <AccountLink href={ownerLikesPath(auth.user.id)}>
+              <Avatar user={{ image: auth.user.image, name: auth.user.name }} />
+            </AccountLink>
           </AuthButtons>
         </div>
       ) : (

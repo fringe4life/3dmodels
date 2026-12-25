@@ -4,11 +4,11 @@ import type { CSSProperties, ReactNode } from "react";
 import { Suspense } from "react";
 import { FaPause, FaPlay } from "react-icons/fa6";
 
+import { SectionHeading } from "@/components/section-heading";
 import { SectionLink } from "@/components/section-link";
 import { getCategoriesWithCounts } from "@/features/categories/queries/get-categories-with-counts";
 
 import * as styles from "./browse-by-category.css";
-import { sectionHeadingClassName } from "@/components/section-heading.css";
 
 const PAUSE_INPUT_ID = "pause-categories";
 const ALL_MODELS_HREF = "/3d-models" satisfies Route;
@@ -100,9 +100,9 @@ const BeltCopy = ({
 
 const CategoryHeader = () => (
   <div className={styles.headerClassName}>
-    <h2 className={sectionHeadingClassName} id="browse-categories-heading">
+    <SectionHeading id="browse-categories-heading">
       Browse by category
-    </h2>
+    </SectionHeading>
     <div className={styles.controlsClassName}>
       <input
         className={styles.pauseInputClassName}

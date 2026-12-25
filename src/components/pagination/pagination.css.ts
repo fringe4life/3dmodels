@@ -1,6 +1,7 @@
 import { globalStyle, style } from "@vanilla-extract/css";
 
 import { sprinkles } from "@/styles/sprinkles.css";
+import { textStyles } from "@/styles/text-styles.css";
 import { vars } from "@/styles/theme.css";
 
 const { colors, radii, sizes, spacing } = vars;
@@ -9,23 +10,23 @@ export const pageControls = sprinkles({
   alignItems: "center",
   gap: 2,
 });
-export const limitControl = style({
-  alignItems: "center",
-  backgroundColor: colors["bg.surface"],
-  borderColor: colors.border,
-  borderWidth: 1,
-  borderRadius: radii.md,
-  color: colors["text.primary"],
-  display: "inline-flex",
-  fontFamily: vars.fonts.mono,
-  fontSize: vars.fontSizes.sm,
-  fontVariantNumeric: "tabular-nums",
-  gap: spacing[1],
-  paddingBlock: spacing[1],
-  paddingInline: spacing[2],
-  ":hover": { borderColor: colors["border.strong"] },
-  ":focus-visible": { borderColor: colors.brand },
-});
+export const limitControl = style([
+  textStyles.figure,
+  {
+    alignItems: "center",
+    backgroundColor: colors["bg.surface"],
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radii.md,
+    color: colors["text.primary"],
+    display: "inline-flex",
+    gap: spacing[1],
+    paddingBlock: spacing[1],
+    paddingInline: spacing[2],
+    ":hover": { borderColor: colors["border.strong"] },
+    ":focus-visible": { borderColor: colors.brand },
+  },
+]);
 export const limitOption = style({
   color: colors["text.primary"],
   paddingBlock: spacing[1],
@@ -39,10 +40,11 @@ export const limitOption = style({
   selectors: {
     '&[aria-current="page"]': {
       backgroundColor: colors["brand.subtle"],
-      fontWeight: vars.fontWeights.strong,
     },
   },
 });
+/** The selected limit's label: a figure that also carries bold. */
+export const limitOptionCurrent = textStyles.figureCurrent;
 
 const placeholder = style({ blockSize: sizes[8], borderRadius: radii.sm });
 export const limitSkeleton = style([placeholder, { inlineSize: sizes[14] }]);

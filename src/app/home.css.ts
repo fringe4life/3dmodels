@@ -2,11 +2,16 @@ import { style } from "@vanilla-extract/css";
 
 import * as marketing from "../components/marketing/marketing.css";
 import { sprinkles } from "../styles/sprinkles.css";
+import {
+  mobile,
+  tablet,
+  tabletDown,
+  textStyles,
+} from "../styles/text-styles.css";
 import { vars } from "../styles/theme.css";
 
-const { mobile, tablet, tabletDown } = marketing;
 const narrow = "(width < 22.5rem)";
-const { colors, fontSizes, sizes, spacing } = vars;
+const { colors, sizes, spacing } = vars;
 
 export const pageSpacing = style({
   paddingBlockEnd: spacing[8],
@@ -43,39 +48,29 @@ export const headingGroup = style({
   },
 });
 
-export const eyebrow = style([
-  sprinkles({ color: "text.secondary", fontWeight: "label" }),
-  {
-    fontSize: 15,
-    lineHeight: 1.4,
-    marginBlockEnd: 15,
-    "@media": {
-      [mobile]: {
-        fontSize: fontSizes.sm,
-        gridArea: "eyebrow",
-        marginBlockEnd: spacing[2.5],
-      },
+/** Placement only: type and colour belong to the eyebrow component. */
+export const eyebrow = style({
+  marginBlockEnd: 15,
+  "@media": {
+    [mobile]: {
+      gridArea: "eyebrow",
+      marginBlockEnd: spacing[2.5],
     },
   },
-]);
+});
 
 export const heroTitle = style([
-  marketing.heading,
+  textStyles.hero,
   {
-    fontSize: marketing.displaySize,
     maxInlineSize: "50rem",
     "@media": {
-      [tabletDown]: { fontSize: "clamp(2.75rem, 7vw, 3.375rem)" },
       [mobile]: {
         alignSelf: "start",
-        fontSize: "clamp(2.1875rem, 10vw, 2.5rem)",
         gridArea: "stage",
         inlineSize: sizes.full,
         maxInlineSize: "none",
-        textWrap: "pretty",
         zIndex: 1,
       },
-      [narrow]: { fontSize: 34 },
     },
   },
 ]);
@@ -146,20 +141,18 @@ export const heroCopy = style({
 });
 
 export const description = style([
-  sprinkles({ color: "text.secondary", fontSize: "lg" }),
+  textStyles.lede,
+  sprinkles({ color: "text.secondary" }),
   {
-    lineHeight: 1.55,
     marginBlockEnd: spacing[5.5],
     "@media": {
       [tabletDown]: { marginInlineStart: "4%" },
       [tablet]: {
         alignSelf: "end",
         backgroundColor: colors["bg.surface"],
-        fontSize: fontSizes.md,
         gridArea: "content",
         inlineSize: "44%",
         justifySelf: "start",
-        lineHeight: 1.48,
         marginBlockEnd: 26,
         maxInlineSize: "22rem",
         paddingBlockEnd: spacing[2.5],
@@ -168,8 +161,6 @@ export const description = style([
         zIndex: 2,
       },
       [mobile]: {
-        fontSize: 15,
-        lineHeight: 1.42,
         marginBlockEnd: spacing[3.5],
         zIndex: 1,
       },
@@ -193,7 +184,6 @@ export const cta = style([
         zIndex: 2,
       },
       [mobile]: {
-        fontSize: 13,
         gap: spacing[2.5],
         minBlockSize: 47,
         paddingInline: 15,
@@ -234,7 +224,8 @@ export const aboutTeaserHeading = style({
   maxInlineSize: sizes[72],
 });
 export const aboutTeaserCopy = style([
-  sprinkles({ color: "text.secondary", fontSize: "md" }),
-  { gridArea: "copy", lineHeight: 1.6, maxInlineSize: sizes["3xl"] },
+  textStyles.body,
+  sprinkles({ color: "text.secondary" }),
+  { gridArea: "copy", maxInlineSize: sizes["3xl"] },
 ]);
 export const aboutTeaserLink = style({ gridArea: "link" });

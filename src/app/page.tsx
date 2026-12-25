@@ -7,6 +7,8 @@ import {
   MarketingHeroImage,
   MarketingHeroImagePreload,
 } from "@/components/marketing/marketing-hero-image";
+import { PageHeader } from "@/components/page-header/page-header";
+import { SectionHeading } from "@/components/section-heading";
 import { SectionLink } from "@/components/section-link";
 import { BrowseByCategory } from "@/features/categories/components/browse-by-category";
 import { MostLiked } from "@/features/models/components/most-liked";
@@ -20,7 +22,6 @@ import {
 
 import * as styles from "./home.css";
 import { arrowRecipe } from "@/components/arrow-recipe.css";
-import { sectionHeadingClassName } from "@/components/section-heading.css";
 
 // Marketing: static shell + Link prefetch={true}. Session deferred via
 // getUser() → navigation() so this route stays statically prerenderable.
@@ -44,19 +45,16 @@ const Home = () => (
   <div className={styles.pageSpacing}>
     <MarketingHeroImagePreload />
     <section aria-labelledby="home-title" className={styles.hero}>
-      <div className={styles.headingGroup}>
-        <ViewTransition name={MARKETING_HERO_EYEBROW_TRANSITION}>
-          <p className={styles.eyebrow}>
-            Your go-to platform for 3D printing files
-          </p>
-        </ViewTransition>
-        {/* Shared with `/about` — name must stay unique on the document. */}
-        <ViewTransition name={MARKETING_HERO_TITLE_TRANSITION}>
-          <h1 className={styles.heroTitle} id="home-title">
-            Discover what&apos;s possible with 3D Printing
-          </h1>
-        </ViewTransition>
-      </div>
+      <PageHeader
+        className={styles.headingGroup}
+        eyebrow="Your go-to platform for 3D printing files"
+        eyebrowClassName={styles.eyebrow}
+        eyebrowTransitionName={MARKETING_HERO_EYEBROW_TRANSITION}
+        title="Discover what's possible with 3D Printing"
+        titleClassName={styles.heroTitle}
+        titleId="home-title"
+        titleTransitionName={MARKETING_HERO_TITLE_TRANSITION}
+      />
       <div className={styles.heroStage}>
         {/* Shared with `/about` — keep in sync with `marketing-view-transitions.ts`. */}
         <ViewTransition name={MARKETING_HERO_IMAGE_TRANSITION}>
@@ -99,12 +97,12 @@ const Home = () => (
       aria-labelledby="about-teaser-title"
       className={styles.aboutTeaser}
     >
-      <h2
-        className={`${sectionHeadingClassName} ${styles.aboutTeaserHeading}`}
+      <SectionHeading
+        className={styles.aboutTeaserHeading}
         id="about-teaser-title"
       >
         A place for ideas to take shape.
-      </h2>
+      </SectionHeading>
       <p className={styles.aboutTeaserCopy}>
         Founded in 2023, PrintForge is a home for people who design, share, and
         discover 3D-printable models—from practical tools to artistic creations.

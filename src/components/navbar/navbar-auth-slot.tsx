@@ -1,5 +1,7 @@
 import { HasAuthSuspense } from "@/lib/auth/has-auth";
+import { ownerLikesPath } from "@/lib/owner-likes-route";
 
+import { AccountLink } from "./account-link";
 import { AuthButtons } from "./auth-buttons";
 import { AuthButtonsSkeleton } from "./auth-buttons-skeleton";
 import { Avatar } from "./avatar";
@@ -20,7 +22,9 @@ const NavbarAuthSlot = ({ variant }: NavbarAuthSlotProps) => {
       {(auth) =>
         auth.isAuthenticated ? (
           <AuthButtons transitionName="navbar-sign-out-desktop">
-            <Avatar user={{ image: auth.user.image, name: auth.user.name }} />
+            <AccountLink href={ownerLikesPath(auth.user.id)}>
+              <Avatar user={{ image: auth.user.image, name: auth.user.name }} />
+            </AccountLink>
           </AuthButtons>
         ) : (
           <SignInNavLink />

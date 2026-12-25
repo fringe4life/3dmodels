@@ -5,7 +5,7 @@
 | Local setup, runtime, dev server, deploy | `CONTRIBUTING.md` |
 | Scripts, pre-commit gates | `package.json`, `lint-staged.config.ts` |
 | CI checks, required-check wiring, Settings steps agents cannot click | `.github/workflows/README.md` |
-| Styling, tokens, browser floor, Sprinkles; any CSS, `src/styles/`, `src/app/**` | `DESIGN.md` |
+| Writing CSS or a token, adding a text role, moving the browser floor; any `src/app/**` | `DESIGN.md` |
 | Canonicals, sitemap, robots, listing query state, `generateMetadata` | `docs/SEO.md` |
 | Listing URL shape: `query`, `sort`, `cursor`, `direction`, `limit` | `docs/adr/0001-cursor-pagination.md` |
 | Auth, OAuth, sessions; Better Auth's own docs are authoritative | `src/lib/auth`, `src/app/api/[[...slugs]]` |

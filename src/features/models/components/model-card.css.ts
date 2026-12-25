@@ -142,9 +142,7 @@ export const modelCardDescription = style([
   card.description,
   inset,
   {
-    fontSize: fontSizes.xs,
     gridArea: "description",
-    lineHeight: vars.lineHeights.normal,
     paddingBlockStart: spacing[2],
     "@container": {
       [split]: { fontSize: fontSizes.sm },

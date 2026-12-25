@@ -1,4 +1,5 @@
-import * as styles from "./layout.css";
+import { ListingLayout } from "@/components/listing-layout/listing-layout";
+
 // Static shell + Link prefetch for listing/detail. Session (hearts) fills on navigate.
 // Cannot use "navigation": searchParams + auth on these routes.
 export const ensureStatic = "prefetch";
@@ -8,15 +9,10 @@ const ModelsLayout = ({
   categories,
   results,
 }: LayoutProps<"/3d-models">) => (
-  <div className={styles.layout}>
-    <aside className={styles.sidebar}>
-      <nav className={styles.rail}>{categories}</nav>
-    </aside>
-    <section className={styles.content}>
-      {children}
-      {results}
-    </section>
-  </div>
+  <ListingLayout sidebar={categories}>
+    {children}
+    {results}
+  </ListingLayout>
 );
 
 export default ModelsLayout;

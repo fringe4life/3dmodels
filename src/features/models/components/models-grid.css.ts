@@ -1,6 +1,7 @@
 import { style } from "@vanilla-extract/css";
 
 import { sprinkles } from "@/styles/sprinkles.css";
+import { textStyles } from "@/styles/text-styles.css";
 import { vars } from "@/styles/theme.css";
 
 const { sizes, spacing } = vars;
@@ -16,13 +17,14 @@ export const header = style({
   rowGap: spacing[4],
 });
 export const results = style([header, { alignContent: "space-between" }]);
-export const empty = style({
-  color: vars.colors["text.muted"],
-  fontSize: vars.fontSizes.sm,
-  fontStyle: "italic",
-  paddingInlineEnd: spacing[1],
-  textAlign: "right",
-});
+export const empty = style([
+  textStyles.note,
+  {
+    color: vars.colors["text.muted"],
+    paddingInlineEnd: spacing[1],
+    textAlign: "right",
+  },
+]);
 
 export const headerSkeleton = style({ paddingBlockStart: spacing[8] });
 export const searchSlot = style({
@@ -41,11 +43,12 @@ export const toolbar = style({
   marginBlockEnd: spacing[8],
   "@media": { [lg]: { alignItems: "center", flexDirection: "row" } },
 });
-export const title = style({
-  fontSize: vars.fontSizes.xl,
-  fontWeight: vars.fontWeights.heading,
-  "@media": { [lg]: { fontSize: vars.fontSizes["3xl"] } },
-});
+export const title = style([
+  textStyles.pageTitle,
+  {
+    "@media": { [lg]: { fontSize: vars.fontSizes["3xl"] } },
+  },
+]);
 export const titleSkeleton = style({
   blockSize: sizes[11],
   inlineSize: "66.666667%",
