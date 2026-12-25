@@ -83,7 +83,7 @@
     "@vanilla-extract/sprinkles": "1.7.1",
     "@varlock/nextjs-integration": "2.0.1",
     "auth": "1.7.31",
-    "browserslist": "4.29.6",
+    "browserslist": "4.30.0",
     "drizzle-kit": "1.0.0-rc.6",
     "eslint-plugin-sonarjs": "4.2.3",
     "fallow": "3.59.1",
