@@ -16,7 +16,7 @@
         "drizzle-orm": "1.0.0-rc.6",
         "elysia": "1.4.34",
         "file-type": "22.4.0",
-        "next": "16.6.0-canary.38",
+        "next": "16.6.0-canary.41",
         "next-safe-action": "8.7.5",
         "nuqs": "2.10.3",
         "react": "19.3.1",
@@ -431,7 +431,7 @@
 
     "@next/safe-image-optimization-win32-x64-msvc": ["@next/safe-image-optimization-win32-x64-msvc@0.0.5", "", { "os": "win32", "cpu": "x64" }, "sha512-TgGf3u/dnGZnnHd+BPBnZC80Uj7qt5ZGVF8sH2yc5+qTPZZERnqAhLW2/r6KTCdf/E0dIJWmka7KYOtyF5zqjw=="],
 
-    "@next/swc-linux-x64-gnu": ["@next/swc-linux-x64-gnu@16.6.0-canary.38", "", { "os": "linux", "cpu": "x64" }, "sha512-DLLmcIwsx68rY4pag6MOXhibUwNRZig+U+hBm1NiyXCWEYQ293N2VlqU+pTdvB61Tdb6jorIXM4BM+tJvPhbsw=="],
+    "@next/swc-linux-x64-gnu": ["@next/swc-linux-x64-gnu@16.6.0-canary.41", "", { "os": "linux", "cpu": "x64" }, "sha512-ra72aq5yyWEw1wbT3jfyVTgfFUTkFbtnnUab+VN/mA59n1Aw0eXo9e+9uaQY5ZZ9t79VI2xat98Xb/m+56Ck0g=="],
 
     "@noble/ciphers": ["@noble/ciphers@2.3.0", "", {}, "sha512-Clu/xdfgVTf9o7ngLOURaxePwR0j8sjclKEtVij10/jGulwFsPWCvvRgG/XjUVf8Nei+jLG6uwyXzUTGY1DQrw=="],
 
@@ -1319,7 +1319,7 @@
 
     "negotiator": ["negotiator@1.1.0", "", { "dependencies": { "content-type": "^2.1.0" } }, "sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg=="],
 
-    "next": ["next@16.6.0-canary.38", "", { "dependencies": { "@next/env": "16.6.0-canary.38", "@next/safe-image-optimization": "0.0.5", "@swc/helpers": "0.5.24", "baseline-browser-mapping": "^2.9.19", "caniuse-lite": "^1.0.30001579", "postcss": "8.5.23", "styled-jsx": "5.1.6" }, "optionalDependencies": { "@next/swc-darwin-arm64": "16.6.0-canary.38", "@next/swc-darwin-x64": "16.6.0-canary.38", "@next/swc-linux-arm64-gnu": "16.6.0-canary.38", "@next/swc-linux-arm64-musl": "16.6.0-canary.38", "@next/swc-linux-x64-gnu": "16.6.0-canary.38", "@next/swc-linux-x64-musl": "16.6.0-canary.38", "@next/swc-win32-arm64-msvc": "16.6.0-canary.38", "@next/swc-win32-x64-msvc": "16.6.0-canary.38", "sharp": "^0.35.6" }, "peerDependencies": { "@opentelemetry/api": "^1.1.0", "@playwright/test": "^1.51.1", "babel-plugin-react-compiler": "*", "react": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0", "react-dom": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0", "sass": "^1.3.0" }, "optionalPeers": ["@opentelemetry/api", "@playwright/test", "babel-plugin-react-compiler", "sass"], "bin": { "next": "./dist/bin/next" } }, "sha512-FCbB3w5ymertq6b7bzltEB1a/GHdz7YCvWwVGv9B9Q5lQaMydz6MPHEpWHVRMaj70GU2Jp/Kc5sybs/SZHzlCg=="],
+    "next": ["next@16.6.0-canary.41", "", { "dependencies": { "@next/env": "16.6.0-canary.41", "@next/safe-image-optimization": "0.0.5", "@swc/helpers": "0.5.24", "baseline-browser-mapping": "^2.9.19", "caniuse-lite": "^1.0.30001579", "postcss": "8.5.23", "styled-jsx": "5.1.6" }, "optionalDependencies": { "@next/swc-darwin-arm64": "16.6.0-canary.41", "@next/swc-darwin-x64": "16.6.0-canary.41", "@next/swc-linux-arm64-gnu": "16.6.0-canary.41", "@next/swc-linux-arm64-musl": "16.6.0-canary.41", "@next/swc-linux-x64-gnu": "16.6.0-canary.41", "@next/swc-linux-x64-musl": "16.6.0-canary.41", "@next/swc-win32-arm64-msvc": "16.6.0-canary.41", "@next/swc-win32-x64-msvc": "16.6.0-canary.41", "sharp": "^0.35.6" }, "peerDependencies": { "@opentelemetry/api": "^1.1.0", "@playwright/test": "^1.51.1", "babel-plugin-react-compiler": "*", "react": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0", "react-dom": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0", "sass": "^1.3.0" }, "optionalPeers": ["@opentelemetry/api", "@playwright/test", "babel-plugin-react-compiler", "sass"], "bin": { "next": "./dist/bin/next" } }, "sha512-iQJf35nf2GwL4CnCBOAHopYB1pJSoH9AVW0pfePxBCN9+76JmjP5CIp5FpWQZ2Dbwg1m1dWlRttrK2ztViE7sA=="],
 
     "next-devtools-mcp": ["next-devtools-mcp@0.4.2", "", { "dependencies": { "@modelcontextprotocol/sdk": "1.25.2", "find-process": "2.0.0", "pid-port": "2.0.0", "undici": "^7.18.2", "zod": "4.6.7" }, "bin": { "next-devtools-mcp": "dist/index.js" } }, "sha512-1KunhCmvvj9lJFzNeIHhX11Op/qhMJGVc+sjQJlRrVvbZg66h/SDZGXrUEb7mW7sri3IkvEKcqZtNk08uInMOw=="],
 
