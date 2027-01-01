@@ -1,6 +1,7 @@
 /**
  * Pre-paint: rewrite `a[data-sort]` hrefs from `location.search` and mark the
  * active sort. Keeps cold-load / no-JS sort Links aligned with query/limit.
+ * The pager keys must match `resetPager` in `src/lib/listing-url.ts`.
  * Constant script + no interpolated values (CodeQL-safe).
  */
 const SEED_SORT_LINKS_SCRIPT =

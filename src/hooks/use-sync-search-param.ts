@@ -14,6 +14,17 @@ const notifyLocationSearchListeners = () => {
   }
 };
 
+const wrapHistoryWrite =
+  (write: History["pushState"]): History["pushState"] =>
+  (...args) => {
+    const previousHref = window.location.href;
+    write(...args);
+    if (window.location.href !== previousHref) {
+      // Next writes history in an insertion effect, where React forbids updates.
+      queueMicrotask(notifyLocationSearchListeners);
+    }
+  };
+
 const ensureHistoryPatched = () => {
   if (nativePushState !== null) {
     return;
@@ -21,18 +32,8 @@ const ensureHistoryPatched = () => {
   nativePushState = window.history.pushState.bind(window.history);
   nativeReplaceState = window.history.replaceState.bind(window.history);
 
-  window.history.pushState = (...args: Parameters<History["pushState"]>) => {
-    const result = nativePushState?.(...args);
-    notifyLocationSearchListeners();
-    return result;
-  };
-  window.history.replaceState = (
-    ...args: Parameters<History["replaceState"]>
-  ) => {
-    const result = nativeReplaceState?.(...args);
-    notifyLocationSearchListeners();
-    return result;
-  };
+  window.history.pushState = wrapHistoryWrite(nativePushState);
+  window.history.replaceState = wrapHistoryWrite(nativeReplaceState);
   window.addEventListener("popstate", notifyLocationSearchListeners);
 };
 
