@@ -3,7 +3,6 @@ import { afterEach, expect, it } from "bun:test";
 import { cleanup, render } from "@testing-library/react";
 
 import { SeedSortLinks } from "@/components/scripts/seed-sort-links";
-// oxlint-disable-next-line no-restricted-imports -- This contract checks the real reset keys without mocking the module.
 import { resetPager } from "@/lib/listing-url";
 
 const DELETED_KEY = /base\.delete\("(?<key>[^"]+)"\)/gu;
