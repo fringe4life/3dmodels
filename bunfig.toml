@@ -25,6 +25,17 @@ minimumReleaseAgeExcludes = [
   "@next/safe-image-optimization-linux-riscv64-gnu",
   "@next/safe-image-optimization-freebsd-wasm",
   "@next/safe-image-optimization-webcontainers-wasm",
+  # Keep the CLI, platform binaries, and semantic companion on the same release.
+  "fallow",
+  "fallow-type-aware",
+  "@fallow-cli/darwin-arm64",
+  "@fallow-cli/darwin-x64",
+  "@fallow-cli/linux-arm64-gnu",
+  "@fallow-cli/linux-arm64-musl",
+  "@fallow-cli/linux-x64-gnu",
+  "@fallow-cli/linux-x64-musl",
+  "@fallow-cli/win32-arm64-msvc",
+  "@fallow-cli/win32-x64-msvc",
 ]
 
 [test]

@@ -15,11 +15,11 @@
       "sourceType": "github"
     },
     "fallow-setup": {
-      "computedHash": "6c369b666fe87f820ed470ec7fd3fac0b42ea99c21e177dfbc23c3e43f61893c",
+      "computedHash": "903258f2cd24be9b169c6780eff48838479adbd739c525c3d87906ea9147e55f",
       "skillPath": "skills/fallow-setup/SKILL.md",
       "source": "fallow",
       "sourceType": "node_modules",
-      "version": "3.58.0"
+      "version": "4.1.0"
     },
     "improve-react": {
       "computedHash": "7a5c6bed331b17132d021e199a0871abafc57ecc32ef005178279b1440279ab5",
@@ -113,11 +113,11 @@
       "sourceType": "github"
     },
     "ultracite": {
-      "computedHash": "30a634141d0b85e8d149811e80c98e045d28ddbd132217f38f461c6aaacf2951",
+      "computedHash": "73849d6ea4c3b4d79d409b4a7a4240e23d0e3127dec2bdbeae9862ebf52fd93e",
       "skillPath": "skills/ultracite/SKILL.md",
       "source": "ultracite",
       "sourceType": "node_modules",
-      "version": "8.3.2"
+      "version": "8.4.2"
     },
     "varlock": {
       "computedHash": "4f3e6c5a0d14b423e905561020a9dcfa77cfe8b645fe448b6edcdb1681b42949",

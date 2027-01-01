@@ -47,3 +47,5 @@ skills-lock.json
 .pr_agent.toml
 oxlint.config.ts
 oxfmt.config.ts
+
+/.kombai-review

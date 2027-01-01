@@ -5,11 +5,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // The docs pointer lives in the nextjs-docs skill, not a managed AGENTS.md block.
   agentRules: false,
+  // Explicit: no AGENTS.md feedback block, no telemetry draft loop.
+  agentFeedback: false,
   allowedDevOrigins: ["127.0.0.1"],
   cacheComponents: true,
   experimental: {
-    // Explicit: no AGENTS.md feedback block, no telemetry draft loop.
-    agentFeedback: false,
     // No reminders and no AGENTS.md upgrade block; Dependabot and the lockfile audit cover advisories.
     agentUpgrade: false,
     // #148/#138: `unauthorized()` / `forbidden()` on the owner liked-models
