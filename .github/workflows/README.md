@@ -131,7 +131,7 @@ Agents cannot click these. Confirm in the UI (repo and, if you want org defaults
 
 1. Open [Settings → Actions → General](https://github.com/fringe4life/3dmodels/settings/actions)
 2. **Workflow permissions:** choose **Read repository contents and packages permissions** (read-only `GITHUB_TOKEN` default). Uncheck “Allow GitHub Actions to create and approve pull requests” unless you have a concrete need
-3. **Actions permissions:** prefer **Allow fringe4life, and select non-fringe4life, actions and reusable workflows** (or org equivalent “Allow enterprise/org, and select non-…”). Add required third-party actions (`oven-sh/setup-bun`, `fallow-rs/fallow`, `millionco/react-doctor`, `zizmorcore/zizmor-action`, `actions/*`, `github/codeql-action`, etc.) to the allowlist. Do **not** use “Allow all actions” long-term
+3. **Actions permissions:** prefer **Allow fringe4life, and select non-fringe4life, actions and reusable workflows** (or org equivalent “Allow enterprise/org, and select non-…”). GitHub matches an onboarded action against its locked commit, not the visible tag. Keep exact entries such as `fallow-rs/fallow@<commit>` in sync with `actions.lock` when updating the action; a tag-only entry can prevent the job from starting. Do not switch to **Allow all actions** to resolve a startup failure.
 4. Save changes
 
 ### Repo — Actions Policies (lockfile)
