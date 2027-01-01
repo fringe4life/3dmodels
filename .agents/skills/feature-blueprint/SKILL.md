@@ -43,6 +43,8 @@ A per-request read that reads search params opens with `await connection()`. A c
 
 One server action per file, kebab-case, named for the verb — the folder already says `actions`. Built on the authenticated action client with a Valibot input schema; `formDataInput` maps a form onto an object schema, `formActionInput` covers a bare submit. The action authenticates, calls a per-request read, then invalidates the tags it changed. Authorization lives here and at the data source, which is why the page rendering the button needs none.
 
+A feature action delegates database access to its `dal/`. The Fallow feature-blueprint rule pack rejects runtime imports from the root `@/db` client in feature actions.
+
 A feature holds as many actions as it has writes. One action per file, never a bag of handlers.
 
 The unauthenticated client covers a write that **establishes** a session and one that ends it **idempotently** — sign-out, where the authenticated client answers "Authentication required" to a stale tab although the vendor endpoint deletes the cookie and succeeds without a session. Every other write needing a user is the authenticated client; the guard is the session read, called inside it.

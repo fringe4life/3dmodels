@@ -1,38 +1,50 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  "minimumVersion": "4.2.0",
+  "audit": {
+    "failOnWeakening": ["unique-constraint-removed"]
+  },
   "boundaries": {
     "preset": "bulletproof"
   },
+  "rulePacks": [
+    "config/fallow/feature-blueprint.json",
+    "config/fallow/next-app-router.jsonc"
+  ],
   "rules": {
-    "unused-dependencies": "error",
+    "unused-dependency": "error",
     "prop-drilling": "error",
     "thin-wrapper": "error",
     "duplicate-prop-shape": "error",
-    "unused-dependency-overrides": "off",
-    "private-type-leaks": "off"
+    "unused-dependency-override": "off",
+    "private-type-leak": "off",
+    "duplicate-export": "error",
+    "dynamic-segment-name-conflict": "error",
+    "high-cognitive-complexity": "error",
+    "high-crap-score": "error",
+    "high-cyclomatic-complexity": "error",
+    "misconfigured-dependency-override": "error",
+    "route-collision": "error",
+    "unresolved-catalog-reference": "error",
+    "unresolved-import": "error",
+    "unused-class-member": "error",
+    "unused-enum-member": "error",
+    "unused-file": "error",
+    "unused-return-key": "warn"
   },
   "typeAware": {
     "enabled": true,
     "require": "best-effort"
   },
-  "framework": [
-    {
-      "name": "next-segment-config",
-      "enablers": ["next"],
-      "usedExports": [
-        {
-          "pattern": "src/app/**/{page,layout}.{ts,tsx}",
-          "exports": ["ensureStatic"]
-        }
-      ]
-    }
-  ],
   "ignorePatterns": ["doctor.config.ts", "oxfmt.config.ts", "oxlint.config.ts"],
   "ignoreDependencies": ["next-devtools-mcp"],
-  "duplicates": {
+  "duplication": {
     "enabled": true,
     "minOccurrences": 3,
-    "minLines": 15
+    "minLines": 15,
+    "ignoreSymlinks": false,
+    "tests": { "ignore": false },
+    "ignore": ["**/*.test.*", "**/*.spec.*"]
   },
   "health": {
     "maxCyclomatic": 12,

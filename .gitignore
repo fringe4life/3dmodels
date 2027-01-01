@@ -45,14 +45,6 @@ tsconfig.bun-check.tsbuildinfo
 artifacts/
 
 # skills:start
-/.agents/skills/drizzle
-/.agents/skills/fallow-setup
-/.agents/skills/improve-react
-/.agents/skills/improve-threejs
-/.agents/skills/performance
-/.agents/skills/react-doctor
-/.agents/skills/ultracite
-/.agents/skills/varlock
 /.claude/skills/drizzle
 /.claude/skills/fallow-setup
 /.claude/skills/improve-react

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "feature-blueprint",
+  "rules": [
+    {
+      "id": "no-root-db-in-actions",
+      "kind": "banned-import",
+      "files": ["src/features/*/**/actions/**"],
+      "specifiers": ["@/db"],
+      "matchSubpaths": false,
+      "ignoreTypeOnly": true,
+      "message": "Delegate database access to the feature's dal/ instead of importing the root DB client in an action.",
+      "severity": "error"
+    }
+  ]
+}
