@@ -86,13 +86,15 @@ gh api repos/fringe4life/3dmodels/rulesets/27070976 --jq '.rules[] | select(.typ
 
 ## Workflow security
 
-`workflow-security.yml` reports `Workflow security` on every PR targeting `main`, including forks. It uses read-only contents access and does not persist checkout credentials or install repo packages. It runs:
+`workflow-security.yml` reports `Workflow security` on every PR targeting `main`, once any required fork-workflow approval has been granted. It uses read-only contents access and does not persist checkout credentials or install repo packages. It runs:
 
 - [The stable actionlint fork](https://github.com/kjanat/actionlint) with ShellCheck and GitHub file annotations. The release archive is verified against its SHA-256 before extraction. The fork validates `cache-mode`. [The config](../actionlint.yml) registers the firewall runner and rejects undeclared `vars.*` references. List only GitHub Actions configuration variable names there when workflows start using them; it does not check `env.*` or shell variable availability.
 - `gh actions-lock --verify` through GitHub's lockfile verifier to check coverage and upstream provenance.
 - Zizmor with online audits and strict collection. Medium-or-higher findings fail the job and appear as PR annotations.
 
-Rollout ([#471](https://github.com/fringe4life/3dmodels/issues/471)): after this check reports successfully on a hosted PR, confirm it reports on an ordinary PR with no `.github/` changes as well. Add `Workflow security` as a required status check in the `main` ruleset. There is no workflow-level path filter; do not make the separate SARIF job required.
+Dependabot does not update the standalone actionlint archive. For a version bump, verify the release archive's [build attestation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations), update its URL and SHA-256 together, and rerun actionlint with ShellCheck.
+
+Rollout ([#471](https://github.com/fringe4life/3dmodels/issues/471)): verify the hosted job reports successfully, including on an ordinary PR with no `.github/` changes and on an approved fork PR with read-only permissions. Then add `Workflow security` as a required check in the `main` ruleset. There is no workflow-level path filter; do not make the separate SARIF job required.
 
 `zizmor.yml` uploads SARIF on `main` when `.github/` changes and on a weekly schedule, so advisory results can refresh without a workflow edit. It requests `security-events: write` for that upload; the PR gate does not.
 
