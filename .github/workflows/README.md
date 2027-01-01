@@ -120,6 +120,8 @@ Agents cannot click these. Confirm in the UI (repo and, if you want org defaults
 3. **Actions permissions:** prefer **Allow fringe4life, and select non-fringe4life, actions and reusable workflows** (or org equivalent “Allow enterprise/org, and select non-…”). Add required third-party actions (`oven-sh/setup-bun`, `fallow-rs/fallow`, `millionco/react-doctor`, `zizmorcore/zizmor-action`, `actions/*`, `github/codeql-action`, etc.) to the allowlist. Do **not** use “Allow all actions” long-term
 4. Save changes
 
+The Fallow workflow uses a version-specific allowlist entry, currently `fallow-rs/fallow@v4.2.0`. Update that entry when bumping the action tag and lockfile. A valid lock does not grant allowlist access; without it the required `audit` job cannot start.
+
 ### Repo — Actions Policies (lockfile)
 
 1. Open [Settings → Actions → Policies](https://github.com/fringe4life/3dmodels/settings/actions/policies)
