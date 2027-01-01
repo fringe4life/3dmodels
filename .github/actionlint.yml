@@ -1,0 +1,6 @@
+self-hosted-runner:
+  labels:
+    - ubuntu-24.04-firewall
+
+# List names from the GitHub Actions vars context when workflows start using them.
+config-variables: []

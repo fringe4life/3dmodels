@@ -58,7 +58,7 @@ Settings rows are **not** proven by this file — confirm in the linked UI.
 | --- | --- | --- |
 | Default `GITHUB_TOKEN` read-only | Actions → General → Workflow permissions | Confirm in Settings (prefer Read) — human checklist below |
 | Selected / allowlisted actions | Actions → General → Actions permissions | Optional follow-up — human checklist below |
-| Egress firewall | `.github/egress-firewall.yaml` + `runs-on: ubuntu-24.04-firewall` | Phase 1: `mode: log` (#226); then `enforce` + allowlist |
+| Egress firewall | `.github/egress-firewall.yaml` + `runs-on: ubuntu-24.04-firewall` | `mode: enforce` with a deny-by-default allowlist |
 | Shrink third-party write scopes | #225 / #226 | See write blast radius below |
 | Lockfile / deps gates | Bun deps workflow | `bun dedupe --check` + `bun audit --prod --audit-level=moderate` |
 
@@ -78,11 +78,25 @@ The `main` ruleset (`27070976`) requires these check contexts, so a red PR canno
 | `audit`             | `fallow.yml`            |
 | `dependency-review` | `dependency-review.yml` |
 
-A context is the job's `name:` (else its id), so with two jobs sharing a name either one could satisfy the rule: keep them unique. Left out on purpose: Zizmor (path-filtered, so it never reports on most PRs and would block them), React Doctor (comment only, `commit-status: false`) and CodeQL (its results land in code scanning). Renaming a required job means updating the ruleset in the same change:
+A context is the job's `name:` (else its id), so with two jobs sharing a name either one could satisfy the rule: keep them unique. Reporting-only jobs are left out: Zizmor (main only), React Doctor (comment only, `commit-status: false`) and CodeQL (code scanning). Renaming a required job means updating the ruleset in the same change:
 
 ```bash
 gh api repos/fringe4life/3dmodels/rulesets/27070976 --jq '.rules[] | select(.type=="required_status_checks")'
 ```
+
+## Workflow security
+
+`workflow-security.yml` reports `Workflow security` on every PR targeting `main`, once any required fork-workflow approval has been granted. It uses read-only contents access and does not persist checkout credentials or install repo packages. It runs:
+
+- [The stable actionlint fork](https://github.com/kjanat/actionlint) with ShellCheck and GitHub file annotations. The release archive is verified against its SHA-256 before extraction. The fork validates `cache-mode`. [The config](../actionlint.yml) registers the firewall runner and rejects undeclared `vars.*` references. List only GitHub Actions configuration variable names there when workflows start using them; it does not check `env.*` or shell variable availability.
+- `gh actions-lock --verify` through GitHub's lockfile verifier to check coverage and upstream provenance.
+- Zizmor with online audits and strict collection. Medium-or-higher findings fail the job and appear as PR annotations.
+
+Dependabot does not update the standalone actionlint archive. For a version bump, verify the release archive's [build attestation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations), update its URL and SHA-256 together, and rerun actionlint with ShellCheck.
+
+Rollout ([#471](https://github.com/fringe4life/3dmodels/issues/471)): verify the hosted job reports successfully, including on an ordinary PR with no `.github/` changes and on an approved fork PR with read-only permissions. Then add `Workflow security` as a required check in the `main` ruleset. There is no workflow-level path filter; do not make the separate SARIF job required.
+
+`zizmor.yml` uploads SARIF on `main` when `.github/` changes and on a weekly schedule, so advisory results can refresh without a workflow edit. It requests `security-events: write` for that upload; the PR gate does not.
 
 ## Egress firewall
 
@@ -90,7 +104,7 @@ gh api repos/fringe4life/3dmodels/rulesets/27070976 --jq '.rules[] | select(.typ
 - Runner: `ubuntu-24.04-firewall` (technical preview; ~15–20% slower)
 - **Phase 1 (done):** `mode: log` — traffic was recorded, not denied; the `firewall-decisions-*` artifacts fed the allowlist
 - **Phase 2 (current):** `mode: enforce` with a deny-by-default `allow` list ([#231](https://github.com/fringe4life/3dmodels/issues/231)): GitHub APIs/uploads, npm, PyPI (Zizmor) and the telemetry hosts React Doctor and Varlock call. Every entry carries a comment naming its job/tool
-- **Who can widen policy:** [CODEOWNERS](../CODEOWNERS) owns itself and `egress-firewall.yaml` (`@fringe4life`). That only **enforces** when the ruleset/branch protection option **Require a pull request before merging → Require review from Code Owners** is on (see checklist). No org-level egress ceiling in the preview
+- **Who can widen policy:** [CODEOWNERS](../CODEOWNERS) covers `.github/`, including itself, the workflow lockfile, scanners, and `egress-firewall.yaml` (`@fringe4life`). Review is required only when **Require a pull request before merging → Require review from Code Owners** is on (see checklist). No org-level egress ceiling in the preview
 - Preview logs: job summary + run artifact — when a needed host is blocked under enforce, add it under `allow` with a comment naming the job/tool. A PR run can use a widened policy, so a block may only show on `main` after merge: check the `firewall-decisions-*` artifacts of the first `main` runs
 - Ref: [Actions native egress firewall](https://github.com/github-early-access/actions-native-egress-firewall)
 
@@ -135,7 +149,7 @@ To recreate or audit:
 1. Open [Settings → Rules → Rulesets](https://github.com/fringe4life/3dmodels/settings/rules)
 2. Target `main`
 3. **Require a pull request before merging** + **Require review from Code Owners**
-4. Confirm edits to `.github/egress-firewall.yaml` / `.github/CODEOWNERS` request `@fringe4life`
+4. Confirm edits to `.github/`, including workflows and `actions.lock`, request `@fringe4life`
 
 ### Org (optional; needs org admin)
 

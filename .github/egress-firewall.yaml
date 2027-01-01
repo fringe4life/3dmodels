@@ -24,9 +24,9 @@
 mode: enforce
 allow:
   # GitHub APIs / assets beyond defaults
-  - api.github.com # CodeQL, Zizmor, Dependency review, React Doctor (PR comment), runner probes
+  - api.github.com # CodeQL, Zizmor, Actions lock verification, Dependency review, React Doctor, runner probes
   - uploads.github.com # CodeQL SARIF upload
-  - release-assets.githubusercontent.com # CodeQL bundle download
+  - release-assets.githubusercontent.com # CodeQL bundle, actionlint, Actions lock verifier downloads
   - pkg.github.com # runner connectivity probe (Static, Fallow)
 
   # Package registries / language tooling
