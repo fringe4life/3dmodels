@@ -20,7 +20,8 @@ const nextConfig: NextConfig = {
     // Instant() e2e against `next start` needs this (auto-on in `next dev`).
     // Build with EXPOSE_TESTING_API=1 for prod e2e; do not enable on public deploys.
     exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1",
-    externalBrowserRuntime: true,
+    // #460: Dev hydration can race the async runtime that reveals streamed boundaries.
+    externalBrowserRuntime: process.env.NODE_ENV === "production",
     // imgOptSafeMode left off: catalog is first-party AVIF; logos unoptimized;
     // only remote is tiny GitHub avatars. Keep bunfig age excludes (next still deps the package).
     // Env types: Varlock `.env.schema` + `src/env.d.ts` (not Next typedEnv)
